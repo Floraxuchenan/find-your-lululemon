@@ -1324,13 +1324,15 @@ function gradBand(g, base, f, cols, N, gap, faint) {
   const XY = (t, r) => { const a = (t + .5 / 12) * 2 * Math.PI; return [Math.sin(a) * r, -Math.cos(a) * r]; };
   const colAt = t => { const p = ((t % 1) + 1) % 1 * 12; return ci[Math.floor(p) % 12](p - Math.floor(p)); };
   const isGap = t => gap && gap[Math.floor(((t % 1) + 1) % 1 * 12) % 12];
-  const NS = Math.round(Math.max(N * 6, 2 * Math.PI * base / .7)), strokes = g.append('g').attr('fill', 'none').attr('stroke-linecap', 'round');
+  const NS = Math.round(Math.max(N * 6, 2 * Math.PI * base / .7)), strokes = g.append('g').attr('fill', 'none').attr('stroke-linecap', 'round'); const bk = {};
   for (let k = 0; k < NS; k++) { const t = (k + rnd() * .8) / NS; if (isGap(t)) continue;
     const top = f(t), h = top - base; if (h < 2) continue;   // too thin to draw a stroke
     const r0 = base + rnd() * Math.min(1.2, h * .2), r1 = top - rnd() * Math.min(1.5, h * .15), dt = (rnd() - .5) * .004;
     const [x0, y0] = XY(t, r0), [x1, y1] = XY(t + dt, r1), [xm, ym] = XY(t + dt * .5 + (rnd() - .5) * .002, (r0 + r1) / 2);
-    const c = d3.color(colAt(t)); c.opacity = Math.min(1, (.84 + rnd() * .16) * fa);
-    strokes.append('path').attr('d', `M${x0.toFixed(1)} ${y0.toFixed(1)}Q${xm.toFixed(1)} ${ym.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`).attr('stroke', c + '').attr('stroke-width', (1.7 + rnd() * 1).toFixed(2)); }
+    const seg = Math.floor(((t % 1) + 1) % 1 * 96), wb = rnd() < .5 ? 0 : 1, key = seg * 2 + wb; rnd();
+    (bk[key] = bk[key] || {seg, wb, d: []}).d.push(`M${x0.toFixed(1)} ${y0.toFixed(1)}Q${xm.toFixed(1)} ${ym.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`); }
+  // strokes are drawn as one path per (1/96 of the year) x (thin or thick), not one element each: same look, a fraction of the work for the browser
+  Object.values(bk).forEach(b => strokes.append('path').attr('d', b.d.join('')).attr('stroke', colAt((b.seg + .5) / 96)).attr('stroke-opacity', Math.min(1, .92 * fa)).attr('stroke-width', b.wb ? 2.5 : 1.8));
   // the wobbly edge: short ink runs along the top of the band, each in a darker shade of its month
   const M = N * 2; let run = [];
   const flush = () => { if (run.length > 1) g.append('path').attr('d', 'M' + run.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L')).attr('fill', 'none')
@@ -1921,13 +1923,19 @@ function renderPalette() {
     if (renderPalette.dotsL !== undefined && renderPalette.dotsL !== L && !renderPalette.mkHold) {   // previewing another lightness: that level's dots hop into place
       const els = [...svg.node().querySelectorAll('.pdot')];
       if (prevDots.length) {   // the dots just slide over to the new level's spots (each from the nearest old dot, its color shifting on the way)
-        const used = new Map();
+        const used = new Map(); const slideFrom = new Map();
         els.forEach(el => { const m = /translate\(([-\d.e]+),([-\d.e]+)\)/.exec(el.getAttribute('transform')); const x = +m[1], y = +m[2];
           let best = prevDots[0], bd = Infinity; prevDots.forEach(q => { const d = Math.hypot(q.x - x, q.y - y) + (used.get(q) || 0) * 25; if (d < bd) { bd = d; best = q; } }); used.set(best, (used.get(best) || 0) + 1);
           el.style.transformBox = 'view-box'; el.style.transformOrigin = '0px 0px';
-          el.animate([{transform: `translate(${best.x}px,${best.y}px)`, fill: best.fill}, {transform: `translate(${x}px,${y}px)`, fill: el.getAttribute('fill')}], {duration: 480, easing: 'cubic-bezier(.3,.7,.2,1)'}); });
+          el.animate([{transform: `translate(${best.x}px,${best.y}px)`, fill: best.fill}, {transform: `translate(${x}px,${y}px)`, fill: el.getAttribute('fill')}], {duration: 480, easing: 'cubic-bezier(.3,.7,.2,1)'}); slideFrom.set(d3.select(el).datum().i, best); });
+        renderPalette.slide = {t0: performance.now(), L, from: slideFrom};
         const pl = svg.node().querySelector('.pick-lines'); if (pl) penLines([...pl.querySelectorAll('path')], true, 380);
       } else requestAnimationFrame(() => pdotsSpread(els, true, 0)); }
+    else if (renderPalette.slide && renderPalette.slide.L === L && performance.now() - renderPalette.slide.t0 < 480) {   // redrawn while the dots were still sliding: keep the slide going instead of jumping to the end
+      const sl = renderPalette.slide, dt = performance.now() - sl.t0;
+      svg.selectAll('.pdot').each(function (s) { const b = sl.from.get(s.i); if (!b) return; const [x, y] = xy.get(s);
+        this.style.transformBox = 'view-box'; this.style.transformOrigin = '0px 0px';
+        this.animate([{transform: `translate(${b.x}px,${b.y}px)`, fill: b.fill}, {transform: `translate(${x}px,${y}px)`, fill: s.hex}], {duration: 480, delay: -dt, easing: 'cubic-bezier(.3,.7,.2,1)'}); }); }
     renderPalette.dotsL = L;
   } else renderPalette.dotsL = undefined;
   // the previous pick, if it moved or went away, un-draws itself where it was
@@ -1944,7 +1952,8 @@ function renderPalette() {
       const l1 = mk.append('path').attr('d', sketchLoop(10.2, 11, -.5, .7)).attr('fill', 'none').attr('stroke', ink).attr('stroke-width', 2.1).attr('stroke-linecap', 'round');
       const l2 = mk.append('path').attr('d', sketchLoop(12, 23, 1.4, -.9)).attr('fill', 'none').attr('stroke', ink).attr('stroke-width', .9).attr('stroke-linecap', 'round');
       const key = P.crave.formatHex();
-      if (key !== renderPalette.mkKey) { renderPalette.mkKey = key; if (!renderPalette.mkHold) { penMk(mk.node(), true, 0); const pl = svg.node().querySelector('.pick-lines'); if (pl) penLines([...pl.querySelectorAll('path')], true, 250); } }   // a new pick: the ink loops draw themselves in, pen-stroke by pen-stroke
+      if (key === renderPalette.mkKey && !renderPalette.mkHold && performance.now() - (renderPalette.mkT0 || 0) < 1100) penMk(mk.node(), true, -(performance.now() - renderPalette.mkT0));   // redrawn mid-stroke (e.g. the wheel moved after the pick): carry on drawing from where the pen was
+      if (key !== renderPalette.mkKey) { renderPalette.mkKey = key; renderPalette.mkT0 = performance.now(); if (!renderPalette.mkHold) { penMk(mk.node(), true, 0); const pl = svg.node().querySelector('.pick-lines'); if (pl) penLines([...pl.querySelectorAll('path')], true, 250); } }   // a new pick: the ink loops draw themselves in, pen-stroke by pen-stroke
       renderPalette.mkPrev = mk.node().parentNode.cloneNode(true);
     }
   }
