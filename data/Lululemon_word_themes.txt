@@ -1,0 +1,86 @@
+# Word themes for the Lululemon color-name visualization.
+# One line per theme:   Theme name | Group | words separated by spaces
+# A word can appear in several themes. Edit this file, then run:  python3 build_data.py
+# Lines starting with # are ignored.
+
+Ocean & water | Nature | sea ocean oceanic marine aquatic tide tidal tidewater water bay lagoon cove estuary wave waves ripple current cascade fountain stream river riverside riverstone lake lakeside pool poolside submerged submarine seawall shorelines shell coral foam spray splash marlin shark pelican gull seal swan diver anchor sailboat regatta kayak nautical naval harbor harbour marina bondi aqua turquoise cerulean azure cyan maldives bermuda pacific baltic poseidon beach laguna tofino lido capri dew dewy salt yachtie watery marsh everglade petrol
+
+Sky & weather | Nature | cloud cloudy clouded cloudscape cirrus nimbus mist misty misted haze hazy fog sky air aero aerial atmospheric breeze breezy wind storm tempest thunder rumble rain hail hailstone dew vapor steam smoke wisp drift ether horizon vista aurora borealis moonbow rainbow mirage overcast
+
+Night & cosmos | Nature | night nightfall nocturnal midnight goodnight nuit nightmoth moon moonlit moonlight moonphase moonwalk lunar crescent starlight stargaze star starburst starbust space galactic galaxy interstellar intergalactic cosmos cosmic astro nebula nova orbit meteor eclipse sirius twilight dusk gravity illuminight aurora borealis halo
+
+Sun & fire | Nature | sun sunset sunrise sunlight sunbeam sunburst sunny sundance soleil solar summer glow glo afterglow radiate flare blaze flaming fiery firecracker firework fireside ember embers heat hot sizzle lava magma molten amber cayenne scarlet vermillion crimson dawn day ray luminous luminosity luminesce luminescent lit flicker spark beaming warm
+
+Winter & ice | Nature | ice iced icy icing frost frosty frosted frosting arctic polar glacier thawed frozen chilled snow winter alpine menthol mint aurora borealis hail hailstone
+
+Desert & earth | Nature | desert sand sandcastle dune canyon mojave sedona savannah adobe clay terracotta earth terra soil dust dusty rock stone stony gravel gritstone riverstone cave crater bluff gully terrain topography landscape oasis camel tan taupe khaki fawn tawny rust brick mahogany quicksand sable filbert rustic maize wheat mushroom beige natural raw cinnamon
+
+Forest & greenery | Nature | forest woodland wildwood wood oak oakwood beech cedar cypress sequoia redwood rosewood spruce pine evergreen juniper laurel willow maple twig twiggy bark leaf foliage frond fern moss lichen ivy sage eucalyptus herbal herbaceous rosemary lemongrass algae grove glade meadow meadowsweet jungle rainforest everglade marsh olive darkolive verde viridian loden kale edamame lush eco sap rockwood hazel brier thistle forage
+
+Flowers & garden | Nature | rose rosado lavender blossom bloom blooming flower floral florid flowerscope flowerescent kaleidofloral fleur lilac iris daisy daisyfied peony poppy dahlia hydrangea magnolia wisteria orchid lotus lillies buttercup bluebell cornflower larkspur verbena viola carnation geranium frangipani posey sakura meadow efflorescent inflorescence violet violetta fuchsia fuschia peri blush blushed spring springtime
+
+Tropical & beach | Nature | tropical tropics beach poolside lagoon island islands hawaiian bali maldives miami bermuda palm coconut mango dragonfruit guava lychee frangipani flamingo paradise calypso samba sun summer sunny coral turquoise aqua shell sandcastle lido capri lush bananarama punch spritz lemonade citrus melon watermelon
+
+Animals & wildlife | Nature | rhino gull seal mink pelican alouette aquila dove turtledove feather finch gator marlin monarch pelt shark swan bumble chameleon devil dragonfly flamingo fox nightmoth peacock wing leopard cheetah tiger tigre snake serpentine reptilia brindle animal wild primal
+
+Outdoors & adventure | Nature | alpine mountain summit hilltop crest bluff vista traverse nomad wander camp canteen compass rover frontier wild primal rustic trench highlander kayak savannah canyon crater boundless tribe landscape terrain cascadia
+
+Autumn & harvest | Nature | autumn burnt rust maple chestnut walnut pumpkin harvest mulled spiced cinnamon pecan oak amber copper mahogany brick maize wheat butternut filbert cacao carob roasted toasted ripened
+
+Fruit & berries | Taste | grape lemon raspberry plum cherry berry peach strawberry apricot blueberry mulberry cranberry boysenberry bery plumful currant cassis clementine mandarin grapefruit lychee melon honeydew watermelon pomegranate guava mango dragonfruit pear fig figue citrus citra coconut avocado tomato lime olive lemonade juice juicy ripened
+
+Sweets & dessert | Taste | candy sorbet icing cake caramel taffy milkshake parfait smoothie honey honeycomb butter coulis crumble pie jam frosting frappe milk lait sprinkle fizzy soda cola bananarama beeswax sweet sugar sherbet cacao mocha
+
+Coffee, tea & spice | Taste | espresso mocha cafe java chai tea matcha cinnamon nutmeg allspice spice spiced mulled roast roasted toasted walnut chestnut pecan cashew almond pistachio carob cacao milk lait caramel honey wasabi cayenne breakfast butternut cocoa
+
+Wine & drinks | Taste | merlot wine malbec zinfandel gamay prosecco bellini cassis mulled punch tonic soda cola spritz grenadine elixir lemonade juice smoothie milkshake chianti bordeaux burgundy oxblood rouge frappe fizzy
+
+Gems & jewels | Materials | opal jade garnet jasper onyx ruby topaz emerald amethyst sapphire pearl quartz jewel jewelled obsidian melanite amazonite azurite lazurite gemweave crystal diamond gilded auric turquoise amber cobalt
+
+Metals | Materials | silver gold golden copper bronze chrome steel stainless titanium platinum iron gunmetal metal metallic foil gilded auric silverstone oxide peroxide magnet
+
+Stone & concrete | Materials | granite slate graphite asphalt alphalt concrete cement coal charcoal cinder soot gravel gritstone stone stony rock rockwood riverstone silverstone shale carbon ash ashen ceramic porcelain porcelaine marble terrazzo mineral metamorphic metamorphosis granulite chalk clay marmoleado
+
+Soft & pastel | Mood | pastel soft pale blush blushed powder powdered faint dilute creamy cream ivory sheer veiled whisper delicate gossamer dreamy dream dreams lilac wisp mellow ballet cloud candy sorbet pearl
+
+Muted & dusty | Mood | dusty dusky faded jaded subtle smoky ashen ash barely neutral natural hazy mauve taupe beige bone
+
+Bold & electric | Mood | electric vivid hyper neon fluro fluoro acid hot bold bright ultra super intense intensity zap charged voltage surge power pop psychedelic rave clash scream alarming dramatic drama boom hype pow lime fuchsia magenta highlight starburst rainbow
+
+Dark & moody | Mood | dark darkest deep pitch jet onyx obsidian midnight night shadow smoke smoky smoked blackened soot carbon coal charcoal ink inkwell sable melanite moody dusk nightfall mystic incognito phantom oxblood
+
+Calm & zen | Mood | zen serene tranquil chill calm bliss blissful mellow lotus savasana oasis paradise utopia daydream sage eucalyptus lavender cloud whisper dewy tide
+
+Dreamy & magical | Mood | dream dreams dreamy daydream fantasia enchanted magic mystic psychic unicorn pixie angel godess whimsical euphoria aurora gossamer ether illusion illusionary mirage phantom spectral veiled moonbow halo muse spirit utopia paradise shapeshifter lucid dazed elixir monet aura blur blurry
+
+Romantic & flirty | Mood | love heart heartthrob kiss blush blushed rose rosado passionate sweet sassy charm belle angel godess enchanted antoinette fleur ballet lip slipper krush
+
+Playful & festive | Mood | party pop wacky fun jubilee rave parade whimsical sassy play candy firecracker firework sprinkle bananarama psychedelic disco carnival samba calypso punch fizzy eccentric euphoria hype boom pixie unicorn rainbow mod
+
+Retro & heritage | Mood | heritage vintage antique classic throwback legacy memoir ancient deco nouveau disco mod fresco oxford college cambridge gatsby sinatra monet antoinette cameo artifact silverscreen houndstooth herringbone paisley toile plaid
+
+Futuristic & digital | Mood | cyber future neo digital pixel glitch sonic galactic atomic space interstellar modern rave hyper ultra zap charged voltage spectrum spectral nova prism prisma holographic iridescent chrome
+
+Luxe & regal | Mood | luxe lux opulent regal royal emperor velvet silk silky satin organza chiffon lace gilded gold platinum jewel pearl antoinette gatsby belle rich deco
+
+Stripes & lines | Look | stripe stripes strip lined line linear parallel vertical lateral transverse inline wide chevron herringbone ziggy wavy lino
+
+Dots & spots | Look | dot dotted dotty dottie polka speckle speckled spot splatter sprinkle dapple dappled brindle scatter spaced
+
+Geometric | Look | geo grid check checkerboard checkered plaid cube square block tile mosaic diamond origami radial pixel cross houndstooth terrazzo graphic fractured fragment fragmented segment spliced exploded vertical lateral
+
+Animal print | Look | leopard leopardo truleopard cheetah tiger tigre snake serpentine reptilia brindle animal zebra python
+
+Abstract & artsy | Look | psychedelic kaleidoscopic kaleidofloral swirl splatter collage sketch gradient marble marbled marbleized noise crackle tapestry sublimado stencil toile paisley filigree flourish intricate intertwined rainbow overlay lacescape silhouette irregular scripted variegated
+
+Tie-dye & wash | Look | dye dyed tie shibori wash washed stonewash bleached rinsed fade faded enzyme ombre gradient gradiate dilute burnout stained
+
+Shimmer & shine | Look | foil metallic iridescent shine shiny gloss glossy glaze satin reflective glass liquid liquidize mirror mirrorify spark sparkle glitter shimmer flash highlight molten pearl prism prisma glow transparent
+
+Texture & fabric | Look | heathered heather melange meld blend slub emboss embossed texture tactile grain grit crinkle brushed flock engrave carved press fold crunch distressed distorted disrupted warped blister surface linen denim twill lace chambray velvet rib spandex thread warp chiffon knit mesh plisse thermal towel blanket cotton crepe flowy organza pleat puff ribbon rubber silk silky stitch sweater weave weaves seam jacquard
+
+Sport & active | Context | sprint race racer racing raceway running speed pace stride court ball league bleacher game sport kayak regatta flight rocket parachute diver motion rush rapid energize thrive strive power glide dash dashing hero
+
+Places & travel | Context | alpine city downtown uptown metropolis urbantricity oxford savannah belgian french spanish indochine mojave nile harbor maldives sedona bali bermuda burnside marina samba alberta aztec baltic cambridge capri cascadia hawaiian indian lido melrose miami moroccan pacific paris persian perth singapore tofino laguna northern frontier highlander
+
+Military & utility | Context | army military fatigue commander cavalry battleship naval navy camo utility cadet trench khaki darkolive olive frontier

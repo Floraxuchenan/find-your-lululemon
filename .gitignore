@@ -1,0 +1,6 @@
+# macOS
+.DS_Store
+# editor/backup leftovers
+*.bak*
+# files moved out of the repo during cleanup
+_cleanup_*/
