@@ -3,10 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lululemon Color Names · v259</title>
+<title>Lululemon Color Names · v262</title>
 <script src="js/d3.v7.min.js"></script>
 <script src="js/colors.js?v=shelf1"></script>
 <script src="js/themes.js"></script>
+<script src="js/associations.js"></script>
 <script src="js/monthly.js"></script>
 <script src="js/products.js"></script>
 <script src="js/shop.js"></script>
@@ -556,6 +557,21 @@
   #ringtl .rt-pop { animation:rtPop .32s cubic-bezier(.3,1.7,.5,1); }
   @keyframes rtPop { from { transform:scale(0); } }
   #ringtl .rt-q { font-family:'ShootingStar', 'Mali', cursive; letter-spacing:.04em; pointer-events:none; }
+  /* word associations: lightbulb + on/off switch, then the chips */
+  .as-row { display:flex; align-items:center; gap:7px; margin:14px 0 4px; padding:0; border:0; background:none; cursor:pointer; font:inherit; font-size:12px; font-weight:600; color:#6b665f; }
+  .as-row:hover { color:#000; background:none; }
+  .as-row > svg { width:22px; height:24px; fill:none; stroke:#262626; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; overflow:visible; }
+  .as-row .bulb { transition:fill .2s; } .as-row .rays { opacity:0; transition:opacity .2s; }
+  .as-row[aria-checked="true"] .bulb { fill:#ffe58a; } .as-row[aria-checked="true"] .rays { opacity:1; }
+  .as-sw { position:relative; width:34px; height:18px; border-radius:10px; border:1.4px solid #262626; background:#e4dfd6; box-sizing:border-box; transition:background .2s; }
+  .as-sw::after { content:''; position:absolute; top:1.6px; left:2px; width:12px; height:12px; border-radius:50%; background:#fff; box-shadow:0 0 0 1px #262626; transition:transform .2s cubic-bezier(.3,.7,.2,1); }
+  .as-row[aria-checked="true"] .as-sw { background:var(--shelf); } .as-row[aria-checked="true"] .as-sw::after { transform:translateX(16px); }
+  /* sparkles on the association words (only drawn while the switch is on) */
+  .spks path { fill:#ffd84d; stroke:#262626; stroke-width:.7; stroke-linejoin:round; pointer-events:none; transform-box:fill-box; transform-origin:center; animation:spk 1.7s ease-in-out infinite; }
+  @keyframes spk { 0%, 100% { transform:scale(.35) rotate(0deg); opacity:.35; } 50% { transform:scale(1.15) rotate(25deg); opacity:1; } }
+  @media (prefers-reduced-motion:reduce) { .spks path { animation:none; } }
+  .mi { position:relative; }
+  .mi .spks { position:absolute; left:-6px; top:50%; margin-top:-23px; width:46px; height:46px; overflow:visible; pointer-events:none; }   /* sparkles around an associated color's dot */
 </style>
 </head>
 <body>
@@ -672,8 +688,21 @@ function buildRing() {
   ringOrder.forEach(s => s.words.forEach(w => { if (!byWord.has(w)) byWord.set(w, []); byWord.get(w).push(s); }));
 }
 
+// ---------- word associations ----------
+const hasPhrase = (name, p) => new RegExp('(^|[^a-z])' + p + '($|[^a-z])').test(name.toLowerCase());
+const ASSOC_WORDS = {...ASSOC.noun, ...ASSOC.feel};   // nouns and sensations behave the same: each is a word on the ring
+slices.forEach(s => {   // the words this color is associated with (not the ones already in its name)
+  s.assoc = new Set(Object.keys(ASSOC_WORDS).filter(w => !s.words.includes(w) && ASSOC_WORDS[w].some(p => hasPhrase(s.name, p))));
+});
+const linked = (s, w) => state.assoc && s.assoc.has(w);
+const wordHit = (s, w) => s.words.includes(w) || linked(s, w);
+// true when a color is here only because of an association (not its own name, a theme, a family or a pick)
+const onlyLinked = s => [...state.selected].some(w => linked(s, w)) && ![...state.selected].some(w => s.words.includes(w))
+  && ![...state.themes].some(n => inThemeS(themeByName.get(n), s))
+  && !state.colors.has(s) && !state.fams.has(s.fam);
+
 // ---------- state ----------
-const state = {pal: {box: null, L: null, C: null, crave: null, near: [], nearSet: new Set(), k: 12, radius: 8, shelfOnly: false, Lw: 88, dots: false, pins: [], sideHidden: true}, min: 5, pull: 1.1, showLines: true, lineMode: 'sel', mode: 'any', selected: new Set(), colors: new Set(), themes: new Set(), fams: new Set(), hoverWord: null, hoverSlice: null, hoverTheme: null, hoverFam: null,
+const state = {pal: {box: null, L: null, C: null, crave: null, near: [], nearSet: new Set(), k: 12, radius: 8, shelfOnly: false, Lw: 88, dots: false, pins: [], sideHidden: true}, min: 5, pull: 1.1, showLines: true, lineMode: 'sel', mode: 'any', selected: new Set(), colors: new Set(), themes: new Set(), fams: new Set(), assoc: false, hoverWord: null, hoverSlice: null, hoverTheme: null, hoverFam: null,
                swMode: 'all', swSort: 'first'};
 let nodes = [], links = [], geo = {};
 
@@ -688,7 +717,9 @@ const measureCtx = document.createElement('canvas').getContext('2d');
 function hash(str) { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; }
 
 function computeLayout(R, r0) {
-  const eligible = [...byWord].filter(([w, list]) => list.length >= state.min || state.selected.has(w));   // mood words obey the slider; a word you picked yourself stays
+  const eligible = [...byWord].filter(([w, list]) => (list.length >= state.min || state.selected.has(w)) && !(state.assoc && w in ASSOC_WORDS));   // mood words obey the slider; a word you picked yourself stays
+  if (state.assoc) Object.keys(ASSOC_WORDS).forEach(w => {   // association words are always on the ring, tied to their own and their associated colors
+    const list = ringOrder.filter(s => wordHit(s, w)); if (list.length) eligible.push([w, list]); });
   const nmax = d3.max(eligible, d => d[1].length) || 1;
   const rMax = r0 - LENS.bump - 3;   // words use all the room up to the tips of the raised color strokes, with a small gap
   nodes = eligible.map(([w, list]) => {
@@ -727,6 +758,16 @@ function computeLayout(R, r0) {
       const d = Math.hypot(Math.abs(n.x) + n.w / 2, Math.abs(n.y) + n.h / 2);
       if (d > rMax) { const f = (rMax - Math.hypot(n.w / 2, n.h / 2) * 0.0) / d; n.x *= f; n.y *= f; }
     });
+  }
+  // with the extra association words the ring is crowded: a last pass pushes apart whatever still overlaps (springs off)
+  if (state.assoc) for (let it = 0; it < 300; it++) {
+    for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+      const a = nodes[i], b = nodes[j], dx = b.x - a.x, dy = b.y - a.y;
+      const ox = (a.w + b.w) / 2 + 2 - Math.abs(dx), oy = (a.h + b.h) / 2 + 1 - Math.abs(dy);
+      if (ox <= 0 || oy <= 0) continue;
+      if (ox < oy) { const d = (dx >= 0 ? 1 : -1) * ox / 2; a.x -= d; b.x += d; } else { const d = (dy >= 0 ? 1 : -1) * oy / 2; a.y -= d; b.y += d; }
+    }
+    nodes.forEach(n => { const d = Math.hypot(Math.abs(n.x) + n.w / 2, Math.abs(n.y) + n.h / 2); if (d > rMax) { n.x *= rMax / d; n.y *= rMax / d; } });
   }
   links = [];
   nodes.forEach(n => n.list.forEach(s => links.push({node: n, slice: s})));
@@ -783,9 +824,9 @@ function pillPath(w, h, seed) {   // a rounded pill traced by a slightly shaky h
 // Angular room comes from a window around the focus, so no slice ever covers another.
 const LENS = {reach: 7, win: 16, widen: 9, out: 16, inn: 0, bump: 11};   // shorter inward strokes so they stay clear of the words
 let animOn = false;
-function setLensTargets(on, hasFilter) {
+function setLensTargets(on, hasFilter, soft) {
   const hs = state.hoverSlice;
-  ringOrder.forEach(s => { s.ta0 = s.a0; s.ta1 = s.a1; s.teo = 0; s.tei = hasFilter && on(s) ? LENS.bump : 0; });
+  ringOrder.forEach(s => { s.ta0 = s.a0; s.ta1 = s.a1; s.teo = 0; s.tei = hasFilter && on(s) ? LENS.bump * (soft && soft(s) ? .5 : 1) : 0; });   // associated colors rise only half as far
   // lens centers: the hovered slice and every individually picked color get the full magnifier
   const centers = [hs, ...state.colors].filter(c => c && ringOrder[c.rank] === c);
   if (centers.length) {
@@ -927,6 +968,10 @@ function render(keep) {
     .attr('fill', n => n.fill).attr('stroke', '#262626').attr('stroke-width', .9).attr('stroke-opacity', .7);
   g.append('text').attr('text-anchor', 'middle').attr('dy', '0.34em').attr('font-size', n => n.fs)
     .attr('fill', n => n.labL > 58 ? '#1c1c1c' : '#fff').text(n => n.word);
+  if (state.assoc) g.filter(n => n.word in ASSOC_WORDS).append('g').attr('class', 'spks').selectAll('path')
+    .data(n => [[-n.w / 2 + 1, -n.h / 2, 9], [n.w / 2, -n.h / 2 + 3, 6.5], [n.w / 2 - 9, n.h / 2 + 1, 5]].map((p, k) => [...p, k, hash(n.word)]))
+    .join('path').attr('d', ([x, y, r]) => `M${x},${y - r}Q${x},${y} ${x + r},${y}Q${x},${y} ${x},${y + r}Q${x},${y} ${x - r},${y}Q${x},${y} ${x},${y - r}Z`)
+    .style('animation-delay', d => `-${(d[3] * .55 + d[4] * 1.7).toFixed(2)}s`);
   if (keep !== true) { renderThemes(); renderTimeline(); }
   styleAll();
 }
@@ -947,7 +992,7 @@ function matchSet() {
   const words = typeof stageView !== 'undefined' && stageView === 'words';   // the word ring has its own selection: the wheel's pick and pins don't carry over
   const pt = words ? [] : palTests(), pins = words ? [] : (state.pal.pins || []);
   if (!state.selected.size && !ts.length && !state.colors.size && !pt.length && !pins.length && !state.fams.size) return null;
-  const tests = [...[...state.selected].map(w => s => s.words.includes(w)),
+  const tests = [...[...state.selected].map(w => s => wordHit(s, w)),
                  ...ts.map(t => s => inThemeS(t, s)), ...pt];
   if (state.fams.size) tests.push(famTest);   // several families are OR'd inside this one test; with words/themes it follows Any / All
   const m = new Set();
@@ -957,6 +1002,18 @@ function matchSet() {
   state.colors.forEach(s => m.add(s));   // individually picked colors are added on their own, without their words
   pins.forEach(s => m.add(s));           // pinned colors always stay in the selection
   return m;
+}
+function toggleAssoc() {
+  state.assoc = !state.assoc;
+  if (!state.assoc) [...state.selected].forEach(w => { if (!byWord.has(w)) state.selected.delete(w); });   // drop words that only exist through associations
+  d3.select('.as-row').attr('aria-checked', state.assoc);
+  clearTimeout(toggleAssoc.t); toggleAssoc.t = setTimeout(() => { reflowWords.loose = true; reflowWords(); reflowWords.loose = false; updatePanel(); }, 220);   // loose: every word may shift to make room   // let the switch slide first
+}
+function renderAssoc(box) {   // lightbulb + on/off switch
+  box.append('button').attr('type', 'button').attr('class', 'as-row').attr('role', 'switch').attr('aria-checked', state.assoc)
+    .attr('title', 'Also show colors whose names the word brings to mind')
+    .html(`<svg viewBox="0 0 22 24" aria-hidden="true"><path class="bulb" d="M8.2 16.4 C8 14 5.2 12.6 5.3 9.4 C5.4 6.2 8 4 11.2 4.1 C14.4 4.2 16.8 6.5 16.7 9.6 C16.6 12.7 13.9 14 13.8 16.4 Z"/><path d="M8.6 18.8 L13.6 18.6 M9.4 21.2 L12.8 21.1"/><path class="rays" d="M11 .6 L11 2 M2.6 3.4 L3.9 4.6 M19.5 3.2 L18.2 4.5 M1 10 L2.8 10 M19.2 10 L21 9.9"/></svg><span>Associations</span><span class="as-sw"></span>`)
+    .on('click', toggleAssoc);
 }
 function toggleTheme(name) {
   state.themes.has(name) ? state.themes.delete(name) : state.themes.add(name);
@@ -1030,14 +1087,15 @@ function styleAll() {
   const m = matchSet(), hw = state.hoverWord, hs = state.hoverSlice, ht = state.hoverTheme, hf = state.hoverFam, aw = activeWords();
   const hasSel = !!m || state.fams.size > 0;
   const inTheme = s => inThemeS(ht, s);
-  const hoverOn = s => hw ? hw.list.includes(s) : hs ? s === hs : ht ? inTheme(s) : hf !== null ? s.fam === hf : false;
+  const hoverOn = s => hw ? wordHit(s, hw.word) : hs ? s === hs : ht ? inTheme(s) : hf !== null ? s.fam === hf : false;
   const hov = !!(hw || hs || ht || hf !== null);
   const sliceOn = s => hov ? (hoverOn(s) || (hasSel && inScope(m, s))) : hasSel ? inScope(m, s) : true;   // hovering never fades the current selection
   gRing.selectAll('path').attr('opacity', s => sliceOn(s) ? 1 : 0.13).attr('stroke', s => s.hex).attr('stroke-width', 0.6);
   drawSliceInk();
   gShelf.selectAll('path').attr('opacity', s => sliceOn(s) ? 1 : 0.25).classed('on', s => state.colors.has(s) || s === hs);
   stylePalette(sliceOn, hs);
-  setLensTargets(sliceOn, !!(hw || hs || ht || hf !== null || hasSel));
+  const soft = s => hw ? linked(s, hw.word) : !hov && onlyLinked(s);
+  setLensTargets(sliceOn, hov || hasSel, soft);
   gBand.selectAll('path').attr('d', f => bandArc(f)).attr('fill-opacity', 0);   // the band is only the click target
   if (gBandInk) gBandInk.selectAll('path').attr('opacity', f => state.fams.size && !state.fams.has(f.i) ? 0.2 : 1)
     .attr('stroke-width', f => state.fams.has(f.i) || state.hoverFam === f.i ? 9 : 5);   // a picked family: the same hand-drawn stroke, just bolder
@@ -1078,7 +1136,7 @@ function styleAll() {
   const wordSel = n => (aw.size ? aw.has(n.word) : hasSel && n.list.some(s => inScope(m, s))) || n.list.some(s => state.colors.has(s) || (state.fams.has(s.fam) && inScope(m, s)));   // picked colors and families always keep their words (and lines) lit, even alongside a picked word   // a picked color always keeps its own words lit
   gWords.selectAll('g.word').attr('opacity', n => {
     let h = null;
-    if (hw) h = n === hw; else if (hs) h = hs.words.includes(n.word); else if (ht) h = ht.set.has(n.word); else if (hf !== null) h = n.list.some(s => s.fam === hf);
+    if (hw) h = n === hw; else if (hs) h = wordHit(hs, n.word); else if (ht) h = ht.set.has(n.word); else if (hf !== null) h = n.list.some(s => s.fam === hf);
     if (h !== null) return h || wordSel(n) ? 1 : 0.2;   // hovered words light up, selected words stay lit
     if (aw.size) return wordSel(n) ? 1 : 0.2;
     if (hasSel) return wordSel(n) ? 1 : 0.2;   // picking a color (or a family) also fades the words it doesn't use
@@ -1118,6 +1176,15 @@ function updatePanel() {
     .on('click', function (e, s) { toggleWordPop(this, s); })
     .on('mouseenter', (e, s) => { if (hoverMuted()) return; state.hoverSlice = s; state.hoverFromMatch = true; styleAll(); })
     .on('mouseleave', () => { state.hoverSlice = wpopFor || null; state.hoverFromMatch = false; styleAll(); }));   // an opened card keeps its color (and its words and lines) lit
+  d3.selectAll('#matches .mi').each(function (s) {   // colors that are here through an association sparkle
+    const on = onlyLinked(s), old = this.querySelector('.spks');
+    if (!on) { if (old) old.remove(); return; }
+    if (old) return;
+    d3.select(this).append('svg').attr('class', 'spks').attr('viewBox', '0 0 46 46').attr('aria-label', 'associated color')
+      .selectAll('path').data([[9, 9, 8], [39, 13, 6], [34, 39, 4.5]]).join('path')
+      .attr('d', ([x, y, r]) => `M${x},${y - r}Q${x},${y} ${x + r},${y}Q${x},${y} ${x},${y + r}Q${x},${y} ${x - r},${y}Q${x},${y} ${x},${y - r}Z`)
+      .style('animation-delay', (d, k) => `-${(k * .55 + hash(s.name) * 1.7).toFixed(2)}s`);
+  });
   const wp = document.getElementById('wpop'); if (wp) { const it = d3.selectAll('#matches .mi').filter(d => d === wpopFor).node(); if (it) { if (it.nextSibling !== wp) it.after(wp); } else { wp.remove(); if (state.hoverSlice === wpopFor) state.hoverSlice = null; wpopFor = null; } }
 }
 // little hand-drawn pictures for the theme groups (ink, wobbly lines)
@@ -1171,6 +1238,7 @@ function renderThemes() {   // theme chips grouped by kind, with how many ring c
     .on('click', (e, d) => { state.openGroup = state.openGroup === d[0] ? null : d[0]; paint();
       jellyEl(e.currentTarget.querySelector('svg')); });
   paint();
+  renderAssoc(box);
   styleAll();
 }
 
@@ -2389,7 +2457,8 @@ function showFamTip(e, f) {
   moveTip(e);
 }
 function showWordTip(e, n) {
-  tip.html(`<b>${n.word}</b><br><span class="dim">in ${n.n} colors</span>`)
+  const extra = n.list.filter(s => linked(s, n.word)).length;
+  tip.html(`<b>${n.word}</b><br><span class="dim">in ${n.n - extra} color name${n.n - extra === 1 ? '' : 's'}${extra ? `<br>✦ brings to mind ${extra} more` : ''}</span>`)
     .style('display', 'block');
   moveTip(e);
 }
@@ -2569,7 +2638,7 @@ function reflowWords() {
   const lg = document.createElementNS(ns, 'g'); lg.setAttribute('transform', rootT); lay.appendChild(lg);
   const wl = document.createElementNS(ns, 'clipPath'); wl.id = 'wordclip3'; const wcC = document.createElementNS(ns, 'circle'); wcC.setAttribute('r', geo.R + 6.5); wl.appendChild(wcC); lg.appendChild(wl);
   const lgw = document.createElementNS(ns, 'g'); lgw.setAttribute('clip-path', 'url(#wordclip3)'); lg.appendChild(lgw);
-  computeLayout.pin = new Map([...before.values()].map(b => [b.n.word, {x: b.x, y: b.y}])); render(); computeLayout.pin = null;
+  computeLayout.pin = reflowWords.loose ? null : new Map([...before.values()].map(b => [b.n.word, {x: b.x, y: b.y}])); render(); computeLayout.pin = null;
   const now = new Map(d3.selectAll('#chart g.word').data().map(n => [n.word, n])), rIn = geo.r0 - 4;
   const gone = [...before.values()].filter(b => !now.has(b.n.word)), fresh = [...now.values()].filter(n => !before.has(n.word));
   if (gone.length) { document.body.appendChild(lay); const sim = wordPhysics(gone.map(b => b.n)); let end = 0;
