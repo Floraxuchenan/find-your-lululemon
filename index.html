@@ -88,14 +88,16 @@
   #timeline { flex:none; min-height:100vh; box-sizing:border-box; padding:44px 40px 30px; background:#faf9f6; display:flex; flex-direction:column; font-weight:600; }
   #tl-head { padding:0 0 10px; flex:none; }
   .tl-top { display:flex; align-items:center; gap:10px; font-size:12px; flex-wrap:wrap; }
-  .tl-top b { font-family:'PrettyInside', cursive; font-weight:400; font-size:48px; line-height:1; margin-right:auto; }
+  .tl-top b { font-family:'PrettyInside', cursive; font-weight:400; font-size:48px; line-height:1; }
   .ws-count { position:relative;  display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
-  .ws-count button.rp-open { margin-left:auto; flex:none; border:0; background:none; padding:0; font:inherit; font-size:12px; font-weight:600; color:#9a948b; cursor:pointer; }
+  .tl-trend { position:relative; flex:none; align-self:flex-end; margin:0 auto 7px 6px; }
+  .tl-trend button.rp-open, .ws-count button.rp-open { margin-left:auto; flex:none; border:0; background:none; padding:0; font:inherit; font-size:12px; font-weight:600; color:#9a948b; cursor:pointer; }
   .trend-hint { position:absolute; top:calc(100% + 9px); right:0; z-index:6; background:#262626; color:#fff; font-size:12px; font-weight:600; line-height:1.3; padding:7px 11px; border-radius:7px; white-space:nowrap; pointer-events:none; animation:trendHint .35s cubic-bezier(.3,1.6,.5,1); }
   .trend-hint::before { content:''; position:absolute; bottom:100%; right:22px; border:6px solid transparent; border-bottom-color:#262626; }
+  .tl-trend .trend-hint { left:calc(100% + 12px); right:auto; top:50%; margin-top:-15px; }  .tl-trend .trend-hint::before { bottom:auto; top:9px; right:100%; border-color:transparent; border-right-color:#262626; }
   @keyframes trendHint { from { opacity:0; transform:translateY(6px); } }
-  .ws-count button.rp-open.hinted { color:#262626; text-decoration:underline; text-underline-offset:4px; }
-  .ws-count button.rp-open:hover { color:#262626; background:none; }
+  .tl-trend button.rp-open.hinted, .ws-count button.rp-open.hinted { color:#262626; text-decoration:underline; text-underline-offset:4px; }
+  .tl-trend button.rp-open:hover, .ws-count button.rp-open:hover { color:#262626; background:none; }
   .tl-top button { padding:1px 8px; }
   .tl-legend { display:flex; flex-wrap:wrap; gap:3px 5px; margin:6px 0 0; }
   .fchip { font-size:11.5px; font-weight:600; padding:0; border:0; background:none; color:#9a948b; cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:5px; margin-right:10px; transition:color .15s; }
@@ -230,6 +232,10 @@
   /* plain text links joined by a thin bar; darker on hover */
   #sheet .sh-acts .sh-cmp, #sheet .sh-acts .sh-clear { border:0; background:none; padding:0; border-radius:0; color:#9a948b; font-size:11.5px; font-weight:600; transition:color .15s; }
   #sheet .sh-acts .sh-cmp:hover, #sheet .sh-acts .sh-clear:hover { color:#262626; background:none; }
+  #sheet .sh-sec.has-act { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+  #sheet .sh-unpin { flex:none; border:0; background:none; padding:0; font:inherit; font-size:11.5px; letter-spacing:normal; text-transform:none; color:#9a948b; cursor:pointer; }
+  #sheet .sh-unpin:hover { color:#262626; background:none; }
+  #sheet .sh-acts .sh-cmp:has(+ .sh-clear[style*="display: none"])::after { content:none; }   /* no divider when Clear is hidden */
   #sheet .sh-acts .sh-cmp::after { content:'|'; margin-left:8px; color:#d3cdc3; font-weight:400; }
   .sh-acts { display:inline-flex; gap:8px; align-items:center; flex:none; white-space:nowrap; }
   .sh-cmp, .sh-clear { white-space:nowrap; }
@@ -275,6 +281,15 @@
     border-radius:4px; cursor:pointer; color:var(--ink); }
   button:hover { background:#f0ede7; }
   button.on { background:#262626; color:#fff; border-color:#262626; }
+  .ws-pins { display:flex; flex-direction:column; gap:7px; }
+  .ws-pinacts { display:inline-flex; gap:8px; align-items:center; flex:none; margin-left:auto; white-space:nowrap; }
+  #ws-cmp::after { content:'|'; margin-left:8px; color:#d3cdc3; font-weight:400; }
+  .ws-pinrow { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  #ws-pinn { font-size:10.5px; font-weight:600; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); }
+  #ws-pindots { display:flex; flex-wrap:wrap; gap:5px; min-width:0; }
+  #ws-pindots svg { display:block; overflow:visible; cursor:default; }
+  #ws-cmp, #ws-unpin { flex:none; border:0; background:none; padding:0; font:inherit; font-size:11.5px; font-weight:600; color:#9a948b; cursor:pointer; }
+  #ws-cmp:hover, #ws-unpin:hover { color:#262626; background:none; }
   #undrag { align-self:flex-start; border:1px solid #c9c3b8; border-radius:14px; background:none; padding:4px 11px; font:inherit; font-size:12px; font-weight:600; color:#262626; cursor:pointer; }
   #undrag:hover { background:#efece5; }
   #selwords { display:flex; flex-wrap:wrap; gap:4px 12px; }
@@ -550,13 +565,13 @@
       <div class="pal-title"><b>Find Your Lululemon</b></div>
       <nav class="view-tg"><button data-v="wheel" class="on" title="Color wheel">Wheel</button><button data-v="words" title="Color names: the word ring">Word</button></nav>
       <div class="pal-mid"><div id="palmap"></div><div id="chart"></div><div id="wsheet"><div class="ws-in">
-        <div class="sh-head"><b>Browse by Mood</b><span class="sh-acts ws-mode"><button id="m-any" class="on">Any</button><button id="m-all">All</button><button id="ws-cmp" style="display:none" title="Compare the pinned colors side by side">Compare Pinned</button><button id="clear">Clear</button></span></div>
+        <div class="sh-head"><b>Browse by Mood</b><span class="sh-acts ws-mode"><button id="m-any" class="on">Any</button><button id="m-all">All</button><button id="clear">Clear</button></span></div>
         <div id="ws-body">
           <div id="themes"></div>
-          <div class="ws-sel"><div class="ws-count"><div id="count"></div><button type="button" class="rp-open" title="Monthly listings as one ring per year">See the trend</button></div><button type="button" id="undrag" style="display:none"></button><div id="selwords"></div><div id="matches"></div></div>
+          <div class="ws-sel"><div class="ws-count"><div id="count"></div><button type="button" class="rp-open" title="Monthly listings as one ring per year">See the trend</button></div><div class="ws-pins" style="display:none"><span id="ws-pinn"></span><div class="ws-pinrow"><div id="ws-pindots"></div><span class="ws-pinacts"><button type="button" id="ws-cmp" title="Compare the pinned colors side by side">Compare Pinned</button><button type="button" id="ws-unpin">Unpin All</button></span></div></div><button type="button" id="undrag" style="display:none"></button><div id="selwords"></div><div id="matches"></div></div>
         </div>
       </div></div><div id="sheet"><div class="sh-in">
-        <div class="sh-head"><b id="sh-title">Closest to Your Pick</b><span class="sh-acts"><button class="sh-cmp" title="Compare the pinned colors side by side"></button><button class="sh-clear" title="Clear your pick and pins">Clear</button></span></div>
+        <div class="sh-head"><b id="sh-title">Closest to Your Pick</b><span class="sh-acts"><button class="sh-cmp" title="Compare the pinned colors side by side"></button><button class="sh-clear" title="Clear your pick and its matches (pins stay)">Clear</button></span></div>
         <div id="sh-body"></div>
         <label class="sh-shelf"><input type="checkbox" id="sh-shelf"> Only Colors in Stores Now</label>
       </div></div></div>
@@ -966,32 +981,34 @@ function toggleColor(s) {   // select just this one color (not the other colors 
   state.colors.has(s) ? state.colors.delete(s) : state.colors.add(s);
   styleAll(); updatePanel();
 }
-function toggleFam(i) {
+function toggleFam(i, fromTimeline) {
   const adding = !state.fams.has(i);
   adding ? state.fams.add(i) : state.fams.delete(i);
   styleAll(); updatePanel();
-  if (adding) autoTrend();
+  if (adding) autoTrend(undefined, fromTimeline);
 }
 // the first range of colors picked in a visit (a hue family, or a drag along the ring) opens the monthly rings by itself
-let trendShown = false, trendThen = null, trendHintDue = false;
-function showTrendHint() {   // waits until the button is actually on screen (it lives in the Word view's panel)
-  const btn = document.querySelector('.ws-count .rp-open');
-  const io = new IntersectionObserver(es => {
-    if (!es.some(e => e.isIntersecting) || stageView !== 'words') return;
-    io.disconnect();
+let trendShown = false, trendThen = null, trendHintDue = false, trendFromTimeline = false;
+function showTrendHint(sel) {   // waits until that button is really in view and has stopped moving, then points at it
+  let last = null;
+  const wait = setInterval(() => {
+    const btn = document.querySelector(sel);   // looked up each time: the timeline header is rebuilt now and then
+    if (!btn || !btn.offsetParent || (sel.startsWith('.ws') && stageView !== 'words')) { last = null; return; }
+    const r = btn.getBoundingClientRect();
+    if (document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) !== btn || r.top !== last) { last = r.top; return; }
+    clearInterval(wait);
     const tag = document.createElement('span'); tag.className = 'trend-hint'; tag.textContent = 'See the rings again here';
     btn.parentNode.appendChild(tag); btn.classList.add('hinted');
     let t = 0; const off = () => { clearTimeout(t); tag.remove(); btn.classList.remove('hinted'); removeEventListener('pointerdown', off, true); };
     t = setTimeout(off, 7000); addEventListener('pointerdown', off, true);   // goes away on the next click, or by itself
-  });
-  io.observe(btn);
+  }, 300);
 }
-function autoTrend(then) {   // then: runs once the rings are closed again
+function autoTrend(then, fromTimeline) {   // then: runs once the rings are closed again
   if (trendShown) return false;
   trendShown = true;
   setTimeout(() => {   // a short beat first, so the selection is seen lighting up
     if (!state.fams.size && !state.colors.size) { trendShown = false; return; }   // already unpicked: wait for the next one
-    trendThen = then; trendHintDue = true; openRingPop(); }, 700);
+    trendThen = then; trendHintDue = true; trendFromTimeline = !!fromTimeline; openRingPop(); }, 700);
   return true;
 }
 function inScope(m, s) {   // m already folds in words, themes, families, pins and picked colors
@@ -1072,8 +1089,14 @@ function styleAll() {
   styleTimeline();
 }
 function updatePanel() {
-  drawTimelineLazy();
-  const np = state.pal.pins.length; d3.select('#ws-cmp').style('display', np ? null : 'none').text(`Compare Pinned · ${np}`);
+  drawTimelineLazy(); syncTrendBtn();
+  const np = state.pal.pins.length; d3.select('.ws-pins').style('display', np ? null : 'none'); d3.select('#ws-pinn').text(`Pinned · ${np}`);
+  d3.select('#ws-pindots').selectAll('svg').data(state.pal.pins, s => s.i).join(enter => { const e = enter.append('svg').attr('viewBox', '-8 -8 16 16').attr('width', 16).attr('height', 16);   // one hand-drawn dot per pinned color
+    e.append('path').attr('d', s => sketchLoop(6.5, s.i % 29 + 2, s.i % 7, 0)).attr('fill', s => s.hex);
+    e.append('path').attr('d', s => sketchLoop(6.5, s.i % 29 + 2, s.i % 7, .35)).attr('fill', 'none').attr('stroke', '#262626').attr('stroke-width', .9).attr('stroke-linecap', 'round');
+    e.append('title').text(s => s.name);
+    e.on('mouseenter', (ev, s) => { state.hoverSlice = s; styleAll(); }).on('mouseleave', () => { state.hoverSlice = wpopFor || null; styleAll(); });
+    return e; });
   const items = [...state.themes].map(t => ({kind: 'theme', label: t}))
     .concat([...state.selected].map(w => ({kind: 'word', label: w})))
     .concat([...state.colors].map(s => ({kind: 'color', label: s.name, s})))
@@ -1084,8 +1107,10 @@ function updatePanel() {
   dragged.forEach(c => { if (!state.colors.has(c)) dragged.delete(c); });   // unpicked some other way (its chip, Clear)
   d3.select('#undrag').style('display', dragged.size ? null : 'none').text(`Unpick ${dragged.size} dragged color${dragged.size === 1 ? '' : 's'} \u00d7`);
   const m = matchSet();
-  d3.select('.ws-sel').classed('empty', !m && !state.fams.size);
-  if (!m && !state.fams.size) { d3.select('#count').text(''); d3.select('#matches').selectAll('.mi').remove(); d3.select('#wpop').remove(); wpopFor = null; return; }
+  d3.select('.ws-sel').classed('empty', !m && !state.fams.size && !np);
+  d3.select('#ws-pinn').style('display', m || state.fams.size ? null : 'none');   // with only pins, the heading moves up beside "See the trend"
+  d3.select('.ws-count').style('display', m || state.fams.size || np ? null : 'none');   // "See the trend" stays while anything is selected or pinned
+  if (!m && !state.fams.size) { d3.select('#count').text(np ? `Pinned · ${np}` : ''); d3.select('#matches').selectAll('.mi').remove(); d3.select('#wpop').remove(); wpopFor = null; return; }
   const list = ringOrder.filter(s => inScope(m, s));
   d3.select('#count').text(`${list.length} color${list.length === 1 ? '' : 's'} match`);
   d3.select('#matches').selectAll('.mi').data(list.slice(0, 600), s => s.i).join(enter => enter.append('div').attr('class', 'mi')
@@ -1198,25 +1223,34 @@ function avgCols(sr, y) {   // listing-weighted average color per month; empty m
   const n = sr.C[y], sm = sr.SM[y], raw = n.map((c, m) => c ? d3.lab(sm[m][0] / c, sm[m][1] / c, sm[m][2] / c).formatHex() : null);
   return raw.map((c, m) => { if (c) return c; for (let d = 1; d <= 6; d++) { const a = raw[(m + d) % 12], b = raw[(m - d + 12) % 12]; if (a || b) return a || b; } return sr.color; });
 }
+function syncTrendBtn() {   // the timeline's "See the trend" follows the same rule as the panel's: anything selected or pinned
+  d3.select('.tl-trend').style('display', trendSet() || state.fams.size ? null : 'none');
+}
+function trendSet() {   // what the timelines show: the selection, or with nothing selected, the pinned colors
+  const m = matchSet();
+  return !m && !state.fams.size && state.pal.pins.length ? new Set(state.pal.pins) : m;
+}
 function seriesInScope() {   // hue families picked on the ring, or (no family picked) the colors matched by themes / words
-  const m = matchSet(), scope = ringOrder.filter(s => inScope(m, s));
+  const m = trendSet(), scope = ringOrder.filter(s => inScope(m, s));
   if (state.fams.size) {
     const out = [...state.fams].sort((a, b) => a - b).map(fi => ({key: fi, name: FAMILIES[fi].name, color: FAMILIES[fi].color, list: scope.filter(s => s.fam === fi)})).filter(d => d.list.length);
     const extra = scope.filter(s => !state.fams.has(s.fam));   // union mode: matched colors that live in other families
     if (extra.length) out.push({key: -1, name: 'Matched Colors in Other Families', color: '#555', list: extra});
     return out;
   }
-  if (m) return [{key: -1, name: 'Selected Colors', color: '#555', list: scope}];
+  if (m) return [{key: -1, name: matchSet() ? 'Selected Colors' : 'Pinned Colors', color: '#555', list: scope}];
   return [];
 }
 function renderTimeline() {   // header (title + family chips) and the two panes; drawTimeline() fills them
   tlEl.selectAll('*').remove();
   const head = tlEl.append('div').attr('id', 'tl-head');
   const top = head.append('div').attr('class', 'tl-top'); top.append('b').text('Timeline');
+  top.append('span').attr('class', 'tl-trend').append('button').attr('type', 'button').attr('class', 'rp-open').attr('title', 'Monthly listings as one ring per year').text('See the trend').on('click', openRingPop);
+  syncTrendBtn();
   head.append('div').attr('class', 'tl-legend').selectAll('span').data(FAMILIES.filter(f => f.n > 0)).join('span')
     .attr('class', 'fchip').attr('data-f', f => f.i).html(f => `<svg class="fdot" viewBox="-8 -8 16 16" width="13" height="13"><path d="${sketchLoop(5, f.i + 3, f.i, 0)}" fill="${f.color}"/><path class="fring" d="${sketchLoop(6.8, f.i + 9, f.i * .5, .45)}" fill="none" stroke="#262626" stroke-width="1.2" stroke-linecap="round"/></svg>${f.name}`)
     .attr('title', f => `${f.n} colors on the ring. Click to show this family's timeline.`)
-    .on('click', (e, f) => { if (e.detail < 2) toggleFam(f.i); })
+    .on('click', (e, f) => { if (e.detail < 2) toggleFam(f.i, true); })
     .on('mouseenter', (e, f) => { state.hoverFam = f.i; styleAll(); })
     .on('mouseleave', () => { state.hoverFam = null; styleAll(); });
   const wrap = tlEl.append('div').attr('id', 'tl-wrap');
@@ -1305,18 +1339,20 @@ function drawTimeline() {
   if (drawTimeline.rtPin != null) requestAnimationFrame(() => rtFocus(null));
   RT_YEARS.forEach((y, yi) => { if (sp >= 10 * K || yi % 2 === 0 || yi === nY - 1) g.append('text').attr('class', 'rt-ylab').attr('data-y', y).attr('x', 2).attr('y', -base(yi) + 3.5 * K).attr('font-size', 10.5 * K).attr('fill', '#6b665f').attr('paint-order', 'stroke').attr('stroke', '#faf9f6').attr('stroke-width', 2.6 * K).text(y).style('pointer-events', 'none'); });   // handwritten year labels
   // ---- comeback swimlane: every color of the selection, one row each, sorted by first appearance
-  const m0 = matchSet(), scope = ringOrder.filter(s => inScope(m0, s));
+  const m0 = trendSet(), scope = ringOrder.filter(s => inScope(m0, s));
   let rows = scope.filter(s => MONTHLY[s.i]).map(s => { const a = MONTHLY[s.i], ms = []; for (let k = 0; k < a.length; k += 2) ms.push(a[k]); ms.sort((p, q) => p - q);
     const cnt = new Map(); for (let k = 0; k < a.length; k += 2) cnt.set(a[k], a[k + 1]);
     return {s, a, ms, cnt, runs: runsOf(ms), n: d3.sum(a.filter((_, k) => k % 2))}; });
-  const back = rows.filter(r => r.runs > 1).length, total = rows.length;
-  const allRows = rows;   // the label width and the time axis come from every lane, so "Comebacks Only" doesn't shift or resize what stays
+  const noData = scope.filter(s => !MONTHLY[s.i]).map(s => ({s, ms: [], cnt: new Map(), runs: 0, n: 0, none: true}));   // listed at the bottom with an empty lane
+  const back = rows.filter(r => r.runs > 1).length, total = scope.length;
+  const allRows = rows.concat(noData);   // the label width and the time axis come from every lane, so "Comebacks Only" doesn't shift or resize what stays
   if (state.swMode === 'back') rows = rows.filter(r => r.runs > 1);
   const SORTS = {first: ['Earliest Listed', (p, q) => p.ms[0] - q.ms[0] || q.n - p.n],
                  last: ['Latest Listed', (p, q) => q.ms.at(-1) - p.ms.at(-1) || q.n - p.n],
                  runs: ['Most Comebacks', (p, q) => q.runs - p.runs || q.ms.at(-1) - p.ms.at(-1) || q.n - p.n]};
   rows.sort(SORTS[state.swSort][1]);
   { const pinned = new Set(state.pal.pins); rows.forEach(r => r.pinned = pinned.has(r.s)); rows = rows.filter(r => r.pinned).concat(rows.filter(r => !r.pinned)); }   // pinned colors' lanes stay on top, in the chosen sort order
+  if (state.swMode !== 'back') { noData.forEach(r => r.pinned = state.pal.pins.includes(r.s)); rows = rows.concat(noData); }
   const head = swEl.append('div').attr('class', 'sw-head');
   head.append('b').text(`${total} Colors · ${back} Comebacks`)
     .attr('title', 'Each line runs from a color\'s first to its last listing; each dot is a month with listings, sized by how many. A comeback is a gap of 12+ months (2024 is skipped, it looks sparse).');
@@ -1349,7 +1385,8 @@ function drawTimeline() {
       if (best) { r.lines = [best.a, best.b]; if (best.w > labW) r.fs = Math.max(10, LFS * labW / best.w); }
       else r.fs = Math.max(10, LFS * labW / meas(nm, LFS));   // one very long word: shrink slightly
     }
-    if (pr && pr.pinned && !r.pinned) { yAcc += 10; r.firstRest = true; }
+    if (r.none && !(pr && pr.none)) { yAcc += 28; r.firstNone = true; }   // room for the "no data" line
+    else if (pr && pr.pinned && !r.pinned && !r.none) { yAcc += 10; r.firstRest = true; }
     r.h = r.lines.length > 1 ? rh2 : rh; r.y = yAcc; yAcc += r.h; pr = r;
   });
   const swH = yAcc;
@@ -1360,17 +1397,20 @@ function drawTimeline() {
   const sc = swEl.append('div').attr('id', 'swscroll'), sv = sc.append('svg').attr('width', W).attr('height', Math.max(1, swH) + 20);
   if (x24b > x24a) sv.append('rect').attr('class', 'sw24').attr('x', x24a).attr('y', 0).attr('width', x24b - x24a).attr('height', swH + 20).attr('fill', '#000').attr('opacity', .045);
   if (zY != null) d3.range(13).forEach(k => sv.append('line').attr('class', 'swgrid').attr('x1', x(z0 + k)).attr('x2', x(z0 + k)).attr('y1', 0).attr('y2', swH + 20).attr('stroke', '#eee'));
-  else for (const y of yearTicks) { const i = (y - MONTH0[0]) * 12 - (MONTH0[1] - 1); if (i >= m0 && i <= m1) sv.append('line').attr('x1', x(i)).attr('x2', x(i)).attr('y1', 0).attr('y2', swH + 20).attr('stroke', '#eee'); }
+  else for (const y of yearTicks) { const i = (y - MONTH0[0]) * 12 - (MONTH0[1] - 1); if (i >= tm0 && i <= tm1) sv.append('line').attr('x1', x(i)).attr('x2', x(i)).attr('y1', 0).attr('y2', swH + 20).attr('stroke', '#eee'); }
   const bw = Math.max(1.5, x(1) - x(0)); drawTimeline.lastX = x;
   sv.append('clipPath').attr('id', 'swclip').append('rect').attr('x', lw - 14).attr('y', -200).attr('width', W - rw - lw + 28).attr('height', 400);   // lanes and dots stay inside the plot (zoomed in, the rest of the years slide out of view)
-  const laneTip = (e, d) => { const i = Math.round(x.invert(d3.pointer(e, sv.node())[0]) - .5), c = d.cnt.get(i);
+  const laneTip = (e, d) => { if (d.none) { tip.html(`<span class="sw" style="background:${d.s.hex}"></span><b>${d.s.name}</b><br><span class="dim">No listing data</span>`).style('display', 'block'); moveTip(e); return; }
+    const i = Math.round(x.invert(d3.pointer(e, sv.node())[0]) - .5), c = d.cnt.get(i);
     tip.html(`<span class="sw" style="background:${d.s.hex}"></span><b>${d.s.name}</b><br><span class="dim">${d.runs} Run${d.runs > 1 ? 's' : ''} · ${d.n} Listings · ${fmtMonth(MONTH_DATES[d.ms[0]])} to ${fmtMonth(MONTH_DATES[d.ms.at(-1)])}</span>` + (c ? `<br>${fmtMonth(MONTH_DATES[i])}: <b>${c}</b> Listing${c > 1 ? 's' : ''}` : '')).style('display', 'block'); moveTip(e); };
   const rOf = c => Math.min(13, 1.8 + 2.6 * Math.sqrt(c));
   const rg = sv.selectAll('g.swrow').data(rows).join('g').attr('class', 'swrow').attr('data-i', d => d.s.i).attr('transform', (d, i) => `translate(0,${d.y + 10})`)
     .on('mouseenter', (e, d) => { state.hoverSlice = d.s; styleAll(); laneTip(e, d); })
     .on('mousemove', (e, d) => laneTip(e, d)).on('mouseleave', () => { state.hoverSlice = null; tip.style('display', 'none'); styleAll(); });
   rg.append('rect').attr('class', 'swbg').attr('x', 0).attr('y', -1).attr('width', W).attr('height', d => d.h).attr('fill', '#000').attr('fill-opacity', 0);
-  rg.append('text').attr('x', lw - 11).attr('text-anchor', 'end').attr('font-size', d => d.fs).attr('fill', '#222')
+  sv.selectAll('text.swnone').data(rows.filter(d => d.firstNone)).join('text').attr('class', 'swnone').attr('x', 4).attr('y', d => d.y + 10 - 9).attr('font-size', 11.5).attr('fill', '#8a857d').attr('paint-order', 'stroke').attr('stroke', '#faf9f6').attr('stroke-width', 5)
+    .text(noData.length === 1 ? "We don't have listing data for this color" : `We don't have listing data for these ${noData.length} colors`);
+  rg.append('text').attr('x', lw - 11).attr('text-anchor', 'end').attr('font-size', d => d.fs).attr('fill', d => d.none ? '#8a857d' : '#222')
     .each(function (d) { const cy = d.h / 2 - 1, n = d.lines.length; d3.select(this).selectAll('tspan').data(d.lines).join('tspan').attr('x', lw - 11)
       .attr('y', (l, k) => cy + (k - (n - 1) / 2) * (d.fs + 1.5)).attr('dy', '.33em').text(l => l); });
   {   // pinned lanes: a hand-drawn ink pushpin; click it to unpin (the lane then slides back into the list)
@@ -1389,7 +1429,7 @@ function drawTimeline() {
     .attr('cy', d => d.h / 2 - 1).attr('r', 2.6)
     .append('title').text('In stores now');
   rg.insert('g', 'text').attr('class', 'swflash').attr('opacity', 0);   // the jump-to-lane flash: a hand-drawn marker swipe behind the name, built when it fires (text must be laid out)
-  rg.append('path').attr('d', d => { const x1 = x(d.ms[0]), x2 = x(d.ms.at(-1)) + bw, y = d.h / 2 - 1; return x2 - x1 > 12 ? wobbleLine(x1, y, x2, y, d.s.i % 23 + 1, 1.3) : `M${x1},${y}L${x2},${y}`; })   // a hand-drawn lane line
+  rg.filter(d => !d.none).append('path').attr('d', d => { const x1 = x(d.ms[0]), x2 = x(d.ms.at(-1)) + bw, y = d.h / 2 - 1; return x2 - x1 > 12 ? wobbleLine(x1, y, x2, y, d.s.i % 23 + 1, 1.3) : `M${x1},${y}L${x2},${y}`; })   // a hand-drawn lane line
     .attr('fill', 'none').attr('stroke', d => d.s.hex).attr('stroke-opacity', .8).attr('stroke-width', 1.8).attr('stroke-linecap', 'round').attr('class', 'swlane').attr('clip-path', 'url(#swclip)');
   rg.each(function (d) { const row = this, gr = d3.select(this).append('g').attr('clip-path', 'url(#swclip)'), ink = d3.color(d.s.hex).darker(.7).formatHex();   // hand-drawn blobs of the color, with a sketchy ring of a darker shade
     d.ms.forEach((i, k) => { const r = rOf(d.cnt.get(i)), sd = d.s.i * 7 + i;
@@ -2197,6 +2237,7 @@ function renderSheet() {
   const P = state.pal, body = d3.select('#sh-body'); if (body.empty()) return;
   d3.select('#sh-shelf').property('checked', P.shelfOnly);
   d3.select('#sh-title').text(P.crave ? 'Closest to Your Pick' : 'Your Colors');
+  d3.select('#sheet .sh-clear').style('display', P.crave ? null : 'none');   // nothing to clear without a pick
   const secs = [];
   if (P.pins.length) secs.push({k: 'pins', t: `Pinned · ${P.pins.length}`, list: P.pins.slice(0, 8)});
   if (P.crave) { const m = P.near.filter(d => d.d <= P.radius).length;
@@ -2206,6 +2247,9 @@ function renderSheet() {
   const sec = body.selectAll('.sh-s').data(secs, d => d.k).join(enter => { const g = enter.append('div').attr('class', 'sh-s new'); g.append('div').attr('class', 'sh-sec'); g.append('div').attr('class', 'sh-grid'); return g; },
     up => up, ex => ex.each(function () { if (this.contains(ppEl)) document.body.appendChild(ppEl); growOut(this); }));   // a section that goes folds up, pulling the rest up with it
   sec.select('.sh-sec').text(d => d.t);
+  sec.filter(d => d.k === 'pins').select('.sh-sec').classed('has-act', true)   // "Unpin All" sits on the right of the Pinned heading
+    .append('button').attr('type', 'button').attr('class', 'sh-unpin').text('Unpin All')
+    .on('click', () => { state.pal.pins = []; savePins(); palChanged(); });
   d3.select('#sheet .sh-cmp').style('display', P.pins.length ? null : 'none').text('Compare Pinned');
   sec.each(function (d) { sheetItem(d3.select(this).select('.sh-grid'), d.list); });
   sec.filter('.new').each(function () { this.classList.remove('new'); if (body.selectAll('.sh-s').size() > 1) growIn(this); });   // a new section (first pin) opens up and pushes the list down
@@ -2259,7 +2303,7 @@ function bindPalette() {
   d3.select('#crave-clear').on('click', () => clearPal('pcrave'));
   d3.select('#crave-k').on('change', function () { state.pal.k = +this.value; computeNear(); palChanged(); });
   d3.select('#crave-shelf').on('change', function () { state.pal.shelfOnly = this.checked; computeNear(); palChanged(); });
-  d3.select('#sheet .sh-clear').on('click', () => clearPal('all'));
+  d3.select('#sheet .sh-clear').on('click', () => { state.pal.home = false; clearPal('pcrave'); });   // pins stay, and so does the list beside the wheel while there are any
   d3.select('#sheet .sh-cmp').on('click', () => openCompare());
   d3.select('#pal-pin').on('click', () => openCompare());
   d3.select('#sh-shelf').on('change', function () { state.pal.shelfOnly = this.checked; computeNear(); palChanged(); });
@@ -2364,12 +2408,13 @@ function bind() {
   d3.select('#lines-btn').on('click', () => { state.lineMode = {all: 'sel', sel: 'off', off: 'all'}[state.lineMode];
     const was = state.showLines; state.showLines = state.lineMode !== 'off'; paintLinesBtn(); if (was !== state.showLines) render(); else styleAll(); });
   d3.select('#ws-cmp').on('click', () => openCompare());
+  d3.select('#ws-unpin').on('click', () => { state.pal.pins = []; savePins(); state.hoverSlice = wpopFor || null; palChanged(); });
   d3.select('.ws-count .rp-open').on('click', openRingPop);
   d3.select('#undrag').on('click', () => { hideSweepChip(); dragged.forEach(c => state.colors.delete(c)); styleAll(); updatePanel(); });
   d3.select('#m-any').on('click', () => setMode('any'));
   d3.select('#m-all').on('click', () => setMode('all'));
   d3.select('#clear').on('click', () => {
-    const reset = () => { state.selected.clear(); state.colors.clear(); state.themes.clear(); state.fams.clear(); Object.assign(state.pal, {box: null, L: null, C: null, crave: null, near: [], nearSet: new Set(), pins: []}); savePins(); };
+    const reset = () => { state.selected.clear(); state.colors.clear(); state.themes.clear(); state.fams.clear(); Object.assign(state.pal, {box: null, L: null, C: null}); };   // pins (and the wheel's pick) stay
     if (stageView !== 'words' || !gLines) { reset(); render(true); updatePanel(); updateSide(); return; }
     // Word view: 1) the lit lines rub back along their strokes into their words, with everything else held still
     const lit = gLines.selectAll('path').filter(function () { return +(this.getAttribute('stroke-opacity') || 0) > .05; }).nodes();
@@ -2793,7 +2838,10 @@ function closeRingPop() {
   const el = document.getElementById('ringpop'); if (!el.classList.contains('show')) return;
   el.classList.remove('show'); el.classList.add('hide'); setTimeout(() => el.classList.remove('hide'), 290);
   if (trendThen) { const f = trendThen; trendThen = null; f(); }
-  if (trendHintDue) { trendHintDue = false; setTimeout(showTrendHint, 320); }
+  if (trendHintDue) { trendHintDue = false;
+    // picked from the timeline: stay there. Picked on the ring: back up to the words (page and side panel)
+    if (!trendFromTimeline) [document.getElementById('main'), document.scrollingElement, document.getElementById('ws-body')].forEach(el => el && el.scrollTo({top: 0, behavior: 'smooth'}));
+    setTimeout(() => { showTrendHint('.ws-count .rp-open'); showTrendHint('.tl-trend .rp-open'); }, 320); }
 }
 function setMode(m) {
   state.mode = m;
