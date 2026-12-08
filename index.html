@@ -592,7 +592,7 @@
     #palette .pal-under { position:static; width:auto; height:44px; padding:0 8px; gap:12px; }
     #palette .pal-under #pal-lv { width:180px; }
     #palette #sheet, #palette #wsheet { position:absolute; left:0; right:0; bottom:0; z-index:20; zoom:1; width:100% !important;
-      height:calc(100% - 136px - var(--c)) !important; min-height:210px; max-height:none !important; flex-direction:column; align-items:stretch;
+      height:calc(100% - 136px - var(--c)) !important; min-height:164px; max-height:none !important; flex-direction:column; align-items:stretch;
       background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='18' viewBox='0 0 700 18' preserveAspectRatio='none'%3E%3Cpath d='M0 10.2 L4 10.2 C11 9.8 33 7.5 48 7.6 C63 7.7 80 10.9 93 10.9 C106 10.8 112 7.5 127 7.4 C143 7.2 170 9.9 184 9.9 C199 9.8 205 6.6 215 6.9 C225 7.3 231 12.1 244 12.0 C258 12.0 283 7.0 296 6.7 C309 6.4 314 10.3 324 10.4 C335 10.4 345 7.1 359 7.2 C372 7.3 388 11.0 403 11.0 C419 11.0 434 7.1 450 7.0 C466 6.9 483 10.5 502 10.5 C521 10.4 547 6.8 566 6.7 C586 6.7 605 9.9 620 10.2 C635 10.4 646 8.6 658 8.2 C671 7.9 690 8.2 696 8.2 L700 8.2 V18 H0 Z' fill='%23faf9f6'/%3E%3Cg fill='none' stroke='%23262626' stroke-linecap='round'%3E%3Cpath d='M4 10.2 C11 9.8 33 7.5 48 7.6 C63 7.7 80 10.9 93 10.9 C106 10.8 112 7.5 127 7.4 C143 7.2 170 9.9 184 9.9 C199 9.8 205 6.6 215 6.9 C225 7.3 231 12.1 244 12.0 C258 12.0 283 7.0 296 6.7 C309 6.4 314 10.3 324 10.4 C335 10.4 345 7.1 359 7.2 C372 7.3 388 11.0 403 11.0 C419 11.0 434 7.1 450 7.0 C466 6.9 483 10.5 502 10.5 C521 10.4 547 6.8 566 6.7 C586 6.7 605 9.9 620 10.2 C635 10.4 646 8.6 658 8.2 C671 7.9 690 8.2 696 8.2' stroke-width='1.9' vector-effect='non-scaling-stroke'/%3E%3C/g%3E%3C/svg%3E") center top / calc(100% - 56px) 18px no-repeat, linear-gradient(#faf9f6,#faf9f6) left bottom / 29px calc(100% - 10px) no-repeat, linear-gradient(#faf9f6,#faf9f6) right bottom / 29px calc(100% - 8px) no-repeat, linear-gradient(#faf9f6,#faf9f6) left bottom / 100% calc(100% - 17px) no-repeat;   /* fill starts at the ink line, so nothing is cut off above it */ border:0; border-radius:0; box-shadow:none; padding:0 14px 8px; transition:height .2s; }
     #palette.tall #sheet, #palette.tall #wsheet { height:84% !important; }
     .sh-in, .ws-in { flex:1; min-height:0; max-height:100%; }
@@ -615,6 +615,14 @@
     #palette #themes .grp-chips .tchip { white-space:nowrap; }
   }
   @media (min-width:640px) and (max-width:700px), (min-width:640px) and (max-width:900px) and (min-height:500px), (min-width:640px) and (max-aspect-ratio:6/5) { #palette #themes .grp-chips { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px 10px; } }   /* aligned columns once they fit */
+  /* "Appeared in" slider: no white square or shadow behind the ink knob (iPhone) */
+  .w-ctl input[type=range] { -webkit-tap-highlight-color:transparent; }
+  .w-ctl input[type=range]::-webkit-slider-thumb { background-color:transparent !important; box-shadow:none !important; border-radius:0 !important; }
+  @media (max-width:700px), (max-width:900px) and (min-height:500px), (max-aspect-ratio:6/5) {
+    /* size the circle from the VISIBLE height (as the script does); 100vh on a phone includes the area behind the browser bars */
+    @supports (height:100dvh) { #palette { --c:max(260px, min(100vw, 100dvh - 350px)); } }
+    #palette #chart { touch-action:none; }   /* a drag along the ring is a color sweep, not a page gesture */
+  }
 </style>
 </head>
 <body>
@@ -1126,7 +1134,9 @@ function inScope(m, s) {   // m already folds in words, themes, families, pins a
 // when the pause ends, whatever is under the pointer gets its hover then
 let hoverMuteUntil = 0, hoverMuteT = 0, lastPtr = null;
 addEventListener('pointermove', e => { lastPtr = [e.clientX, e.clientY]; }, {passive: true});
-const hoverMuted = () => performance.now() < hoverMuteUntil;
+let touchInput = false;   // the last pointer was a finger: there is no real hover, so nothing may light up (or stay lit) from one
+['pointerover', 'pointerdown'].forEach(t => addEventListener(t, e => { touchInput = e.pointerType === 'touch'; }, true));
+const hoverMuted = () => touchInput || performance.now() < hoverMuteUntil;
 function muteHover(ms) {
   hoverMuteUntil = Math.max(hoverMuteUntil, performance.now() + ms);
   clearTimeout(hoverMuteT); hoverMuteT = setTimeout(() => { if (!lastPtr || hoverMuted()) return;
@@ -1204,7 +1214,7 @@ function updatePanel() {
     e.append('path').attr('d', s => sketchLoop(6.5, s.i % 29 + 2, s.i % 7, 0)).attr('fill', s => s.hex);
     e.append('path').attr('d', s => sketchLoop(6.5, s.i % 29 + 2, s.i % 7, .35)).attr('fill', 'none').attr('stroke', '#262626').attr('stroke-width', .9).attr('stroke-linecap', 'round');
     e.append('title').text(s => s.name);
-    e.on('mouseenter', (ev, s) => { state.hoverSlice = s; styleAll(); }).on('mouseleave', () => { state.hoverSlice = wpopFor || null; styleAll(); });
+    e.on('mouseenter', (ev, s) => { if (touchInput) return; state.hoverSlice = s; styleAll(); }).on('mouseleave', () => { state.hoverSlice = wpopFor || null; styleAll(); });
     return e; });
   const items = [...state.themes].map(t => ({kind: 'theme', label: t}))
     .concat([...state.selected].map(w => ({kind: 'word', label: w})))
@@ -1373,7 +1383,7 @@ function renderTimeline() {   // header (title + family chips) and the two panes
     .attr('class', 'fchip').attr('data-f', f => f.i).html(f => `<svg class="fdot" viewBox="-8 -8 16 16" width="13" height="13"><path d="${sketchLoop(5, f.i + 3, f.i, 0)}" fill="${f.color}"/><path class="fring" d="${sketchLoop(6.8, f.i + 9, f.i * .5, .45)}" fill="none" stroke="#262626" stroke-width="1.2" stroke-linecap="round"/></svg>${f.name}`)
     .attr('title', f => `${f.n} colors on the ring. Click to show this family's timeline.`)
     .on('click', (e, f) => { if (e.detail < 2) toggleFam(f.i, true); })
-    .on('mouseenter', (e, f) => { state.hoverFam = f.i; styleAll(); })
+    .on('mouseenter', (e, f) => { if (touchInput) return; state.hoverFam = f.i; styleAll(); })
     .on('mouseleave', () => { state.hoverFam = null; styleAll(); });
   const wrap = tlEl.append('div').attr('id', 'tl-wrap');
   wrap.append('div').attr('id', 'swim');
@@ -1392,7 +1402,7 @@ function drawTimeline() {
     box.style.cssText = `position:fixed;left:${scb.left}px;top:${scb.top}px;width:${scb.width}px;height:${scb.height}px;overflow:hidden;pointer-events:none;z-index:5`;
     c.style.cssText = `position:absolute;left:${r.left - scb.left}px;top:${r.top - scb.top}px;margin:0;pointer-events:none;overflow:visible`; box.appendChild(c); c.__box = box; oldLay = c;
     { const cs = getComputedStyle(o); ['fontFamily', 'fontWeight', 'fontSize', 'letterSpacing', 'color'].forEach(k => box.style[k] = cs[k]); [...o.querySelectorAll('text')].forEach((t, i) => { const ct = c.querySelectorAll('text')[i], ts = getComputedStyle(t); if (ct) { ct.style.fontFamily = ts.fontFamily; ct.style.fontWeight = ts.fontWeight; } }); } } }   // the copy lives outside the page's CSS scope: carry the fonts over so the leaving names don't turn thin
-  ringEl.selectAll('*').remove(); swEl.selectAll('*').remove(); tip.style('display', 'none');
+  ringEl.selectAll('*').remove(); if (!ringOnly) swEl.selectAll('*').remove(); tip.style('display', 'none');
   const series = seriesInScope().map(sr => {
     const C = {}, SM = {}; RT_YEARS.forEach(y => { C[y] = Array(12).fill(0); SM[y] = Array.from({length: 12}, () => [0, 0, 0]); });
     sr.list.forEach(s => { const a = MONTHLY[s.i]; if (!a) return; for (let k = 0; k < a.length; k += 2) { const y = mYear(a[k]); if (!C[y]) continue; const m = mMon(a[k]), c = a[k + 1]; C[y][m] += c; const t = SM[y][m]; t[0] += s.lab.l * c; t[1] += s.lab.a * c; t[2] += s.lab.b * c; } });
@@ -1475,6 +1485,7 @@ function drawTimeline() {
   rows.sort(SORTS[state.swSort][1]);
   { const pinned = new Set(state.pal.pins); rows.forEach(r => r.pinned = pinned.has(r.s)); rows = rows.filter(r => r.pinned).concat(rows.filter(r => !r.pinned)); }   // pinned colors' lanes stay on top, in the chosen sort order
   if (state.swMode !== 'back') { noData.forEach(r => r.pinned = state.pal.pins.includes(r.s)); rows = rows.concat(noData); }
+  if (ringOnly) { styleTimeline(); return; }
   const head = swEl.append('div').attr('class', 'sw-head');
   head.append('b').text(`${total} Colors · ${back} Comebacks`)
     .attr('title', 'Each line runs from a color\'s first to its last listing; each dot is a month with listings, sized by how many. A comeback is a gap of 12+ months (2024 is skipped, it looks sparse).');
@@ -2192,7 +2203,7 @@ function sweepTo(s) {
   let d = ((to - sweep.last) % n + n) % n; const dir = d <= n / 2 ? 1 : -1; if (dir < 0) d = n - d;   // shorter way round the ring
   for (let k = 1; k <= d; k++) sweepAdd(ringOrder[((sweep.last + dir * k) % n + n) % n]);
   sweep.last = to;
-  if (!sweepRaf) sweepRaf = requestAnimationFrame(() => { sweepRaf = 0; styleAll(); updatePanel(); });
+  if (!sweepRaf) sweepRaf = requestAnimationFrame(() => { sweepRaf = 0; styleAll(); if (!isPhone()) updatePanel(); });
 }
 function showSweepChip(x, y, added) {
   hideSweepChip();
@@ -2212,7 +2223,7 @@ addEventListener('pointerdown', e => {   // a press with no color under it, but 
   hideSweepChip(); sweep = {last: -1, moved: false, added: new Set()};
 });
 addEventListener('pointermove', e => { if (!sweep) return; const el = document.elementFromPoint(e.clientX, e.clientY), d = el && el.__data__; if (el && el.classList.contains('slice') && d && d.ca0 !== undefined) sweepTo(d); });
-addEventListener('pointerup', e => { if (!sweep) return; if (sweep.moved) { sweepNoClick = true; setTimeout(() => sweepNoClick = false, 0); if (sweep.added.size) { const x = e.clientX, y = e.clientY, added = sweep.added, chip = () => showSweepChip(x, y, added); if (!autoTrend(chip)) chip(); } } sweep = null; });
+addEventListener('pointerup', e => { if (!sweep) return; if (sweep.moved) { if (isPhone()) updatePanel(); sweepNoClick = true; setTimeout(() => sweepNoClick = false, 0); if (sweep.added.size) { const x = e.clientX, y = e.clientY, added = sweep.added, chip = () => showSweepChip(x, y, added); if (!autoTrend(chip)) chip(); } } sweep = null; });
 addEventListener('click', e => { if (sweepNoClick) { e.stopPropagation(); e.preventDefault(); } }, true);
 addEventListener('pointerdown', e => { if (!sweep && sweepChip && !e.target.closest('#sweepchip')) hideSweepChip(); }, true);
 addEventListener('pointerdown', e => {   // a click on empty space in the palette section tucks the list away
@@ -2968,12 +2979,15 @@ function setView(v) {
     setTimeout(() => { viewBusy = false; if (toWords && svg) svg.select('.bandink').node() && svg.select('.bandink').node().getAnimations().forEach(a => a.cancel()); }, (WORD_BOUNCE ? 3500 : VDUR + 200) + homeWait);
   });
 }
+let ringOnly = false, swimDue = false;
 function openRingPop() {
-  const el = document.getElementById('ringpop'); el.classList.remove('hide'); el.classList.add('show'); drawTimeline();
+  const el = document.getElementById('ringpop'); el.classList.remove('hide'); el.classList.add('show');
+  ringOnly = swimDue = isPhone(); drawTimeline(); ringOnly = false;
 }
 function closeRingPop() {
   const el = document.getElementById('ringpop'); if (!el.classList.contains('show')) return;
   el.classList.remove('show'); el.classList.add('hide'); setTimeout(() => el.classList.remove('hide'), 290);
+  if (swimDue) { swimDue = false; setTimeout(drawTimelineLazy, 320); }
   if (trendThen) { const f = trendThen; trendThen = null; f(); }
   if (trendHintDue) { trendHintDue = false;
     // picked from the timeline: stay there. Picked on the ring: back up to the words (page and side panel)
