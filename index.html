@@ -761,6 +761,7 @@ let nodes = [], links = [], geo = {};
 const palCap = () => Math.max(330, Math.min(900, (innerWidth - 640) / 2));
 const palCapW = () => isPhone() ? stackSide() / 2 - PAD() : palCap();
 const uiScale = Rh => Math.max(1, Math.min(1.8, Rh / 330));
+const ringZ = R => isPhone() ? Math.max(.72, Math.min(1, R / 340)) : 1;   // stacked layout: a small word ring gets smaller words and finer ink
 
 // ---------- layout ----------
 const measureCtx = document.createElement('canvas').getContext('2d');
@@ -778,9 +779,9 @@ function computeLayout(R, r0) {
     mx /= list.length; my /= list.length;
     const conc = Math.hypot(mx, my), ang = Math.atan2(my, mx);
     const tr = rMax * Math.pow(conc, 1 / state.pull);
-    const fs = (10 + 4 * Math.sqrt(list.length / nmax)) * uiScale(R + 3.5);   // word size follows the ring's size (see window-size scaling)
+    const fs = Math.max(9, (10 + 4 * Math.sqrt(list.length / nmax)) * uiScale(R + 3.5) * ringZ(R));   // word size follows the ring's size (see window-size scaling)
     measureCtx.font = `${fs}px -apple-system, Helvetica, Arial, sans-serif`;
-    const tw = measureCtx.measureText(w).width, wd = tw * 1.05 + 20, ht = fs + 11;
+    const tw = measureCtx.measureText(w).width, wd = tw * 1.05 + 20 * ringZ(R), ht = fs + 11 * ringZ(R);
     const tx = tr * Math.cos(ang), ty = tr * Math.sin(ang);
     const j = hash(w) * Math.PI * 2, jr = 3 + hash(w + '!') * 5;
     // average color of the word's colors (in Lab)
@@ -940,7 +941,7 @@ function render(keep) {
   const H0 = chartEl.node().clientHeight, Rh = H0 >= 50 ? Math.max(60, Math.min(palCapW(), H0 / 2 - PAD())) : (render.Rh || 330);
   render.Rh = Rh; chartEl.style('width', Math.ceil(2 * Rh + 2) + 'px');
   const W = Math.ceil(2 * Rh + 2), H = H0 >= 50 ? H0 : (render.H || 2 * Rh + 96); render.H = H;
-  const R = Rh - 3.5, thick = Math.max(14, R * 0.05), r0 = R - thick;
+  const R = Rh - 3.5, thick = Math.max(14 * ringZ(R), R * 0.05), r0 = R - thick;
   geo = {R, r0, W, H};
   buildRing();
   computeLayout(R, r0);
@@ -969,7 +970,7 @@ function render(keep) {
   gShelf = root.append('g').attr('class', 'shelfg');
   doodleRim(root, 0, 0, R + 3.5, {noLoops: true, noScatter: true, ink: WDOODLE}).attr('class', 'doodle wdoodle');   // the wheel's doodles, pale green, live on around the word ring
   // in-stores-now marks: little hand-drawn green blobs, each one a way to pick that single color
-  gShelf.selectAll('path').data(ringOrder.filter(s => s.shelf)).join('path').attr('class', 'shelfdot shelfpick').attr('d', s => sketchLoop(2.9, s.i % 41 + 2, s.i % 7, 0))
+  gShelf.selectAll('path').data(ringOrder.filter(s => s.shelf)).join('path').attr('class', 'shelfdot shelfpick').attr('d', s => sketchLoop(2.9 * ringZ(R), s.i % 41 + 2, s.i % 7, 0))
     .each(function (s) { s.sel = this; const [x, y] = shelfPos(s); this.setAttribute('transform', `translate(${x},${y})`); })
     .on('mouseenter', (e, s) => { if (hoverMuted()) return; state.hoverSlice = s; showSliceTip(e, s); styleAll(); })
     .on('mousemove', moveTip)
@@ -988,7 +989,7 @@ function render(keep) {
   bandArc = d3.arc().innerRadius(R + 3).outerRadius(f => R + (state.fams.has(f.i) ? LENS.bump : 9)).startAngle(f => f.a0).endAngle(f => f.a1);
   // the outer ring is drawn as hand-drawn colored strokes, one per color family (the band paths below stay as the click targets)
   gBandInk = root.insert('g', () => gBand.node()).attr('class', 'bandink').style('pointer-events', 'none').attr('fill', 'none').attr('stroke-linecap', 'round');
-  gBandInk.selectAll('path').data(FAMILIES.filter(f => f.n > 0)).join('path').attr('stroke', f => f.color).attr('stroke-width', 5)
+  gBandInk.selectAll('path').data(FAMILIES.filter(f => f.n > 0)).join('path').attr('stroke', f => f.color).attr('stroke-width', 5 * ringZ(R))
     .attr('d', f => { const a0 = f.a0 + .012, a1 = f.a1 - .012, n = Math.max(4, Math.round((a1 - a0) * 40)), ph = f.i * 2.3;
       return d3.line().curve(d3.curveCatmullRom)(d3.range(n + 1).map(k => { const a = a0 + (a1 - a0) * k / n, r = R + 6.5 + 1.6 * Math.sin(a * 9 + ph) + .8 * Math.sin(a * 23 + ph * 2); return [Math.sin(a) * r, -Math.cos(a) * r]; })); });
   gBand.selectAll('path').data(FAMILIES.filter(f => f.n > 0)).join('path').attr('class', 'band')
@@ -1019,7 +1020,7 @@ function render(keep) {
   g.append('text').attr('text-anchor', 'middle').attr('dy', '0.34em').attr('font-size', n => n.fs)
     .attr('fill', n => n.labL > 58 ? '#1c1c1c' : '#fff').text(n => n.word);
   if (state.assoc) g.filter(n => n.word in ASSOC_WORDS).append('g').attr('class', 'spks').selectAll('path')
-    .data(n => [[-n.w / 2 + 1, -n.h / 2, 9], [n.w / 2, -n.h / 2 + 3, 6.5], [n.w / 2 - 9, n.h / 2 + 1, 5]].map((p, k) => [...p, k, hash(n.word)]))
+    .data(n => [[-n.w / 2 + 1, -n.h / 2, 5.5], [n.w / 2, -n.h / 2 + 3, 4], [n.w / 2 - 9, n.h / 2 + 1, 3]].map((p, k) => [...p, k, hash(n.word)]))
     .join('path').attr('d', ([x, y, r]) => `M${x},${y - r}Q${x},${y} ${x + r},${y}Q${x},${y} ${x},${y + r}Q${x},${y} ${x - r},${y}Q${x},${y} ${x},${y - r}Z`)
     .style('animation-delay', d => `-${(d[3] * .55 + d[4] * 1.7).toFixed(2)}s`);
   if (keep !== true) { renderThemes(); renderTimeline(); }
@@ -1215,6 +1216,7 @@ function updatePanel() {
   dragged.forEach(c => { if (!state.colors.has(c)) dragged.delete(c); });   // unpicked some other way (its chip, Clear)
   d3.select('#undrag').style('display', dragged.size ? null : 'none').text(`Unpick ${dragged.size} dragged color${dragged.size === 1 ? '' : 's'} \u00d7`);
   const m = matchSet();
+  showMatchesOnce();
   d3.select('.ws-sel').classed('empty', !m && !state.fams.size && !np);
   d3.select('#ws-pinn').style('display', m || state.fams.size ? null : 'none');   // with only pins, the heading moves up beside "See the trend"
   d3.select('.ws-count').style('display', m || state.fams.size || np ? null : 'none');   // "See the trend" stays while anything is selected or pinned
@@ -1231,7 +1233,7 @@ function updatePanel() {
     if (!on) { if (old) old.remove(); return; }
     if (old) return;
     d3.select(this).append('svg').attr('class', 'spks').attr('viewBox', '0 0 46 46').attr('aria-label', 'associated color')
-      .selectAll('path').data([[9, 9, 8], [39, 13, 6], [34, 39, 4.5]]).join('path')
+      .selectAll('path').data([[11, 11, 5], [37, 15, 3.8], [33, 36, 3]]).join('path')
       .attr('d', ([x, y, r]) => `M${x},${y - r}Q${x},${y} ${x + r},${y}Q${x},${y} ${x},${y + r}Q${x},${y} ${x - r},${y}Q${x},${y} ${x},${y - r}Z`)
       .style('animation-delay', (d, k) => `-${(k * .55 + hash(s.name) * 1.7).toFixed(2)}s`);
   });
@@ -2650,11 +2652,11 @@ function strokeList(R) { return (gSliceInk ? [...gSliceInk.node().children].map(
  const m = (s.ca0 + s.ca1) / 2;
     return {p: new Path2D(s.ink.getAttribute('d')), w: +s.ink.getAttribute('stroke-width') || 1, o: +(s.ink.getAttribute('opacity') || 1), c: s.hex, m, rx: Math.sin(m) * R, ry: -Math.cos(m) * R}; }); }   // each stroke as it looks right now: shape, width, color, opacity
 function growStrokes(g, R, rMin, out, list) {
-  const src = g.ownerSVGElement, r = src.getBoundingClientRect(), vb = src.getAttribute('viewBox').split(/[ ,]+/).map(Number), sc = r.width / vb[2], dpr = devicePixelRatio || 1, k = sc * dpr;
+  const src = g.ownerSVGElement, r = src.getBoundingClientRect(), vb = src.getAttribute('viewBox').split(/[ ,]+/).map(Number), sc = Math.min(r.width / vb[2], r.height / vb[3]), dpr = devicePixelRatio || 1, k = sc * dpr;
   list = list || strokeList(R);
   const cv = document.createElement('canvas'); cv.width = Math.ceil(r.width * dpr); cv.height = Math.ceil(r.height * dpr);
   cv.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;pointer-events:none;z-index:${out ? 4 : 2}`;
-  const ctx = cv.getContext('2d'), cx = vb[2] / 2 * k, cy = vb[3] / 2 * k;
+  const ctx = cv.getContext('2d'), cx = r.width / 2 * dpr, cy = r.height / 2 * dpr;   // same fit as the svg (scaled to fit, centered), also when its box is wider than the viewBox
   // every stroke has its own pace: some shoot out quickly, others creep, so they clearly don't grow as one
   let sd = 2024; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   const D0 = out ? 300 : 260, D1 = out ? 900 : 1700; list.forEach(d => { const q = rnd(); d.dur = D0 + Math.pow(q, 1.6) * (D1 - D0); d.del = rnd() * (out ? 120 : 260); });
@@ -2819,6 +2821,7 @@ function setView(v) {
   if (v === stageView || viewBusy) return;
   viewBusy = true; closePop(); tip.style('display', 'none');
   const pal = document.getElementById('palette'), toWords = v === 'words';
+  pal.classList.remove('tall');
   const outP = toWords ? document.getElementById('sheet') : document.getElementById('wsheet'), inP = toWords ? document.getElementById('wsheet') : document.getElementById('sheet');
   d3.selectAll('.view-tg button').classed('on', function () { return this.dataset.v === v; });
   const pm = document.getElementById('palmap'), wsv = pm.querySelector('svg'), wcv = pm.querySelector('canvas');
@@ -2980,6 +2983,22 @@ document.querySelectorAll('#sheet, #wsheet').forEach(el => { const b = document.
   b.onclick = () => document.getElementById('palette').classList.toggle('tall'); el.prepend(b); });
 [['cmp', closeCompare], ['ringpop', closeRingPop]].forEach(([id, close]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'phone-close'; b.textContent = 'Close';
   b.onclick = e => { e.stopPropagation(); close(); }; document.getElementById(id).appendChild(b); });
+// stacked layout, Word view: the first time a word or theme is picked, pull the panel up and scroll to the matching colors
+function showMatchesOnce() {
+  const any = () => state.selected.size || state.themes.size;
+  if (showMatchesOnce.done || !isPhone() || stageView !== 'words' || !any()) return;
+  showMatchesOnce.done = true;
+  setTimeout(() => { if (stageView !== 'words' || !any()) return;
+    document.getElementById('palette').classList.add('tall');
+    setTimeout(() => { const body = document.getElementById('ws-body'), sel = body.querySelector('.ws-sel');
+      body.scrollTo({top: body.scrollTop + sel.getBoundingClientRect().top - body.getBoundingClientRect().top - 4, behavior: 'smooth'}); }, 260); }, 600);   // a short beat first, so the pick is seen lighting up
+}
+// stacked layout: a mouse wheel or trackpad anywhere on the panel (title row included) scrolls its list
+document.querySelectorAll('#sheet, #wsheet').forEach(el => el.addEventListener('wheel', e => {
+  if (!isPhone() || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  e.preventDefault();
+  el.querySelector('#ws-body, #sh-body').scrollTop += e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+}, {passive: false}));
 bind(); render();
 // first visit: the page draws itself like someone sketching it: the ink rim is traced, the colors bloom inside it,
 // the little doodles are drawn as the pen passes them, ink dots are dabbed on, then the title and controls are written in
