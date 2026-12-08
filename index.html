@@ -2636,10 +2636,11 @@ function flyDots(dots, targets, toLocal, out, G) {   // G: the wheel's center an
 }
 // rotations run on their own little HTML-level layer: turning a whole <svg> element is GPU work, turning paths inside one repaints the page every frame
 function spinLayer(nodes, ox, oy, a0, a1, o0, o1, z) {
-  const src = nodes[0].ownerSVGElement, r = src.getBoundingClientRect(), vb = src.getAttribute('viewBox'), sc = vb ? r.width / +vb.split(/[ ,]+/)[2] : 1;
+  const src = nodes[0].ownerSVGElement, r = src.getBoundingClientRect(), vb = src.getAttribute('viewBox'), V = vb ? vb.split(/[ ,]+/).map(Number) : null, sc = V ? Math.min(r.width / V[2], r.height / V[3]) : 1;
+  const offX = V ? (r.width - V[2] * sc) / 2 : 0, offY = V ? (r.height - V[3] * sc) / 2 : 0;   // the drawing sits centered in its box
   const L = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   L.setAttribute('width', r.width); L.setAttribute('height', r.height); if (vb) L.setAttribute('viewBox', vb);
-  L.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;overflow:visible;pointer-events:none;z-index:${z};transform-origin:${ox * sc}px ${oy * sc}px;will-change:transform,opacity`;
+  L.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;overflow:visible;pointer-events:none;z-index:${z};transform-origin:${offX + ox * sc}px ${offY + oy * sc}px;will-change:transform,opacity`;
   // rebuild the chain of parent groups (their transforms and stroke settings) around copies of the nodes
   let host = L; const chain = []; for (let p = nodes[0].parentNode; p && p !== src; p = p.parentNode) chain.unshift(p);
   chain.forEach(p => { const c = p.cloneNode(false); c.removeAttribute('clip-path'); c.style.opacity = ''; host.appendChild(c); host = c; });
@@ -2869,7 +2870,8 @@ function setView(v) {
   if (!toWords) {   // a frozen copy of the word ring stays where it was and plays the forward animation backwards
     const csv = document.querySelector('#chart svg');
     if (csv) { const [d] = freeze(csv, 3), c = csv.cloneNode(true), cs = getComputedStyle(csv);
-      ['fontFamily', 'fontWeight', 'fontStyle', 'letterSpacing', 'color'].forEach(k => { d.style[k] = cs[k]; });   // the copy lives outside the page's styles: keep the words' own type c.style.cssText = 'width:100%;height:100%;display:block;overflow:visible';
+      ['fontFamily', 'fontWeight', 'fontStyle', 'letterSpacing', 'color'].forEach(k => { d.style[k] = cs[k]; });   // the copy lives outside the page's styles: keep the words' own type
+      c.style.cssText = 'width:100%;height:100%;display:block;overflow:visible';
       const cp = c.querySelector('#inkclip'); if (cp) { cp.id = 'inkclip2'; c.querySelector('.sliceink').setAttribute('clip-path', 'url(#inkclip2)'); }
       const wc = c.querySelector('#wordclip'); if (wc) { wc.id = 'wordclip2'; c.querySelectorAll('[clip-path="url(#wordclip)"]').forEach(e => e.setAttribute('clip-path', 'url(#wordclip2)')); }
       d.appendChild(c); wclone = {el: d, svg: c, at: wordsC(), nodes: d3.selectAll('#chart g.word').data(), T: shelfTargets(svg), ink: strokeList(geo.R)}; }   // captured before the switch restyles the live ring
