@@ -83,13 +83,19 @@
   .rp-card { display:flex; flex-direction:column; align-items:center; gap:6px; padding:22px 30px 0; }
   .rp-title { font-size:calc(23px * var(--rk, 1)); font-weight:700; line-height:1.1; }
   #ringtl { margin-top:calc(22px * var(--rk, 1)); }   /* a little more air under the title */
+  .rp-explain { font-size:calc(12.5px * var(--rk, 1)); font-weight:500; color:#6b665f; text-align:center; text-wrap:balance; max-width:min(92vw, 720px); }
   .rp-card .sw-note { font-size:calc(11px * var(--rk, 1)); }
   #timeline { flex:none; min-height:100vh; box-sizing:border-box; padding:44px 40px 30px; background:#faf9f6; display:flex; flex-direction:column; font-weight:600; }
   #tl-head { padding:0 0 10px; flex:none; }
   .tl-top { display:flex; align-items:center; gap:10px; font-size:12px; flex-wrap:wrap; }
   .tl-top b { font-family:'PrettyInside', cursive; font-weight:400; font-size:48px; line-height:1; margin-right:auto; }
-  .tl-top button.rp-open { border:0; background:none; padding:0; font:inherit; font-size:12px; font-weight:600; color:#9a948b; cursor:pointer; }
-  .tl-top button.rp-open:hover { color:#262626; background:none; }
+  .ws-count { position:relative;  display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+  .ws-count button.rp-open { margin-left:auto; flex:none; border:0; background:none; padding:0; font:inherit; font-size:12px; font-weight:600; color:#9a948b; cursor:pointer; }
+  .trend-hint { position:absolute; top:calc(100% + 9px); right:0; z-index:6; background:#262626; color:#fff; font-size:12px; font-weight:600; line-height:1.3; padding:7px 11px; border-radius:7px; white-space:nowrap; pointer-events:none; animation:trendHint .35s cubic-bezier(.3,1.6,.5,1); }
+  .trend-hint::before { content:''; position:absolute; bottom:100%; right:22px; border:6px solid transparent; border-bottom-color:#262626; }
+  @keyframes trendHint { from { opacity:0; transform:translateY(6px); } }
+  .ws-count button.rp-open.hinted { color:#262626; text-decoration:underline; text-underline-offset:4px; }
+  .ws-count button.rp-open:hover { color:#262626; background:none; }
   .tl-top button { padding:1px 8px; }
   .tl-legend { display:flex; flex-wrap:wrap; gap:3px 5px; margin:6px 0 0; }
   .fchip { font-size:11.5px; font-weight:600; padding:0; border:0; background:none; color:#9a948b; cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:5px; margin-right:10px; transition:color .15s; }
@@ -269,6 +275,8 @@
     border-radius:4px; cursor:pointer; color:var(--ink); }
   button:hover { background:#f0ede7; }
   button.on { background:#262626; color:#fff; border-color:#262626; }
+  #undrag { align-self:flex-start; border:1px solid #c9c3b8; border-radius:14px; background:none; padding:4px 11px; font:inherit; font-size:12px; font-weight:600; color:#262626; cursor:pointer; }
+  #undrag:hover { background:#efece5; }
   #selwords { display:flex; flex-wrap:wrap; gap:4px 12px; }
   .ws-sel { display:flex; flex-direction:column; gap:8px; border-top:0; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='6' viewBox='0 0 300 6' preserveAspectRatio='none'%3E%3Cpath d='M2 3.4 C40 2.2 80 4.2 130 3 S220 2.2 260 3.6 292 2.8 298 3.2' fill='none' stroke='%23cfc9bf' stroke-width='1.3' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") left top / 100% 6px no-repeat; padding-top:14px; }   /* a hand-drawn divider */
   #wpop { box-sizing:border-box; width:100%; padding:6px 0 10px; font-size:12px; margin:2px 0 4px; }
@@ -545,7 +553,7 @@
         <div class="sh-head"><b>Browse by Mood</b><span class="sh-acts ws-mode"><button id="m-any" class="on">Any</button><button id="m-all">All</button><button id="ws-cmp" style="display:none" title="Compare the pinned colors side by side">Compare Pinned</button><button id="clear">Clear</button></span></div>
         <div id="ws-body">
           <div id="themes"></div>
-          <div class="ws-sel"><div id="count"></div><div id="selwords"></div><div id="matches"></div></div>
+          <div class="ws-sel"><div class="ws-count"><div id="count"></div><button type="button" class="rp-open" title="Monthly listings as one ring per year">See the trend</button></div><button type="button" id="undrag" style="display:none"></button><div id="selwords"></div><div id="matches"></div></div>
         </div>
       </div></div><div id="sheet"><div class="sh-in">
         <div class="sh-head"><b id="sh-title">Closest to Your Pick</b><span class="sh-acts"><button class="sh-cmp" title="Compare the pinned colors side by side"></button><button class="sh-clear" title="Clear your pick and pins">Clear</button></span></div>
@@ -583,7 +591,7 @@
 <div id="tip"></div>
 <div id="palpop"></div>
 <div id="cmp"><div class="cmp-card"></div></div>
-<div id="ringpop"><div class="rp-card"><div class="rp-title" id="tl-title"></div><div id="ringtl"></div><div class="sw-note" id="tl-note"></div></div></div>
+<div id="ringpop"><div class="rp-card"><div class="rp-title" id="tl-title"></div><div class="rp-explain" id="tl-explain">Each ring is one year (2012 inside, 2025 outside), read clockwise from January; the taller the bump, the more listings that month compared with that year’s busiest.</div><div id="ringtl"></div><div class="sw-note" id="tl-note"></div></div></div>
 
 <script>
 // ---------- data ----------
@@ -959,8 +967,32 @@ function toggleColor(s) {   // select just this one color (not the other colors 
   styleAll(); updatePanel();
 }
 function toggleFam(i) {
-  state.fams.has(i) ? state.fams.delete(i) : state.fams.add(i);
+  const adding = !state.fams.has(i);
+  adding ? state.fams.add(i) : state.fams.delete(i);
   styleAll(); updatePanel();
+  if (adding) autoTrend();
+}
+// the first range of colors picked in a visit (a hue family, or a drag along the ring) opens the monthly rings by itself
+let trendShown = false, trendThen = null, trendHintDue = false;
+function showTrendHint() {   // waits until the button is actually on screen (it lives in the Word view's panel)
+  const btn = document.querySelector('.ws-count .rp-open');
+  const io = new IntersectionObserver(es => {
+    if (!es.some(e => e.isIntersecting) || stageView !== 'words') return;
+    io.disconnect();
+    const tag = document.createElement('span'); tag.className = 'trend-hint'; tag.textContent = 'See the rings again here';
+    btn.parentNode.appendChild(tag); btn.classList.add('hinted');
+    let t = 0; const off = () => { clearTimeout(t); tag.remove(); btn.classList.remove('hinted'); removeEventListener('pointerdown', off, true); };
+    t = setTimeout(off, 7000); addEventListener('pointerdown', off, true);   // goes away on the next click, or by itself
+  });
+  io.observe(btn);
+}
+function autoTrend(then) {   // then: runs once the rings are closed again
+  if (trendShown) return false;
+  trendShown = true;
+  setTimeout(() => {   // a short beat first, so the selection is seen lighting up
+    if (!state.fams.size && !state.colors.size) { trendShown = false; return; }   // already unpicked: wait for the next one
+    trendThen = then; trendHintDue = true; openRingPop(); }, 700);
+  return true;
 }
 function inScope(m, s) {   // m already folds in words, themes, families, pins and picked colors
   return !m || m.has(s);
@@ -1049,6 +1081,8 @@ function updatePanel() {
   d3.select('#selwords').selectAll('span').data(items, d => d.kind + d.label).join('span')
     .attr('class', d => 'chip' + (d.kind === 'theme' ? ' theme' : d.kind[0] === 'p' ? ' pal' : '')).text(d => d.label)
     .on('click', (e, d) => d.kind === 'theme' ? toggleTheme(d.label) : d.kind === 'color' ? toggleColor(d.s) : d.kind[0] === 'p' ? clearPal(d.kind) : toggleWords([d.label]));
+  dragged.forEach(c => { if (!state.colors.has(c)) dragged.delete(c); });   // unpicked some other way (its chip, Clear)
+  d3.select('#undrag').style('display', dragged.size ? null : 'none').text(`Unpick ${dragged.size} dragged color${dragged.size === 1 ? '' : 's'} \u00d7`);
   const m = matchSet();
   d3.select('.ws-sel').classed('empty', !m && !state.fams.size);
   if (!m && !state.fams.size) { d3.select('#count').text(''); d3.select('#matches').selectAll('.mi').remove(); d3.select('#wpop').remove(); wpopFor = null; return; }
@@ -1179,7 +1213,6 @@ function renderTimeline() {   // header (title + family chips) and the two panes
   tlEl.selectAll('*').remove();
   const head = tlEl.append('div').attr('id', 'tl-head');
   const top = head.append('div').attr('class', 'tl-top'); top.append('b').text('Timeline');
-  top.append('button').attr('class', 'rp-open').attr('title', 'Monthly listings as one ring per year').text('Monthly Rings').on('click', openRingPop);
   head.append('div').attr('class', 'tl-legend').selectAll('span').data(FAMILIES.filter(f => f.n > 0)).join('span')
     .attr('class', 'fchip').attr('data-f', f => f.i).html(f => `<svg class="fdot" viewBox="-8 -8 16 16" width="13" height="13"><path d="${sketchLoop(5, f.i + 3, f.i, 0)}" fill="${f.color}"/><path class="fring" d="${sketchLoop(6.8, f.i + 9, f.i * .5, .45)}" fill="none" stroke="#262626" stroke-width="1.2" stroke-linecap="round"/></svg>${f.name}`)
     .attr('title', f => `${f.n} colors on the ring. Click to show this family's timeline.`)
@@ -1209,8 +1242,9 @@ function drawTimeline() {
     sr.list.forEach(s => { const a = MONTHLY[s.i]; if (!a) return; for (let k = 0; k < a.length; k += 2) { const y = mYear(a[k]); if (!C[y]) continue; const m = mMon(a[k]), c = a[k + 1]; C[y][m] += c; const t = SM[y][m]; t[0] += s.lab.l * c; t[1] += s.lab.a * c; t[2] += s.lab.b * c; } });
     return {...sr, C, SM}; });
   d3.select('#tl-note').text('');
+  d3.select('#tl-explain').style('display', series.length ? null : 'none');
   const K = Math.max(1, Math.min(2, Math.min(innerWidth - 80, innerHeight - 140) / 640)); ringEl.node().parentNode.style.setProperty('--rk', K.toFixed(3));
-  const S = Math.max(320, Math.min(innerWidth - 40, innerHeight - 20 - 46 * K, 1800)); ringEl.style('width', S + 'px').style('height', S + 'px');
+  const S = Math.max(320, Math.min(innerWidth - 40, innerHeight - 20 - 82 * K, 1800)); ringEl.style('width', S + 'px').style('height', S + 'px');
   d3.select('#tl-title').text(series.length ? series.map(s => s.name).join(' + ') : 'Monthly listings by year');
   const svg = ringEl.append('svg').attr('width', S).attr('height', S);
   if (!series.length) {
@@ -1504,8 +1538,8 @@ function dE00(p, q) {
 }
 function computeNear() {
   const P = state.pal;
-  // every lululemon color within a fixed color distance (CIEDE2000 ≤ P.radius); at least the 3 closest so the list is never empty
-  const all = P.crave ? ringOrder.filter(s => !P.shelfOnly || s.shelf).map(s => ({s, d: dE00(P.crave, s.lab)})).sort((a, b) => a.d - b.d) : [];
+  // from the lululemon colors on the level being viewed: every one within a fixed color distance (CIEDE2000 ≤ P.radius); at least the 3 closest so the list is never empty
+  const all = P.crave ? ringOrder.filter(s => nearestLevel(s.lab.l) === P.Lw && (!P.shelfOnly || s.shelf)).map(s => ({s, d: dE00(P.crave, s.lab)})).sort((a, b) => a.d - b.d) : [];
   const n = all.findIndex(d => d.d > P.radius);
   P.near = all.slice(0, Math.max(3, n < 0 ? all.length : n));
   P.nearSet = new Set(P.near.map(d => d.s));
@@ -1593,16 +1627,25 @@ function fadeWheel(ms = 420) {   // cross-fade: a snapshot of the current wheel 
   map.insertBefore(g, map.querySelector('svg'));
   g.animate([{opacity: 1, transform: 'scale(1)'}, {opacity: 0, transform: 'scale(1.04)'}], {duration: ms, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards'}).finished.then(() => g.remove());
 }
+function showLevel(L) {   // the pick stays as it is; its matches are the closest colors on the level being viewed
+  const P = state.pal; P.Lw = L;
+  if (!P.crave) { renderPalette(); return; }
+  computeNear();
+  if (popPick && !P.nearSet.has(popPick)) popPick = null;   // a color that is no longer a match loses its card and dashed line
+  if (previewS && !P.nearSet.has(previewS)) previewS = null;
+  palChanged();
+}
 function setLevel(L) {
-  state.pal.Lw = L; d3.selectAll('#pal-lv button').classed('on', d => d.L === L); renderPalette();
+  d3.selectAll('#pal-lv button').classed('on', d => d.L === L); showLevel(L);
 }
 let searchHex = null, searchHit = null;
 function resetSearch() { searchHex = searchHit = null; const i = document.getElementById('cravehex'); if (i) { i.value = ''; i.style.borderColor = ''; } d3.select('#palsearch-msg').text(''); }
 function setCrave(lab, u) {   // u: where it was clicked on the palette, so the marker stays under the pointer
   if (!lab) return;
-  state.pal.crave = d3.lab(lab); state.pal.sideHidden = false; state.pal.home = false; computeNear();
+  state.pal.crave = d3.lab(lab); state.pal.sideHidden = false; state.pal.home = false;
   const Lc = nearestLevel(state.pal.crave.l);   // show the wheel at the level closest to the pick
   if (Lc !== state.pal.Lw) { state.pal.Lw = Lc; d3.selectAll('#pal-lv button').classed('on', d => d.L === Lc); }
+  computeNear();   // after the level is set: matches come from that level
   d3.select('#cravepick').property('value', state.pal.crave.formatHex());
   if (state.pal.crave.formatHex() !== searchHex) resetSearch();   // a pick made elsewhere: the search box goes back to empty
   palChanged();
@@ -1963,15 +2006,17 @@ function closePop() {
 addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('ringpop').classList.contains('show')) { closeRingPop(); return; } if (e.key === 'Escape') { if (popOpen) closePop(); else if (document.getElementById('cmp').classList.contains('show')) closeCompare(); else closeSheet(); } });
 document.getElementById('cmp').addEventListener('click', e => { if (!e.target.closest('.cmp-col')) closeCompare(); });   // a click on empty space goes back to the wheel
 function hidePalSide() { closePop(); closeSheet(); }
-// press on a color of the word ring and sweep along the ring: every color passed over is picked (never unpicked by a drag).
+// press on a color of the word ring (or on an empty spot along its edge) and sweep along the ring: every color passed over is picked (never unpicked by a drag).
 // A small chip then appears beside the end of the drag to unpick all the colors that drag added in one go.
 let sweep = null, sweepRaf = 0, sweepNoClick = false, sweepChip = null;
+const dragged = new Set();   // every color added by dragging that is still picked: the panel's button unpicks them together
 function hideSweepChip() { if (sweepChip) { sweepChip.remove(); sweepChip = null; } }
 function startSweep(s) { hideSweepChip(); sweep = {last: ringOrder.indexOf(s), moved: false, added: new Set()}; }
-function sweepAdd(c) { if (!state.colors.has(c)) { state.colors.add(c); sweep.added.add(c); } }
+function sweepAdd(c) { if (!state.colors.has(c)) { state.colors.add(c); sweep.added.add(c); dragged.add(c); } }
 function sweepTo(s) {
   const n = ringOrder.length, to = ringOrder.indexOf(s); if (to < 0 || to === sweep.last) return;
-  if (!sweep.moved) { sweep.moved = true; sweepAdd(ringOrder[sweep.last]); }
+  if (sweep.last < 0) { sweep.moved = true; sweep.last = to; sweepAdd(s); }   // started on an empty spot: the sweep begins at the first color reached
+  else if (!sweep.moved) { sweep.moved = true; sweepAdd(ringOrder[sweep.last]); }
   let d = ((to - sweep.last) % n + n) % n; const dir = d <= n / 2 ? 1 : -1; if (dir < 0) d = n - d;   // shorter way round the ring
   for (let k = 1; k <= d; k++) sweepAdd(ringOrder[((sweep.last + dir * k) % n + n) % n]);
   sweep.last = to;
@@ -1987,8 +2032,15 @@ function showSweepChip(x, y, added) {
   const r = b.getBoundingClientRect();
   b.style.left = Math.max(8, Math.min(innerWidth - r.width - 8, x + 14)) + 'px'; b.style.top = Math.max(8, Math.min(innerHeight - r.height - 8, y + 14)) + 'px';
 }
+addEventListener('pointerdown', e => {   // a press with no color under it, but on the ring's edge or in a gap of the ring, starts a sweep too
+  if (sweep || e.button !== 0 || stageView !== 'words' || !gHit || !e.target.closest('#chart') || e.target.closest('.slice, g.word')) return;
+  const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(gHit.node().getScreenCTM().inverse()), r = Math.hypot(p.x, p.y);   // distance from the ring's center
+  if (r < geo.r0 - 16 || r > geo.R + 28) return;
+  e.preventDefault();   // no text selection while dragging
+  hideSweepChip(); sweep = {last: -1, moved: false, added: new Set()};
+});
 addEventListener('pointermove', e => { if (!sweep) return; const el = document.elementFromPoint(e.clientX, e.clientY), d = el && el.__data__; if (el && el.classList.contains('slice') && d && d.ca0 !== undefined) sweepTo(d); });
-addEventListener('pointerup', e => { if (!sweep) return; if (sweep.moved) { sweepNoClick = true; setTimeout(() => sweepNoClick = false, 0); if (sweep.added.size) showSweepChip(e.clientX, e.clientY, sweep.added); } sweep = null; });
+addEventListener('pointerup', e => { if (!sweep) return; if (sweep.moved) { sweepNoClick = true; setTimeout(() => sweepNoClick = false, 0); if (sweep.added.size) { const x = e.clientX, y = e.clientY, added = sweep.added, chip = () => showSweepChip(x, y, added); if (!autoTrend(chip)) chip(); } } sweep = null; });
 addEventListener('click', e => { if (sweepNoClick) { e.stopPropagation(); e.preventDefault(); } }, true);
 addEventListener('pointerdown', e => { if (!sweep && sweepChip && !e.target.closest('#sweepchip')) hideSweepChip(); }, true);
 addEventListener('pointerdown', e => {   // a click on empty space in the palette section tucks the list away
@@ -2229,8 +2281,8 @@ function bindPalette() {
         return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`; };
       this.style.setProperty('--lv', shape(8)); this.style.setProperty('--lv-h', shape(11.5)); this.style.setProperty('--lv-on', shape(17)); })
     .classed('on', d => d.L === state.pal.Lw)
-    .on('mouseenter', (e, d) => { if (d.L !== state.pal.Lw) { state.pal.Lpeek = state.pal.Lpeek || state.pal.Lw; state.pal.Lw = d.L; renderPalette(); } })   // hover previews the wheel at that level
-    .on('mouseleave', () => { if (state.pal.Lpeek) { state.pal.Lw = state.pal.Lpeek; state.pal.Lpeek = 0; renderPalette(); } })
+    .on('mouseenter', (e, d) => { if (d.L !== state.pal.Lw) { state.pal.Lpeek = state.pal.Lpeek || state.pal.Lw; showLevel(d.L); } })   // hover previews the wheel at that level
+    .on('mouseleave', () => { if (state.pal.Lpeek) { const L = state.pal.Lpeek; state.pal.Lpeek = 0; showLevel(L); } })
     .on('click', (e, d) => { state.pal.Lpeek = 0; setLevel(d.L); });
   d3.select('#pal-dots').on('change', function () { const on = this.checked;
     const sv = () => document.querySelector('#palmap svg');
@@ -2312,6 +2364,8 @@ function bind() {
   d3.select('#lines-btn').on('click', () => { state.lineMode = {all: 'sel', sel: 'off', off: 'all'}[state.lineMode];
     const was = state.showLines; state.showLines = state.lineMode !== 'off'; paintLinesBtn(); if (was !== state.showLines) render(); else styleAll(); });
   d3.select('#ws-cmp').on('click', () => openCompare());
+  d3.select('.ws-count .rp-open').on('click', openRingPop);
+  d3.select('#undrag').on('click', () => { hideSweepChip(); dragged.forEach(c => state.colors.delete(c)); styleAll(); updatePanel(); });
   d3.select('#m-any').on('click', () => setMode('any'));
   d3.select('#m-all').on('click', () => setMode('all'));
   d3.select('#clear').on('click', () => {
@@ -2738,6 +2792,8 @@ function openRingPop() {
 function closeRingPop() {
   const el = document.getElementById('ringpop'); if (!el.classList.contains('show')) return;
   el.classList.remove('show'); el.classList.add('hide'); setTimeout(() => el.classList.remove('hide'), 290);
+  if (trendThen) { const f = trendThen; trendThen = null; f(); }
+  if (trendHintDue) { trendHintDue = false; setTimeout(showTrendHint, 320); }
 }
 function setMode(m) {
   state.mode = m;
