@@ -26,7 +26,7 @@
   #palette.words #chart, #palette.words #wsheet { display:flex; }
   #palette.words #chart { display:block; }
   /* the switch: small title-font words under the title */
-  .view-tg { position:absolute; top:108px; left:42px; z-index:3; display:flex; align-items:baseline; gap:10px; transition:opacity .5s .15s; }
+  .view-tg { position:absolute; top:98px; left:42px; z-index:3; display:flex; align-items:baseline; gap:10px; transition:opacity .5s .15s; }
   .view-tg button { border:0; background:none; padding:0; font-family:'PrettyInside', cursive; font-size:32px; font-weight:400; line-height:1; color:#c2bcb2; cursor:pointer; transition:color .2s; outline:none; }
   .view-tg button:focus, .view-tg button:focus-visible { outline:none; box-shadow:none; }
   .view-tg button:hover { color:#6b665f; background:none; }
@@ -41,7 +41,7 @@
   /* words panel: same paper and type as the color list */
   #wsheet { flex:none; display:none; width:360px; max-height:100%; font-weight:600; }
   .ws-in { display:flex; flex-direction:column; gap:12px; width:100%; max-height:100%; min-height:0; }
-  #ws-body { overflow-y:auto; flex:1; min-height:0; padding:4px 6px 0; display:flex; flex-direction:column; gap:16px; }
+  #ws-body { overflow-y:auto; scrollbar-gutter:stable; flex:1; min-height:0; padding:4px 6px 0; display:flex; flex-direction:column; gap:16px; }
   #wsheet .ws-mode button.on { color:#262626; }
   #wsheet .ws-mode.sh-acts { gap:6px; }
   #wsheet .ws-mode button:not(:last-child)::after { content:'|'; margin-left:6px; color:#d3cdc3; font-weight:400; }
@@ -84,19 +84,21 @@
   .rp-card { display:flex; flex-direction:column; align-items:center; gap:6px; padding:22px 30px 0; }
   .rp-title { font-size:calc(23px * var(--rk, 1)); font-weight:700; line-height:1.1; }
   #ringtl { margin-top:calc(22px * var(--rk, 1)); }   /* a little more air under the title */
-  .rp-explain { font-size:calc(12.5px * var(--rk, 1)); font-weight:500; color:#6b665f; text-align:center; text-wrap:balance; max-width:min(92vw, 720px); }
   .rp-card .sw-note { font-size:calc(11px * var(--rk, 1)); }
   #timeline { flex:none; min-height:100vh; box-sizing:border-box; padding:44px 40px 30px; background:#faf9f6; display:flex; flex-direction:column; font-weight:600; }
   #tl-head { padding:0 0 10px; flex:none; }
   .tl-top { display:flex; align-items:center; gap:10px; font-size:12px; flex-wrap:wrap; }
   .tl-top b { font-family:'PrettyInside', cursive; font-weight:400; font-size:48px; line-height:1; }
   .ws-count { position:relative;  display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
-  .tl-trend { position:relative; flex:none; align-self:flex-end; margin:0 auto 7px 6px; }
+  .tl-trend { position:relative; flex:none; align-self:flex-end; margin:0 auto 7px 6px; top:-6px; }   /* its baseline lines up with the bottom of the handwritten "timeline" */
   .tl-trend button.rp-open, .ws-count button.rp-open { margin-left:auto; flex:none; border:0; background:none; padding:0; font:inherit; font-size:12px; font-weight:600; color:#9a948b; cursor:pointer; }
-  .trend-hint { position:absolute; top:calc(100% + 9px); right:0; z-index:6; background:#262626; color:#fff; font-size:12px; font-weight:600; line-height:1.3; padding:7px 11px; border-radius:7px; white-space:nowrap; pointer-events:none; animation:trendHint .35s cubic-bezier(.3,1.6,.5,1); }
-  .trend-hint::before { content:''; position:absolute; bottom:100%; right:22px; border:6px solid transparent; border-bottom-color:#262626; }
-  .tl-trend .trend-hint { left:calc(100% + 12px); right:auto; top:50%; margin-top:-15px; }  .tl-trend .trend-hint::before { bottom:auto; top:9px; right:100%; border-color:transparent; border-right-color:#262626; }
-  @keyframes trendHint { from { opacity:0; transform:translateY(6px); } }
+  /* "See the rings again here": a little hand-drawn speech bubble (no fill, the same ink as "See the trend") that pops out of its tail */
+  .trend-hint { position:absolute; top:calc(100% + 12px); right:0; z-index:6; color:#262626; font-size:12px; font-weight:600; line-height:1.3; padding:7px 12px; white-space:nowrap; pointer-events:none; transform-origin:calc(100% - 22px) -10px; animation:trendHint .26s cubic-bezier(.2,.8,.3,1) both; }
+  .trend-hint > span { position:relative; }
+  .trend-hint svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+  .trend-hint svg path { fill:none; stroke:currentColor; stroke-width:1.4; stroke-linejoin:round; stroke-linecap:round; }
+  .tl-trend .trend-hint { left:calc(100% + 14px); right:auto; top:50%; margin-top:-15px; transform-origin:-10px 15px; }
+  @keyframes trendHint { from { opacity:0; transform:scale(.6); } to { opacity:1; transform:none; } }   /* just pops out, like a speech bubble */
   .tl-trend button.rp-open.hinted, .ws-count button.rp-open.hinted { color:#262626; text-decoration:underline; text-underline-offset:4px; }
   .tl-trend button.rp-open:hover, .ws-count button.rp-open:hover { color:#262626; background:none; }
   .tl-top button { padding:1px 8px; }
@@ -215,7 +217,7 @@
   #palette.split #palmap { flex:0 0 auto; width:var(--wd, 640px); }   /* split: wheel + list sit as one centered group, equal space left and right */
   #sheet { flex:none; display:none; width:360px; font-weight:600; max-height:100%; }
   #palette.split #sheet { display:flex; }
-  #sheet, #wsheet { align-self:center; zoom:var(--ui, 1); height:calc(var(--dia, 600px) / var(--ui, 1)); max-height:calc(100% / var(--ui, 1)); }   /* both side panels: same box, top level with the circle's top */
+  #sheet, #wsheet { align-self:center; zoom:var(--ui, 1); height:calc(min(var(--dia, 600px) + 110px, 100%) / var(--ui, 1)); max-height:calc(100% / var(--ui, 1)); top:calc(((min(var(--dia, 600px) + 110px, 100%) - var(--dia, 600px)) / 2 - 38px) / var(--ui, 1)); }   /* taller than the circle: the top stays level with the circle's top, the extra room goes below */   /* both side panels: same box, top level with the circle's top */
   .ws-in { padding:4px 0; }
   .sh-in { display:flex; flex-direction:column; gap:10px; width:100%; max-height:100%; min-height:0; padding:4px 0; }
   /* "Back to Top": plain words just under a side panel's bottom right corner, once its list has been scrolled down */
@@ -227,11 +229,11 @@
   #sheet.anim .sh-in { animation:shIn .45s cubic-bezier(.3,.7,.2,1); }
   @keyframes shIn { from { opacity:0; transform:translateX(36px); } }
   .sh-head { display:flex; align-items:center; gap:10px; flex:none; padding-left:6px; }
-  .sh-in > .sh-shelf { padding-left:6px; }
+  .sh-in > .sh-shelf { padding-right:6px; align-self:flex-end; }   /* bottom right of the panel */
   .sh-head b { font-size:15px; margin-right:auto; white-space:nowrap; }   /* the title never wraps */
   .sh-shelf { font-size:11px; color:var(--muted); display:inline-flex; gap:5px; align-items:center; cursor:pointer; }
   .sh-shelf input { accent-color:#8a847d; }
-  #sh-body { position:relative; overflow-y:auto; flex:1; padding:6px 6px 0; }
+  #sh-body { position:relative; overflow-y:auto; flex:1; padding:6px 6px 0; scrollbar-gutter:stable; }   /* room for the scrollbar is always kept, so the content never jumps sideways when the list gets short enough to stop scrolling */
   #sh-body::-webkit-scrollbar { width:10px; } #sh-body::-webkit-scrollbar-thumb { background:#cfc9bf; border-radius:5px; }
   .sh-sec { font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:2px 0 8px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
   .sh-cmp { display:inline-flex; align-items:center; gap:4px; fill:currentColor; text-transform:none; letter-spacing:0; font:inherit; font-size:11.5px; font-weight:600; color:#262626;
@@ -337,7 +339,7 @@
   #themes > h4:first-child { display:none; }
   #themes .grp { margin-bottom:14px; }
   #themes .grp div { display:flex; flex-wrap:wrap; gap:6px 14px; }
-  #themes .grp-row { display:flex; gap:14px; align-items:flex-end; margin:4px 0 10px; }
+  #themes .grp-row { display:flex; justify-content:space-between; gap:8px; align-items:flex-end; margin:4px 0 10px; }   /* the pictures spread evenly across the full width */
   #themes .grp-btn { border:0; background:none; padding:2px 2px 6px; cursor:pointer; opacity:.55; transition:opacity .15s; position:relative; }
   #themes .grp-btn svg { width:44px; height:34px; display:block; }
   #themes .grp-btn:hover, #themes .grp-btn.open { opacity:1; }
@@ -381,7 +383,7 @@
   @font-face { font-family:'ShootingStar'; src:url('fonts/ShootingStar.ttf') format('truetype'); font-display:swap; }   /* Shooting Star by stefaniletter, personal use */
   /* title font: "Pretty On The Inside" © 2000 Swearboy Inc. (vari-media.com/swearboy) */
   @font-face { font-family:'PrettyInside'; src:url('fonts/PrettyOnTheInside.ttf') format('truetype'); font-display:swap; }
-  .pal-title { position:absolute; top:34px; left:40px; text-align:left; z-index:2; }
+  .pal-title { position:absolute; top:24px; left:40px; text-align:left; z-index:2; }
   .pal-title.script b { font-family:'PrettyInside', cursive; font-weight:400; font-size:64px; letter-spacing:.01em; line-height:1; }
   /* the rest of the palette part in bold */
   #palette, #palette input, #palette button, #palette label, #palpop, #palpop button, #pane-pal, #pane-pal button, #pane-pal label, #cmp, #cmp button { font-weight:600; }
@@ -565,15 +567,37 @@
   #ringtl .rt-q { font-family:'ShootingStar', 'Mali', cursive; letter-spacing:.04em; pointer-events:none; }
   /* word associations: lightbulb + on/off switch, then the chips */
   .as-row { display:flex; align-items:center; gap:7px; margin:14px 0 4px; padding:0; border:0; background:none; cursor:pointer; font:inherit; font-size:12px; font-weight:600; color:#6b665f; }
-  .as-row:hover { color:#000; background:none; }
-  .as-row > svg { width:22px; height:24px; fill:none; stroke:#262626; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; overflow:visible; }
-  .as-row .bulb { transition:fill .2s; } .as-row .rays { opacity:0; transition:opacity .2s; }
-  .as-row[aria-checked="true"] .bulb { fill:#ffe58a; } .as-row[aria-checked="true"] .rays { opacity:1; }
-  .as-sw { position:relative; width:34px; height:18px; border-radius:10px; border:1.4px solid #262626; background:#e4dfd6; box-sizing:border-box; transition:background .2s; }
-  .as-sw::after { content:''; position:absolute; top:1.6px; left:2px; width:12px; height:12px; border-radius:50%; background:#fff; box-shadow:0 0 0 1px #262626; transition:transform .2s cubic-bezier(.3,.7,.2,1); }
-  .as-row[aria-checked="true"] .as-sw { background:var(--shelf); } .as-row[aria-checked="true"] .as-sw::after { transform:translateX(16px); }
+  .as-row:hover, .as-row:focus, .as-row:active { color:#262626; background:none; box-shadow:none; }
+  .as-stars { width:30px; height:20px; overflow:visible; margin-left:-2px; }
+  .as-stars path { fill:#ffd84d; stroke:#262626; stroke-width:.7; stroke-linejoin:round; transform-box:fill-box; transform-origin:center; transform:scale(0); opacity:0; transition:transform .3s cubic-bezier(.3,1.6,.5,1), opacity .2s; }
+  .as-row[aria-checked="true"] .as-stars path { transform:scale(1); opacity:1; animation:asTw 1.8s ease-in-out infinite; }
+  .as-row[aria-checked="true"] .as-stars path:nth-child(2) { transition-delay:.08s; animation-delay:-.6s; } .as-row[aria-checked="true"] .as-stars path:nth-child(3) { transition-delay:.16s; animation-delay:-1.2s; }
+  @keyframes asTw { 0%, 100% { transform:scale(1) rotate(0deg); } 50% { transform:scale(.6) rotate(25deg); } }
+  .as-burst path { fill:#ffd84d; stroke:#262626; stroke-width:.6; stroke-linejoin:round; }
+  #themes .grp-checks { display:flex; flex-direction:column; align-items:flex-start; gap:10px; }   /* two rows: the setting on the left, then the filter at the bottom right */
+  #themes .grp-checks .grp-loose { align-self:flex-end; }
+  #themes .grp-top { margin:-4px 0 6px; padding-top:2px; }   /* close under the heading; the panel itself moves up instead, so the stars aren't cut off at its top edge */
+  #ws-body { margin-top:-8px; } #themes .grp-top .as-row { margin:0; }
+  #themes .grp-checks .grp-loose { margin:0; }
+  .as-row:focus, .as-row:focus-visible { outline:none; }
+  .as-row[aria-checked="true"] { color:#6b665f; background:none; }   /* on: the same grey words, the little stars say it is on */
   /* sparkles on the association words (only drawn while the switch is on) */
-  .spks path { fill:#ffd84d; stroke:#262626; stroke-width:.7; stroke-linejoin:round; pointer-events:none; transform-box:fill-box; transform-origin:center; animation:spk 1.7s ease-in-out infinite; }
+  html.ui-lock, html.ui-lock * { cursor:default !important; }
+  html.ui-lock body * { pointer-events:none !important; }
+  html.ui-lock body #clear { pointer-events:auto !important; cursor:pointer !important; }   /* while things move: no clicks, no hover changes */
+  /* "In stores now" is a filter: a small button with a hand-drawn green ring (filled in when on), above the pictures */
+  #themes .grp-loose .tchip { display:inline-flex; align-items:center; gap:6px; padding:0; background-image:none; font-size:12px; font-weight:600; color:#6b665f; }
+  #themes .grp-loose .tchip::before { content:''; width:13px; height:13px; flex:none; background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M8.2 2.3 C11.6 2.2 13.9 4.8 13.8 8.1 C13.7 11.4 11.2 13.8 7.9 13.7 C4.6 13.6 2.2 11.2 2.3 7.9 C2.4 4.7 4.9 2.4 8.6 2.6%22 fill=%22none%22 stroke=%22%233fae6a%22 stroke-width=%221.6%22 stroke-linecap=%22round%22/%3E%3C/svg%3E") center/contain no-repeat; transition:transform .2s cubic-bezier(.3,1.6,.5,1); }
+  #themes .grp-loose .tchip:hover::before { transform:scale(1.15); }
+  #themes .grp-loose .tchip.on { color:#000; padding:0; background-image:none; }
+  #themes .grp-loose .tchip.on::before { background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M8.2 2.3 C11.6 2.2 13.9 4.8 13.8 8.1 C13.7 11.4 11.2 13.8 7.9 13.7 C4.6 13.6 2.2 11.2 2.3 7.9 C2.4 4.7 4.9 2.4 8.6 2.6%22 fill=%22%233fae6a%22 stroke=%22%233fae6a%22 stroke-width=%221.6%22 stroke-linecap=%22round%22/%3E%3C/svg%3E"); }
+  #themes .grp-loose .tchip small { margin-left:0; }
+  /* "Feeling more abstract?" is a setting: a hand-drawn checkbox under the pictures */
+  #themes .grp-checks { margin-top:14px; }
+  #themes .grp-checks .as-row { margin:0; }
+  #swim.zoomed #swscroll, #swim.zoomed #swscroll svg { cursor:zoom-out; } #swim.zoomed .swdot { cursor:pointer; }
+  .linesg path[stroke-opacity="0"] { visibility:hidden; }   /* invisible lines: skipped when painting, so the ring animates lighter */
+  .spks path { fill:#ffd84d; stroke:#262626; stroke-width:.7; stroke-linejoin:round; pointer-events:none; transform-box:fill-box; transform-origin:center; }   /* one still star: simpler */
   @keyframes spk { 0%, 100% { transform:scale(.35) rotate(0deg); opacity:.35; } 50% { transform:scale(1.15) rotate(25deg); opacity:1; } }
   @media (prefers-reduced-motion:reduce) { .spks path { animation:none; } }
   .mi { position:relative; }
@@ -642,7 +666,7 @@
         <div class="sh-head"><b id="sh-title">Closest to Your Pick</b><span class="sh-acts"><button class="sh-cmp" title="Compare the pinned colors side by side"></button><button class="sh-clear" title="Clear your pick and its matches (pins stay)">Clear</button></span></div>
         <div id="sh-body"></div>
         <div class="to-top"><button type="button" data-for="sh-body">↑ Back to Top</button></div>
-        <label class="sh-shelf"><input type="checkbox" id="sh-shelf"> Only Colors in Stores Now</label>
+        <label class="sh-shelf"><input type="checkbox" id="sh-shelf"> In store now</label>
       </div></div></div>
       <div class="pal-under">
         <div class="pal-ctl" id="pal-lv" title="Lightness"></div>
@@ -668,14 +692,14 @@
     <div id="sp-pins"></div>
     <div class="sp-pick" id="sp-pick"></div>
     <div id="sp-near"></div>
-    <label class="sp-foot"><input type="checkbox" id="sp-shelf"> Only Colors in Stores Now</label>
+    <label class="sp-foot"><input type="checkbox" id="sp-shelf"> In store now</label>
    </div>
   </div>
 </div>
 <div id="tip"></div>
 <div id="palpop"></div>
 <div id="cmp"><div class="cmp-card"></div></div>
-<div id="ringpop"><div class="rp-card"><div class="rp-title" id="tl-title"></div><div class="rp-explain" id="tl-explain">Each ring is one year (2012 inside, 2025 outside), read clockwise from January; the taller the bump, the more listings that month compared with that year’s busiest.</div><div id="ringtl"></div><div class="sw-note" id="tl-note"></div></div></div>
+<div id="ringpop"><div class="rp-card"><div class="rp-title" id="tl-title"></div><div id="ringtl"></div><div class="sw-note" id="tl-note"></div></div></div>
 
 <script>
 // ---------- data ----------
@@ -823,11 +847,21 @@ function computeLayout(R, r0) {
     for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
       const a = nodes[i], b = nodes[j], dx = b.x - a.x, dy = b.y - a.y;
       const ox = (a.w + b.w) / 2 + 2 - Math.abs(dx), oy = (a.h + b.h) / 2 + 1 - Math.abs(dy);
-      if (ox <= 0 || oy <= 0) continue;
-      if (ox < oy) { const d = (dx >= 0 ? 1 : -1) * ox / 2; a.x -= d; b.x += d; } else { const d = (dy >= 0 ? 1 : -1) * oy / 2; a.y -= d; b.y += d; }
+      if (ox <= 0 || oy <= 0 || (a.fixed && b.fixed)) continue;
+      const wa = a.fixed ? 0 : b.fixed ? 1 : .5, wb = 1 - wa;   // words that were already there don't move
+      if (ox < oy) { const d = (dx >= 0 ? 1 : -1) * ox; a.x -= d * wa; b.x += d * wb; } else { const d = (dy >= 0 ? 1 : -1) * oy; a.y -= d * wa; b.y += d * wb; }
     }
-    nodes.forEach(n => { const d = Math.hypot(Math.abs(n.x) + n.w / 2, Math.abs(n.y) + n.h / 2); if (d > rMax) { n.x *= rMax / d; n.y *= rMax / d; } });
+    nodes.forEach(n => { if (n.fixed) return; const d = Math.hypot(Math.abs(n.x) + n.w / 2, Math.abs(n.y) + n.h / 2); if (d > rMax) { n.x *= rMax / d; n.y *= rMax / d; } });
   }
+  // anything new that still overlaps: walk out in a spiral from where it wanted to be until it finds a free spot (the words already there never move)
+  if (pin) { const hit = (a, x, y) => nodes.some(b => b !== a && b.placed && Math.abs(b.x - x) < (a.w + b.w) / 2 + 2 && Math.abs(b.y - y) < (a.h + b.h) / 2 + 1);
+    nodes.forEach(n => { if (n.fixed) n.placed = true; });
+    nodes.filter(n => !n.fixed).forEach(n => {
+      if (hit(n, n.x, n.y)) for (let k = 1; k < 900; k++) { const a = k * .45, r = 2.2 * Math.sqrt(k) * 3, x = n.x + Math.cos(a) * r, y = n.y + Math.sin(a) * r;
+        if (Math.hypot(Math.abs(x) + n.w / 2, Math.abs(y) + n.h / 2) > rMax) continue;
+        if (!hit(n, x, y)) { n.x = x; n.y = y; break; } }
+      n.placed = true; });
+    nodes.forEach(n => delete n.placed); }
   links = [];
   nodes.forEach(n => n.list.forEach(s => links.push({node: n, slice: s})));
 }
@@ -916,13 +950,13 @@ function animStep() {
   let busy = false; const now = performance.now(), L = animStep.lin, e = 0.8;
   // after Clear: every stroke goes back at one steady speed (a straight line in time), no snap at the end
   const u = L ? Math.min(1, (now - L.t0) / L.dur) : 0;
-  if (L && !L.snap) { L.snap = true; ringOrder.forEach(s => { s.l0 = [s.ca0, s.ca1, s.cei, s.ceo]; }); }
+  if (L && !L.snap) { L.snap = true; ringOrder.forEach(s => { s.l0 = [s.ca0, s.ca1, s.cei, s.ceo]; s.lmv = s.ca0 !== s.ta0 || s.ca1 !== s.ta1 || s.cei !== s.tei || s.ceo !== s.teo; }); }   // only strokes that actually move get touched each frame
   ringOrder.forEach(s => {
-    if (L) { const a = s.l0 || [s.ca0, s.ca1, s.cei, s.ceo];
+    if (L) { if (!s.lmv) return; const a = s.l0 || [s.ca0, s.ca1, s.cei, s.ceo];
       s.ca0 = a[0] + (s.ta0 - a[0]) * u; s.ca1 = a[1] + (s.ta1 - a[1]) * u; s.cei = a[2] + (s.tei - a[2]) * u; s.ceo = a[3] + (s.teo - a[3]) * u; if (u < 1) busy = true;
       if (s.el) s.el.setAttribute('d', ringArc(s)); if (s.hel) s.hel.setAttribute('d', hitArc(s));
       if (s.sel) { const [x, y] = shelfPos(s); s.sel.setAttribute('transform', `translate(${x},${y})`); }
-      if (s.lels) s.lels.forEach(n => n.setAttribute('d', lineD(n.__l))); return; }
+      if (s.lels) s.lels.forEach(n => { if (u >= 1 || +(n.getAttribute('stroke-opacity') || 0) > 0) n.setAttribute('d', lineD(n.__l)); }); return; }   // hidden lines only catch up on the last frame
     const d = Math.abs(s.ta0 - s.ca0) + Math.abs(s.ta1 - s.ca1) + Math.abs(s.tei - s.cei) / 100 + Math.abs(s.teo - s.ceo) / 100;
     if (d < 1e-6 && s.ca0 === s.ta0 && s.cei === s.tei && s.ceo === s.teo) return;
     if (d < 2e-5) { s.ca0 = s.ta0; s.ca1 = s.ta1; s.cei = s.tei; s.ceo = s.teo; }
@@ -1028,7 +1062,7 @@ function render(keep) {
   g.append('text').attr('text-anchor', 'middle').attr('dy', '0.34em').attr('font-size', n => n.fs)
     .attr('fill', n => n.labL > 58 ? '#1c1c1c' : '#fff').text(n => n.word);
   if (state.assoc) g.filter(n => n.word in ASSOC_WORDS).append('g').attr('class', 'spks').selectAll('path')
-    .data(n => [[-n.w / 2 + 1, -n.h / 2, 5.5], [n.w / 2, -n.h / 2 + 3, 4], [n.w / 2 - 9, n.h / 2 + 1, 3]].map((p, k) => [...p, k, hash(n.word)]))
+    .data(n => [[n.w / 2 - 2, -n.h / 2 + 1, 4.5]].map((p, k) => [...p, k, hash(n.word)]))
     .join('path').attr('d', ([x, y, r]) => `M${x},${y - r}Q${x},${y} ${x + r},${y}Q${x},${y} ${x},${y + r}Q${x},${y} ${x - r},${y}Q${x},${y} ${x},${y - r}Z`)
     .style('animation-delay', d => `-${(d[3] * .55 + d[4] * 1.7).toFixed(2)}s`);
   if (keep !== true) { renderThemes(); renderTimeline(); }
@@ -1066,16 +1100,44 @@ function toggleAssoc() {
   state.assoc = !state.assoc;
   if (!state.assoc) [...state.selected].forEach(w => { if (!byWord.has(w)) state.selected.delete(w); });   // drop words that only exist through associations
   d3.select('.as-row').attr('aria-checked', state.assoc);
-  clearTimeout(toggleAssoc.t); toggleAssoc.t = setTimeout(() => { reflowWords.loose = true; reflowWords(); reflowWords.loose = false; updatePanel(); }, 220);   // loose: every word may shift to make room   // let the switch slide first
+  if (state.assoc) assocBurst();
+  clearTimeout(toggleAssoc.t); toggleAssoc.t = setTimeout(() => {
+    const key = l => l.node.word + '|' + l.slice.i, words = stageView === 'words' && gLines, old = new Map();
+    if (words) gLines.selectAll('path').each(function (l) { if (this.__on) old.set(key(l), {el: this.cloneNode(true), word: l.node.word}); });
+    const had = new Set(d3.selectAll('#chart g.word').data().map(n => n.word));
+    reflowWords.keepLines = true; reflowWords(); reflowWords.keepLines = false; updatePanel();
+    if (!words || !gLines) return;
+    const now = new Set(); let eraseMs = 0;
+    gLines.selectAll('path').each(function (l) { if (this.__on) now.add(key(l)); });
+    old.forEach((o, k) => { if (now.has(k)) return; const p = gLines.node().appendChild(o.el); let len = 0; try { len = p.getTotalLength(); } catch (e) {} if (!len) { p.remove(); return; }
+      const dur = 260 + Math.min(360, len * .7); eraseMs = Math.max(eraseMs, dur);   // rubbed back into its word
+      p.animate([{strokeDasharray: `${len} ${len}`, strokeDashoffset: 0}, {strokeDasharray: `${len} ${len}`, strokeDashoffset: len}], {duration: dur, easing: 'cubic-bezier(.5,0,.7,.4)', fill: 'forwards'}).finished.then(() => p.remove()).catch(() => p.remove()); });
+    gLines.selectAll('path').each(function (l) { if (!this.__on) return; this.getAnimations().forEach(a => a.cancel()); if (old.has(key(l))) return;   // unchanged lines just stay
+      let len = 0; try { len = this.getTotalLength(); } catch (e) {} if (!len) return;
+      const d0 = had.has(l.node.word) ? eraseMs * .9 : Math.max(eraseMs, 1300);   // a new word's lines wait for the word to land
+      this.animate([{strokeDasharray: `${len} ${len}`, strokeDashoffset: len}, {strokeDasharray: `${len} ${len}`, strokeDashoffset: 0}], {duration: 300 + Math.min(420, len * .9), delay: d0, easing: 'cubic-bezier(.3,.6,.3,1)', fill: 'backwards'}); });
+  }, 220);   // words already on the ring keep their spots; only the association words come and go   // let the switch slide first
 }
-function renderAssoc(box) {   // lightbulb + on/off switch
-  box.append('button').attr('type', 'button').attr('class', 'as-row').attr('role', 'switch').attr('aria-checked', state.assoc)
+function assocBurst() {   // turning it on: a little burst of yellow stars flashes out of the words and fades
+  const el = document.querySelector('.as-row'); if (!el) return; const r = el.getBoundingClientRect(), ns = 'http://www.w3.org/2000/svg';
+  const sv = document.createElementNS(ns, 'svg'); sv.setAttribute('class', 'as-burst');
+  sv.style.cssText = `position:fixed;left:${r.left - 20}px;top:${r.top - 20}px;width:${r.width + 40}px;height:${r.height + 40}px;overflow:visible;pointer-events:none;z-index:50`;
+  document.body.appendChild(sv);
+  for (let k = 0; k < 12; k++) { const x = 20 + Math.random() * r.width, y = 20 + r.height / 2 + (Math.random() - .5) * r.height, a = Math.random() * Math.PI * 2, d = 14 + Math.random() * 20, s = 4 + Math.random() * 4;
+    const p = document.createElementNS(ns, 'path'); p.setAttribute('d', `M0,${-s}Q0,0 ${s},0Q0,0 0,${s}Q0,0 ${-s},0Q0,0 0,${-s}Z`); sv.appendChild(p);
+    p.animate([{transform: `translate(${x}px,${y}px) scale(.2) rotate(0deg)`, opacity: 0}, {transform: `translate(${x + Math.cos(a) * d * .6}px,${y + Math.sin(a) * d * .6}px) scale(1.3) rotate(40deg)`, opacity: 1, offset: .35},
+      {transform: `translate(${x + Math.cos(a) * d}px,${y + Math.sin(a) * d}px) scale(.1) rotate(90deg)`, opacity: 0}], {duration: 650 + Math.random() * 250, delay: k * 25, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both'}); }
+  setTimeout(() => sv.remove(), 1300);
+}
+function renderAssoc(box) {   // just the words; when on, two little stars sit by it (and a burst of them flashes as you turn it on)
+  box.append('button').attr('type', 'button').attr('class', 'as-row').attr('role', 'checkbox').attr('aria-checked', state.assoc)
     .attr('title', 'Also show colors whose names the word brings to mind')
-    .html(`<svg viewBox="0 0 22 24" aria-hidden="true"><path class="bulb" d="M8.2 16.4 C8 14 5.2 12.6 5.3 9.4 C5.4 6.2 8 4 11.2 4.1 C14.4 4.2 16.8 6.5 16.7 9.6 C16.6 12.7 13.9 14 13.8 16.4 Z"/><path d="M8.6 18.8 L13.6 18.6 M9.4 21.2 L12.8 21.1"/><path class="rays" d="M11 .6 L11 2 M2.6 3.4 L3.9 4.6 M19.5 3.2 L18.2 4.5 M1 10 L2.8 10 M19.2 10 L21 9.9"/></svg><span>Associations</span><span class="as-sw"></span>`)
+    .html(`<span>Feeling more abstract?</span><svg class="as-stars" viewBox="0 0 30 20" aria-hidden="true">${[[6, 6, 4.2], [18, 13, 3], [25, 4, 2.4]].map(([x, y, r]) => `<path d="M${x},${y - r}Q${x},${y} ${x + r},${y}Q${x},${y} ${x},${y + r}Q${x},${y} ${x - r},${y}Q${x},${y} ${x},${y - r}Z"/>`).join('')}</svg>`)
     .on('click', toggleAssoc);
 }
 function toggleTheme(name) {
-  state.themes.has(name) ? state.themes.delete(name) : state.themes.add(name);
+  const off = state.themes.has(name); off ? state.themes.delete(name) : state.themes.add(name);
+  if (off && state.hoverTheme && state.hoverTheme.name === name) { state.hoverTheme = null; styleAll.clicked = true; }   // unpicked under the mouse: its lines rub out right away
   d3.selectAll('#themes .grp-btn').classed('has', d => d[1].some(t => state.themes.has(t.name)));
   styleAll(); updatePanel();   // no rebuild: words stay put and only the newly lit lines draw themselves
 }
@@ -1090,21 +1152,34 @@ function jellyWords(ws) {
 function toggleWords(ws) {
   const allIn = ws.every(w => state.selected.has(w));
   ws.forEach(w => allIn ? state.selected.delete(w) : state.selected.add(w));
+  if (allIn && state.hoverWord && ws.includes(state.hoverWord.word)) { state.hoverWord = null; styleAll.clicked = true; }   // unpicked while the mouse is still on it: its lines rub out now, not when the mouse leaves
   styleAll(); updatePanel();
   if (!allIn) jellyWords(ws);
 }
 function toggleColor(s) {   // select just this one color (not the other colors that share its words)
-  state.colors.has(s) ? state.colors.delete(s) : state.colors.add(s);
+  const off = state.colors.has(s); off ? state.colors.delete(s) : state.colors.add(s);
+  if (off && state.hoverSlice === s) { state.hoverSlice = null; styleAll.clicked = true; }
   styleAll(); updatePanel();
 }
 function toggleFam(i, fromTimeline) {
   const adding = !state.fams.has(i);
   adding ? state.fams.add(i) : state.fams.delete(i);
+  if (!adding && state.hoverFam === i) { state.hoverFam = null; styleAll.clicked = true; }
   styleAll(); updatePanel();
   if (adding) autoTrend(undefined, fromTimeline);
 }
 // the first range of colors picked in a visit (a hue family, or a drag along the ring) opens the monthly rings by itself
 let trendShown = false, trendThen = null, trendHintDue = false, trendFromTimeline = false;
+function bubblePath(w, h, side) {   // a rounded box traced by a slightly shaky hand, with a little tail (up near the right end, or out of the left side)
+  let sd = Math.round(w * 13 + h); const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, j = () => (rnd() - .5) * 1.3, r = Math.min(9, h / 2), pts = [];
+  const edge = (x0, y0, x1, y1, n) => { for (let k = 0; k < n; k++) { const t = k / n; pts.push([x0 + (x1 - x0) * t + j(), y0 + (y1 - y0) * t + j()]); } };
+  const arc = (cx, cy, a0) => { for (let k = 0; k < 3; k++) { const a = a0 + k / 3 * Math.PI / 2; pts.push([cx + Math.cos(a) * r + j(), cy + Math.sin(a) * r + j()]); } };
+  arc(r, r, Math.PI);
+  if (!side) { const tx = w - 22; edge(r, 0, tx - 7, 0, 5); pts.push([tx - 6, 0], [tx + 1, -10], [tx + 5, 0]); edge(tx + 6, 0, w - r, 0, 2); } else edge(r, 0, w - r, 0, 6);
+  arc(w - r, r, -Math.PI / 2); edge(w, r, w, h - r, 1); arc(w - r, h - r, 0); edge(w - r, h, r, h, 6); arc(r, h - r, Math.PI / 2);
+  if (side) { const ty = 15; edge(0, h - r, 0, ty + 6, 1); pts.push([0, ty + 5], [-10, ty - 1], [0, ty - 5]); edge(0, ty - 6, 0, r, 1); } else edge(0, h - r, 0, r, 1);
+  return d3.line().curve(d3.curveCatmullRomClosed.alpha(.5))(pts);
+}
 function showTrendHint(sel) {   // waits until that button is really in view and has stopped moving, then points at it
   let last = null;
   const wait = setInterval(() => {
@@ -1113,8 +1188,11 @@ function showTrendHint(sel) {   // waits until that button is really in view and
     const r = btn.getBoundingClientRect();
     if (document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) !== btn || r.top !== last) { last = r.top; return; }
     clearInterval(wait);
-    const tag = document.createElement('span'); tag.className = 'trend-hint'; tag.textContent = 'See the rings again here';
+    const tag = document.createElement('span'); tag.className = 'trend-hint'; tag.innerHTML = '<span>See the rings again here</span>';
     btn.parentNode.appendChild(tag); btn.classList.add('hinted');
+    { const side = !!tag.closest('.tl-trend'), w = tag.offsetWidth, h = tag.offsetHeight, ns = 'http://www.w3.org/2000/svg';   // the bubble: a wobbly ink outline with its tail pointing at the button
+      const sv = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path'); p.setAttribute('d', bubblePath(w, h, side)); sv.appendChild(p); tag.insertBefore(sv, tag.firstChild);
+    }
     let t = 0; const off = () => { clearTimeout(t); tag.remove(); btn.classList.remove('hinted'); removeEventListener('pointerdown', off, true); };
     t = setTimeout(off, 7000); addEventListener('pointerdown', off, true);   // goes away on the next click, or by itself
   }, 300);
@@ -1174,7 +1252,7 @@ function styleAll() {
     })
     .attr('stroke-width', l => (hw && l.node === hw) || (hs && l.slice === hs) ? 2.8 : state.colors.has(l.slice) ? 2.5 : hasSel && inScope(m, l.slice) ? 1.85 : 0.7);   // hovered lines are the boldest   // lit lines are clearly bolder than the faint web
   // a line that just lit up is drawn like a pen stroke: out from the word when a word (or mood) lit it, out from the color when a color (or family) did
-  const hoverId = hw || hs || ht || (hf !== null ? 'f' + hf : null), byClick = hoverId === styleAll.lastHover; styleAll.lastHover = hoverId; let eraseMs = 0;
+  const hoverId = hw || hs || ht || (hf !== null ? 'f' + hf : null), byClick = hoverId === styleAll.lastHover || styleAll.clicked; styleAll.clicked = false; styleAll.lastHover = hoverId; let eraseMs = 0;
   // lines switching state, done in two steps so things don't all happen at once: first the old lines rub out, then the new ones draw in
   const turnOn = [], turnOff = [];
   gLines.selectAll('path').each(function (l) { const on = +this.getAttribute('stroke-opacity') > .4;
@@ -1182,11 +1260,12 @@ function styleAll() {
     this.__on = on; if (on) { this.__op = +this.getAttribute('stroke-opacity'); this.__w = +this.getAttribute('stroke-width'); } });
   let offMs = 0;
   turnOff.forEach(p => { let len = 0; try { len = p.getTotalLength(); } catch (e) {} if (!len) return;
-    const mid = p.getAnimations().some(a => a.playState === 'running'); p.getAnimations().forEach(a => a.cancel());
-    if (mid) return;   // it was still drawing in: just let it go, no back-and-forth
-    const o = p.__op || .8, w = p.__w || 1, dur = byClick ? 220 + Math.min(320, len * .7) : 160 + Math.min(160, len * .4); offMs = Math.max(offMs, dur);
-    p.animate([{strokeDasharray: `${len} ${len}`, strokeDashoffset: 0, strokeOpacity: o, strokeWidth: w}, {strokeDasharray: `${len} ${len}`, strokeDashoffset: p.__from === false ? -len : len, strokeOpacity: o, strokeWidth: w}],
-      {duration: dur, easing: 'cubic-bezier(.5,0,.7,.4)'}); });
+    const mid = p.getAnimations().some(a => a.playState === 'running'), cur = mid ? parseFloat(getComputedStyle(p).strokeDashoffset) || 0 : 0; p.getAnimations().forEach(a => a.cancel());
+    // a full line rubs out from its color end back into its word (outside in); one caught still drawing just runs back the way it came
+    const to = mid && cur < 0 ? -len : len, left = Math.abs(to - cur) / len;
+    const o = p.__op || .8, w = p.__w || 1, dur = Math.max(80, (byClick ? 220 + Math.min(320, len * .7) : 160 + Math.min(160, len * .4)) * left); offMs = Math.max(offMs, dur);
+    p.animate([{strokeDasharray: `${len} ${len}`, strokeDashoffset: cur, strokeOpacity: o, strokeWidth: w}, {strokeDasharray: `${len} ${len}`, strokeDashoffset: to, strokeOpacity: o, strokeWidth: w}],
+      {duration: dur, easing: mid ? 'cubic-bezier(.3,0,.6,1)' : 'cubic-bezier(.5,0,.7,.4)'}); });
   if (byClick) eraseMs = offMs;
   const onDelay = offMs ? offMs * .9 : 0;
   turnOn.forEach(([p, l]) => { let len = 0; try { len = p.getTotalLength(); } catch (e) {} if (!len) return;
@@ -1243,7 +1322,7 @@ function updatePanel() {
     if (!on) { if (old) old.remove(); return; }
     if (old) return;
     d3.select(this).append('svg').attr('class', 'spks').attr('viewBox', '0 0 46 46').attr('aria-label', 'associated color')
-      .selectAll('path').data([[11, 11, 5], [37, 15, 3.8], [33, 36, 3]]).join('path')
+      .selectAll('path').data([[33, 13, 4.5]]).join('path')
       .attr('d', ([x, y, r]) => `M${x},${y - r}Q${x},${y} ${x + r},${y}Q${x},${y} ${x},${y + r}Q${x},${y} ${x - r},${y}Q${x},${y} ${x},${y - r}Z`)
       .style('animation-delay', (d, k) => `-${(k * .55 + hash(s.name) * 1.7).toFixed(2)}s`);
   });
@@ -1283,9 +1362,10 @@ function renderThemes() {   // theme chips grouped by kind, with how many ring c
     .on('mouseenter', (e, t) => { if (hoverMuted()) return; state.hoverTheme = t; styleAll(); })
     .on('mouseleave', () => { state.hoverTheme = null; styleAll(); });
   const loose = groups.filter(d => !d[0]), named = groups.filter(d => d[0]);
-  loose.forEach(d => chip(box.append('div').attr('class', 'grp grp-loose').append('div'), d[1]));
+  const top = box.append('div').attr('class', 'grp-top');   // right under the heading: "Feeling more abstract?"
   const row = box.append('div').attr('class', 'grp-row');
   const panel = box.append('div').attr('class', 'grp-panel');
+  const checks = box.append('div').attr('class', 'grp-checks');   // under the pictures, one row: "Feeling more abstract?" on the left, the "In stores now" filter (green dot) on the right
   const paint = () => {
     row.selectAll('button').classed('open', d => d[0] === state.openGroup).classed('has', d => d[1].some(t => state.themes.has(t.name)));
     const d = named.find(d => d[0] === state.openGroup);
@@ -1300,7 +1380,8 @@ function renderThemes() {   // theme chips grouped by kind, with how many ring c
     .on('click', (e, d) => { state.openGroup = state.openGroup === d[0] ? null : d[0]; paint();
       jellyEl(e.currentTarget.querySelector('svg')); });
   paint();
-  renderAssoc(box);
+  renderAssoc(top);
+  loose.forEach(d => chip(checks.append('div').attr('class', 'grp-loose'), d[1]));
   styleAll();
 }
 
@@ -1327,29 +1408,37 @@ function fillGaps(v, gap) {   // gap months get a straight-line value between th
   if (gap.every(x => x)) return null;
   return v.map((x, m) => { if (!gap[m]) return x; let a = 1, b = 1; while (gap[(m - a + 12) % 12]) a++; while (gap[(m + b) % 12]) b++; return (v[(m - a + 12) % 12] * b + v[(m + b) % 12] * a) / (a + b); });
 }
-function gradBand(g, base, f, cols, N, gap, faint) {
+function gradBand(g, base, f, cols, N, gap, faint, anim) {   // anim {d0, dur}: draw it like a hand would, colouring clockwise from January, then inking the edge
   const fa = faint ? .75 : 1;   // thin data (or 2024): the same outward strokes, just lighter   // hand-drawn: the band between the ring (radius base) and the curve f(t) is filled with crayon strokes in each month's color, with a wobbly ink edge on top; gap months are left out
   const ci = cols.map((c, i) => d3.interpolateLab(c, cols[(i + 1) % 12]));
   let sd = Math.round(base * 97) + 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   const XY = (t, r) => { const a = (t + .5 / 12) * 2 * Math.PI; return [Math.sin(a) * r, -Math.cos(a) * r]; };
   const colAt = t => { const p = ((t % 1) + 1) % 1 * 12; return ci[Math.floor(p) % 12](p - Math.floor(p)); };
   const isGap = t => gap && gap[Math.floor(((t % 1) + 1) % 1 * 12) % 12];
-  const NS = Math.round(Math.max(N * 6, 2 * Math.PI * base / .7)), strokes = g.append('g').attr('fill', 'none').attr('stroke-linecap', 'round'); const bk = {};
+  let hMax = 0; const NS = Math.round(Math.max(N * 6, 2 * Math.PI * base / .7)), strokes = g.append('g').attr('fill', 'none').attr('stroke-linecap', 'round'); const bk = {};
   for (let k = 0; k < NS; k++) { const t = (k + rnd() * .8) / NS; if (isGap(t)) continue;
     const top = f(t), h = top - base; if (h < 2) continue;   // too thin to draw a stroke
+    hMax = Math.max(hMax, h + 2);
     const r0 = base + rnd() * Math.min(1.2, h * .2), r1 = top - rnd() * Math.min(1.5, h * .15), dt = (rnd() - .5) * .004;
     const [x0, y0] = XY(t, r0), [x1, y1] = XY(t + dt, r1), [xm, ym] = XY(t + dt * .5 + (rnd() - .5) * .002, (r0 + r1) / 2);
     const seg = Math.floor(((t % 1) + 1) % 1 * 96), wb = rnd() < .5 ? 0 : 1, key = seg * 2 + wb; rnd();
     (bk[key] = bk[key] || {seg, wb, d: []}).d.push(`M${x0.toFixed(1)} ${y0.toFixed(1)}Q${xm.toFixed(1)} ${ym.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`); }
   // strokes are drawn as one path per (1/96 of the year) x (thin or thick), not one element each: same look, a fraction of the work for the browser
-  Object.values(bk).forEach(b => strokes.append('path').attr('d', b.d.join('')).attr('stroke', colAt((b.seg + .5) / 96)).attr('stroke-opacity', Math.min(1, .92 * fa)).attr('stroke-width', b.wb ? 2.5 : 1.8));
+  const CH = 24, chunk = {}, chG = i => chunk[i] || (chunk[i] = (i < 0 ? g : g.append('g').attr('fill', 'none').attr('stroke-linecap', 'round')));   // when drawing: strokes go into 24 slices of the year, each fades in after the one before (few animations, cheap)
+  Object.values(bk).forEach(b => { const p = (anim ? chG(Math.floor(b.seg / 96 * CH)) : strokes).append('path').attr('d', b.d.join('')).attr('stroke', colAt((b.seg + .5) / 96)).attr('stroke-opacity', Math.min(1, .92 * fa)).attr('stroke-width', b.wb ? 2.5 : 1.8);});
   // the wobbly edge: short ink runs along the top of the band, each in a darker shade of its month
   const M = N * 2; let run = [];
-  const flush = () => { if (run.length > 1) g.append('path').attr('d', 'M' + run.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L')).attr('fill', 'none')
-      .attr('stroke', d3.color(colAt(run.t)).darker(.35)).attr('stroke-width', .8).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round').attr('stroke-opacity', fa); run = []; };
+  const inkC = {}, inkG = i => inkC[i] || (inkC[i] = g.append('g'));   // the ink edge, by the same slices: it fades in just after its strokes reach it
+  const flush = () => { if (run.length > 1) (anim ? inkG(Math.min(CH - 1, Math.floor(run.t * CH))) : g).append('path').attr('d', 'M' + run.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L')).attr('fill', 'none')
+      .attr('stroke', d3.color(colAt(run.t)).darker(.35)).attr('stroke-width', .8).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round').attr('stroke-opacity', fa) ; run = []; };
   for (let k = 0; k <= M; k++) { const t = k / M; if (isGap(t)) { flush(); continue; }
     if (!run.length) run.t = t; run.push(XY(t, f(t % 1) + (rnd() - .5) * .7)); if (run.length > 9) { const last = run.at(-1); flush(); run.t = t; run.push(last); } }
   flush();
+  // drawing: every stroke grows from the inside out, half a month at a time, clockwise from January (the dash is set on each slice and inherited by its strokes)
+  if (anim) { const L = Math.ceil(hMax) + 4, GAP = 4000;   // dash = the longest stroke, then a long gap: each stroke shows only from its inner end outward as the offset runs down
+    Object.entries(chunk).forEach(([i, c]) => { if (+i < 0) return;
+      c.node().animate([{strokeDasharray: `${L} ${GAP}`, strokeDashoffset: L}, {strokeDasharray: `${L} ${GAP}`, strokeDashoffset: 0}], {duration: 340, delay: anim.d0 + i / CH * anim.dur, easing: 'cubic-bezier(.35,.1,.35,1)', fill: 'backwards'}); });
+    Object.entries(inkC).forEach(([i, c]) => c.node().animate([{opacity: 0}, {opacity: 1}], {duration: 200, delay: anim.d0 + i / CH * anim.dur + 260, fill: 'backwards'})); }
 }
 function avgCols(sr, y) {   // listing-weighted average color per month; empty months borrow the nearest month
   const n = sr.C[y], sm = sr.SM[y], raw = n.map((c, m) => c ? d3.lab(sm[m][0] / c, sm[m][1] / c, sm[m][2] / c).formatHex() : null);
@@ -1408,7 +1497,6 @@ function drawTimeline() {
     sr.list.forEach(s => { const a = MONTHLY[s.i]; if (!a) return; for (let k = 0; k < a.length; k += 2) { const y = mYear(a[k]); if (!C[y]) continue; const m = mMon(a[k]), c = a[k + 1]; C[y][m] += c; const t = SM[y][m]; t[0] += s.lab.l * c; t[1] += s.lab.a * c; t[2] += s.lab.b * c; } });
     return {...sr, C, SM}; });
   d3.select('#tl-note').text('');
-  d3.select('#tl-explain').style('display', series.length ? null : 'none');
   const K = Math.max(1, Math.min(2, Math.min(innerWidth - 80, innerHeight - 140) / 640)); ringEl.node().parentNode.style.setProperty('--rk', K.toFixed(3));
   const S = Math.max(320, Math.min(innerWidth - 40, innerHeight - 20 - 82 * K, 1800)); ringEl.style('width', S + 'px').style('height', S + 'px');
   d3.select('#tl-title').text(series.length ? series.map(s => s.name).join(' + ') : 'Monthly listings by year');
@@ -1418,15 +1506,20 @@ function drawTimeline() {
     swEl.append('div').attr('class', 'sw-note').style('margin-top', '10px').text('A swimlane of when each color in the family was listed will appear here.');
     return;
   }
-  // ---- ring
+  // ---- ring (drawn only while the Monthly Rings window is open: opening it redraws)
+  ringBlock: { if (!document.getElementById('ringpop') || !document.getElementById('ringpop').classList.contains('show')) break ringBlock;
   const nY = RT_YEARS.length, n = nY, R = S / 2 - 54 * K, r0 = S * .07, AMPF = 1.1, sp = (R - r0) / (n - 1 + AMPF), amp = sp * AMPF, base = yi => r0 + yi * sp, ang = m => (m + .5) / 12 * 2 * Math.PI;
   const g = svg.append('g').attr('transform', `translate(${S / 2},${S / 2})`), rOut = base(n - 1) + amp + 3;
-  d3.range(12).forEach(m => { const a = m / 12 * 2 * Math.PI; g.append('path').attr('d', wobbleLine(Math.sin(a) * (r0 - 4), -Math.cos(a) * (r0 - 4), Math.sin(a) * rOut, -Math.cos(a) * rOut, m + 3, 1.2)).attr('fill', 'none').attr('stroke', '#e3ded4').attr('stroke-linecap', 'round'); });   // hand-drawn month spokes
-  d3.range(12).forEach(m => g.append('text').attr('class', 'rt-mlab').attr('data-m', m).attr('x', Math.sin(ang(m)) * (rOut + 3 * K)).attr('y', -Math.cos(ang(m)) * (rOut + 3 * K)).attr('text-anchor', 'middle').attr('dy', '.33em').attr('font-size', 9 * K).attr('fill', '#888').text(MN[m]));
+  const rkey = series.map(sr => sr.name + ':' + sr.list.length).join('|'), DRAW = drawTimeline.ringFresh || rkey !== drawTimeline.ringKey;   // hand-draw only when opened or the colors changed
+  drawTimeline.ringFresh = false; drawTimeline.ringKey = rkey; const YD = 70, YDUR = 650, F0 = 220;   // each year turns once round, clockwise from January, its strokes growing from the inside out; the next year starts 70ms later   // year yi starts at 260 + yi*YD ms and takes YDUR to go round
+  const pen = (sel, d0, dur) => { if (DRAW) sel.each(function () { this.setAttribute('pathLength', 1); this.animate([{strokeDasharray: '1 1', strokeDashoffset: 1}, {strokeDasharray: '1 1', strokeDashoffset: 0}], {duration: dur, delay: d0, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'backwards'}); }); };
+  const pop = (sel, d0) => { if (DRAW) sel.each(function () { this.animate([{opacity: 0}, {opacity: 1}], {duration: 260, delay: d0, fill: 'backwards'}); }); };
+  d3.range(12).forEach(m => { const a = m / 12 * 2 * Math.PI; g.append('path').attr('d', wobbleLine(Math.sin(a) * (r0 - 4), -Math.cos(a) * (r0 - 4), Math.sin(a) * rOut, -Math.cos(a) * rOut, m + 3, 1.2)).attr('fill', 'none').attr('stroke', '#e3ded4').attr('stroke-linecap', 'round').call(pen, m * 18, 320); });   // hand-drawn month spokes, drawn out from the middle one after another
+  d3.range(12).forEach(m => g.append('text').attr('class', 'rt-mlab').attr('data-m', m).attr('x', Math.sin(ang(m)) * (rOut + 3 * K)).attr('y', -Math.cos(ang(m)) * (rOut + 3 * K)).attr('text-anchor', 'middle').attr('dy', '.33em').attr('font-size', 9 * K).attr('fill', '#888').text(MN[m]).call(pop, 120 + m * 18));
   [0, 3, 6, 9].forEach((m, q) => { const a = m / 12 * 2 * Math.PI, r1 = rOut + 34 * K;   // quarters: a longer, bolder hand-drawn line from the middle to the outside, and a small heading
-    g.append('path').attr('d', wobbleLine(Math.sin(a) * (r0 - 10), -Math.cos(a) * (r0 - 10), Math.sin(a) * r1, -Math.cos(a) * r1, q + 17, 1.6)).attr('fill', 'none').attr('stroke', '#b9b1a4').attr('stroke-width', 1.8).attr('stroke-linecap', 'round').style('pointer-events', 'none');
+    g.append('path').attr('d', wobbleLine(Math.sin(a) * (r0 - 10), -Math.cos(a) * (r0 - 10), Math.sin(a) * r1, -Math.cos(a) * r1, q + 17, 1.6)).attr('fill', 'none').attr('stroke', '#b9b1a4').attr('stroke-width', 1.8).attr('stroke-linecap', 'round').style('pointer-events', 'none').call(pen, 40 + q * 60, 420);
     const am = (m + 1.5) / 12 * 2 * Math.PI, rq = rOut + 46 * K;
-    g.append('text').attr('class', 'rt-q').attr('x', Math.sin(am) * rq).attr('y', -Math.cos(am) * rq).attr('text-anchor', 'middle').attr('dy', '.35em').attr('font-size', 15 * K).attr('fill', '#6b665f').text('Q' + (q + 1)); });
+    g.append('text').attr('class', 'rt-q').attr('x', Math.sin(am) * rq).attr('y', -Math.cos(am) * rq).attr('text-anchor', 'middle').attr('dy', '.35em').attr('font-size', 15 * K).attr('fill', '#6b665f').text('Q' + (q + 1)).call(pop, 300 + q * 60); });
   // (no baseline circles under each year: only the outward strokes and their inked edge)   // hand-drawn year rings
   const RTI = {};   // per year: what the hover needs (its series, their monthly radii and colors)
   RT_YEARS.forEach((y, yi) => {
@@ -1434,11 +1527,10 @@ function drawTimeline() {
     const mx = d3.max(here, sr => d3.max(sr.C[y])) || 1;   // every ring has its own scale: its busiest month reaches the full bulge height
     const gy = g.append('g').attr('class', 'rt-y').attr('data-y', y)   // one group per year: hover lifts it and fades the others; click keeps it lifted
 ;
-    gy.node().animate([{opacity: 0, transform: 'scale(.86)'}, {opacity: 1, transform: 'none'}], {duration: 520, delay: 60 + yi * 55, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'backwards'});   // rings open out from the middle, year by year
     here.forEach(sr => { const v = sr.C[y], tot = d3.sum(v), raw = v.map(x => b + amp * x / mx), rad = m => raw[m];
       const fr = fillGaps(raw, gp) || raw, curve = cardClosed(fr, .5);
       const faint = tot < 20 || valid < 6 || y === 2024, gg = gy.append('g'), cols = avgCols(sr, y);
-      gradBand(gg, b, curve, cols, 120, gp, faint);   // thin data (or 2024): a quiet flat tint with a dashed edge instead of crayon strokes
+      gradBand(gg, b, curve, cols, 120, gp, faint, DRAW ? {d0: F0 + yi * YD, dur: YDUR} : null);   // thin data (or 2024): a quiet flat tint with a dashed edge instead of crayon strokes
       (RTI[y] = RTI[y] || {yi, mx, valid, gp, here, list: []}).list.push({sr, tot, raw, col: cols}); });
   });
   const hl = g.append('g').attr('class', 'rt-hl').style('pointer-events', 'none');   // the hovered month: a little hand-drawn loop pops up on the ring
@@ -1469,7 +1561,8 @@ function drawTimeline() {
       if (y == null) tip.style('display', 'none'); else rtTip(e, y, m); })
     .on('mouseleave', () => { svg.node().__hk = ''; rtFocus(null); rtCell(null); tip.style('display', 'none'); });
   if (drawTimeline.rtPin != null) requestAnimationFrame(() => rtFocus(null));
-  RT_YEARS.forEach((y, yi) => { if (sp >= 10 * K || yi % 2 === 0 || yi === nY - 1) g.append('text').attr('class', 'rt-ylab').attr('data-y', y).attr('x', 2).attr('y', -base(yi) + 3.5 * K).attr('font-size', 10.5 * K).attr('fill', '#6b665f').attr('paint-order', 'stroke').attr('stroke', '#faf9f6').attr('stroke-width', 2.6 * K).text(y).style('pointer-events', 'none'); });   // handwritten year labels
+  RT_YEARS.forEach((y, yi) => { if (sp >= 10 * K || yi % 2 === 0 || yi === nY - 1) g.append('text').attr('class', 'rt-ylab').attr('data-y', y).attr('x', 2).attr('y', -base(yi) + 3.5 * K).attr('font-size', 10.5 * K).attr('fill', '#6b665f').attr('paint-order', 'stroke').attr('stroke', '#faf9f6').attr('stroke-width', 2.6 * K).text(y).style('pointer-events', 'none').call(pop, F0 + yi * YD); });   // handwritten year labels, each as its ring starts
+  }
   // ---- comeback swimlane: every color of the selection, one row each, sorted by first appearance
   const m0 = trendSet(), scope = ringOrder.filter(s => inScope(m0, s));
   let rows = scope.filter(s => MONTHLY[s.i]).map(s => { const a = MONTHLY[s.i], ms = []; for (let k = 0; k < a.length; k += 2) ms.push(a[k]); ms.sort((p, q) => p - q);
@@ -1529,7 +1622,10 @@ function drawTimeline() {
   if (zY != null) MN.forEach((mn, k) => ax.append('text').attr('x', x(z0 + k + .5)).attr('y', 14).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', k ? '#888' : '#262626').attr('font-weight', k ? null : 700).text(k ? mn : `${mn} ${zY}`));
   else for (const y of yearTicks) { const i = (y - MONTH0[0]) * 12 - (MONTH0[1] - 1); if (i >= tm0 && i <= tm1) ax.append('text').attr('x', x(i)).attr('y', 14).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', '#888').text(y); }
   const sc = swEl.append('div').attr('id', 'swscroll'), sv = sc.append('svg').attr('width', W).attr('height', Math.max(1, swH) + 20);
-  if (x24b > x24a) sv.append('rect').attr('class', 'sw24').attr('x', x24a).attr('y', 0).attr('width', x24b - x24a).attr('height', swH + 20).attr('fill', '#000').attr('opacity', .045);
+  // zoomed into one year: a click anywhere empty on the chart (not a dot, a pin or a button) goes back to all years
+  swEl.classed('zoomed', state.swZoom != null).on('click', e => { if (state.swZoom == null || e.target.closest('.swdot, .sw-pin, button, a, input, label')) return;
+    tip.style('display', 'none'); drawTimeline.zoomFrom = d3.select('#swscroll svg').empty() ? null : drawTimeline.lastX; state.swZoom = null; drawTimeline(); });
+  // (the grey band over 2024 is off for now: we may still find complete 2024 data)
   if (zY != null) d3.range(13).forEach(k => sv.append('line').attr('class', 'swgrid').attr('x1', x(z0 + k)).attr('x2', x(z0 + k)).attr('y1', 0).attr('y2', swH + 20).attr('stroke', '#eee'));
   else for (const y of yearTicks) { const i = (y - MONTH0[0]) * 12 - (MONTH0[1] - 1); if (i >= tm0 && i <= tm1) sv.append('line').attr('x1', x(i)).attr('x2', x(i)).attr('y1', 0).attr('y2', swH + 20).attr('stroke', '#eee'); }
   const bw = Math.max(1.5, x(1) - x(0)); drawTimeline.lastX = x;
@@ -1556,7 +1652,7 @@ function drawTimeline() {
   sv.selectAll('line.swpinsep').data(rows.filter(d => d.firstRest)).join('line').attr('class', 'swpinsep').attr('x1', 0).attr('x2', W).attr('y1', d => d.y + 10 - 5).attr('y2', d => d.y + 10 - 5).attr('stroke', '#d3cdc3').attr('stroke-dasharray', '3 3');
   rg.filter(d => d.s.shelf).append('circle').attr('class', 'shelfdot')   // in stores now: a green dot in front of the name
     .attr('cx', function (d) { const ts = [...this.parentNode.querySelectorAll('text tspan')]; let w = 0;
-      ts.forEach((t, k) => { let v = 0; try { v = t.getComputedTextLength(); } catch (e) {} w = Math.max(w, v || meas(d.lines[k] || '', d.fs)); });
+      ts.forEach(t => { w = Math.max(w, measL(t.textContent) * d.fs / 13.5); });   // canvas text measuring: no layout pass per row
       return lw - 11 - w - 7; })
     .attr('cy', d => d.h / 2 - 1).attr('r', 2.6)
     .append('title').text('In stores now');
@@ -1590,9 +1686,13 @@ function drawTimeline() {
   if (drawTimeline.zoomFrom) {   // zoom in/out: lanes stretch and the dots glide from where they were on the old time axis to the new one
     const xo = drawTimeline.zoomFrom, v0 = x.domain()[0], v1 = x.domain()[1], A = (xo(v1) - xo(v0)) / (x(v1) - x(v0)), B = xo(v0) - A * x(v0); drawTimeline.zoomFrom = null;
     const D = 650, E = 'cubic-bezier(.4,0,.2,1)';
-    sv.selectAll('path.swlane').each(function () { this.style.transformBox = 'view-box'; this.style.transformOrigin = '0 0';
+    // only the lanes you can actually see are animated (the rest are scrolled out of view, so moving them is wasted work)
+    const scN = sc.node(), vr = scN.getBoundingClientRect(), top = Math.max(vr.top, 0) - 40, bot = Math.min(vr.bottom, innerHeight) + 40;
+    sv.selectAll('g.swrow').each(function () { const r = this.getBoundingClientRect(); this.__vis = r.bottom > top && r.top < bot; });
+    const vis = function () { const row = this.closest('g.swrow'); return !row || row.__vis; };
+    sv.selectAll('path.swlane').filter(vis).each(function () { this.style.transformBox = 'view-box'; this.style.transformOrigin = '0 0';
       this.animate([{transform: `matrix(${A},0,0,1,${B},0)`}, {transform: 'none'}], {duration: D, easing: E}); });
-    sv.selectAll('g.swdot').each(function () { const X = +this.getAttribute('data-x'), t = this.getAttribute('transform'), Y = /,([-\d.]+)\)/.exec(t)[1];
+    sv.selectAll('g.swdot').filter(vis).each(function () { const X = +this.getAttribute('data-x'), t = this.getAttribute('transform'), Y = /,([-\d.]+)\)/.exec(t)[1];
       this.animate([{transform: `translate(${A * X + B}px,${Y}px)`}, {transform: `translate(${X}px,${Y}px)`}], {duration: D, easing: E}); });
     sv.selectAll('line.swgrid, rect.sw24').each(function () { this.animate([{opacity: 0}, {opacity: 1}], {duration: D}); });
     ax.node().animate([{opacity: 0}, {opacity: 1}], {duration: D * .8, delay: D * .2, fill: 'backwards'});
@@ -1770,6 +1870,35 @@ function goHomeAny() {
   else if (palActive()) goHome();
 }
 document.querySelector('.pal-title').addEventListener('click', () => goHomeAny());   // the title also takes you back to the bare wheel
+
+// ---------- no touching while things move ----------
+// after a click, key or slider change: while an animation it started is still running (the Wheel <-> Word switch, words reflowing,
+// Clear, lines drawing, the rings drawing ...), the page ignores clicks, drags, scrolling and keys, so nothing can be knocked out of place.
+// It lets go as soon as everything has been still for a moment (and never holds on longer than 6 s).
+const uiLock = (() => {
+  let on = false, t0 = 0, idle = 0, raf = 0;
+  // only things that move or rebuild count: lines drawing / rubbing out and a word's little jelly wobble don't (picking and unpicking stays free), nor anything off screen
+  const moving = () => { if (typeof viewBusy !== 'undefined' && viewBusy) return true;
+    const sw = document.getElementById('swim'), swOff = !sw || (r => r.bottom < 0 || r.top > innerHeight)(sw.getBoundingClientRect());
+    return document.getAnimations().some(a => {
+      if (a.playState !== 'running' || !a.effect) return false; const t = a.effect.getComputedTiming();
+      if (!isFinite(t.endTime) || t.endTime - (a.currentTime || 0) <= 60 || t.activeDuration <= 150) return false;
+      const el = a.effect.target; if (!el || !el.closest) return true;
+      if (el.closest('.linesg, .pick-lines') || el.classList.contains('pill') || (el.tagName === 'text' && el.parentNode.classList && el.parentNode.classList.contains('word'))) return false;
+      if (swOff && el.closest('#swim')) return false;
+      const ks = a.effect.getKeyframes(); if (ks.every(k => Object.keys(k).every(p => /^(offset|easing|composite|computedOffset|strokeDash(array|offset))$/.test(p)))) return false;   // pen strokes only
+      return true; }); };
+  const set = v => { if (on === v) return; on = v; document.documentElement.classList.toggle('ui-lock', v); };
+  const tick = () => { const now = performance.now();
+    if (moving()) { idle = now; if (!on && now - t0 < 450) set(true); }
+    if (now - t0 > 6000 || (now - idle > 220 && now - t0 > 450)) { set(false); raf = 0; return; }
+    raf = requestAnimationFrame(tick); };
+  const watch = () => { t0 = idle = performance.now(); if (!raf) raf = requestAnimationFrame(tick); };
+  const block = e => { if (!on || (e.target && e.target.closest && e.target.closest('#clear'))) return; e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); };   // Clear always works, even mid-animation
+  ['click', 'pointerdown', 'mousedown', 'dblclick', 'wheel', 'touchmove', 'keydown', 'contextmenu'].forEach(k => addEventListener(k, block, {capture: true, passive: false}));
+  ['click', 'keyup', 'change'].forEach(k => addEventListener(k, () => { if (!on) watch(); }, true));
+  return {watch, get on() { return on; }};
+})();
 addEventListener('dblclick', e => {
   const t = e.target; if (!t.closest('#palette') || t.closest('#sheet, .pal-under, #palpop, #chart, #wsheet, .view-tg')) return;
   if (t.closest('#palmap svg') && palGeo) { const b = document.querySelector('#palmap svg').getBoundingClientRect();
@@ -1831,10 +1960,16 @@ function wobbleLine(x1, y1, x2, y2, seed = 1, amp = 1.6, t1 = 0, t2 = 0) {   // 
     return [x1 + dx * t + nx * w, y1 + dy * t + ny * w]; });
   return d3.line().curve(d3.curveCatmullRom)(pts);
 }
+const SKETCH_MEMO = new Map();
 function sketchLoop(r, seed, a0 = 0, over = .5) {   // a small wobbly loop of radius ~r; 'over' radians of overshoot past the start (negative leaves a gap)
+  const mk = r.toFixed(2) + '|' + seed + '|' + a0 + '|' + over, hit = SKETCH_MEMO.get(mk); if (hit) return hit;   // same inputs, same loop: remembered (the timeline redraws hundreds of these)
+  if (SKETCH_MEMO.size > 20000) SKETCH_MEMO.clear();
+  const d = sketchLoop0(r, seed, a0, over); SKETCH_MEMO.set(mk, d); return d;
+}
+function sketchLoop0(r, seed, a0, over) {
   let sd = seed * 9301 + 49297; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   const ph = [rnd() * 6.3, rnd() * 6.3], pts = [], span = 2 * Math.PI + over;
-  for (let k = 0; k <= 40; k++) { const a = a0 + span * k / 40, rr = r * (1 + .06 * Math.sin(2 * a + ph[0]) + .025 * Math.sin(3 * a + ph[1])); pts.push([Math.sin(a) * rr, -Math.cos(a) * rr]); }
+  for (let k = 0; k <= K; k++) { const a = a0 + span * k / K, rr = r * (1 + .06 * Math.sin(2 * a + ph[0]) + .025 * Math.sin(3 * a + ph[1])); pts.push([Math.sin(a) * rr, -Math.cos(a) * rr]); }
   return d3.line().curve(d3.curveCatmullRom)(pts);
 }
 function doodleRim(svg, cx, cy, R, opt = {}) {
@@ -2004,7 +2139,8 @@ function renderPalette() {
     SG.g.style('transform', `translate(${x}px, ${y}px)`); return true; };
   const starHome = () => { if (!SG || !SG.on) return; SG.on = false; clearTimeout(SG.t); if (!SG.home) { SG.g.style('opacity', 0); return; } SG.g.style('transition', 'transform .6s cubic-bezier(.3,.7,.2,1)').style('transform', `translate(${SG.home[0]}px, ${SG.home[1]}px)`); };
   const leave = () => { starHome(); svg.style('cursor', null); cursor.style('display', 'none'); tip.style('display', 'none'); if (state.hoverFromPal) { state.hoverSlice = null; state.hoverFromPal = false; styleAll(); } };
-  svg.on('pointermove', e => { const [px, py] = d3.pointer(e);
+  svg.on('pointermove', e => { if (performance.now() < (introDraw.until || 0)) { tip.style('display', 'none'); cursor.style('display', 'none'); svg.style('cursor', null); return; }   // the wheel is still drawing itself in: no hover yet
+    const [px, py] = d3.pointer(e);
       const s = qt && qt.find(px, py, 6);
       if (s) { cursor.style('display', 'none'); if (s !== state.hoverSlice) { state.hoverSlice = s; state.hoverFromPal = true; tip.html(`<span class="sw" style="background:${s.hex}"></span><b>${s.name}</b>${s.shelf ? ' <span class="dim">· In Stores</span>' : ''} <span class="dim">· Click for Details</span>`).style('display', 'block'); styleAll(); } moveTip(e); return; }
       if (state.hoverFromPal) { state.hoverSlice = null; state.hoverFromPal = false; styleAll(); }
@@ -2015,7 +2151,8 @@ function renderPalette() {
       else { svg.style('cursor', 'none'); cursor.style('display', null).attr('d', sketchLoop(3.1, 5, 0, 0)).attr('transform', `translate(${px},${py})`).attr('stroke', 'none').attr('fill', c.l > 60 ? '#262626' : '#fff');   /* a tiny solid ink blot */ }
       if (!palActive()) { tip.html(`<span class="mini${c.l < 55 ? ' lt' : ''}">Click to Pick</span>`).style('display', 'block'); moveTip(e); }   // only before the first pick
       else tip.style('display', 'none'); })
-    .on('click', e => { const [px, py] = d3.pointer(e); const s = qt && qt.find(px, py, 6);
+    .on('click', e => { if (performance.now() < (introDraw.until || 0)) return;   // still drawing in: no picking yet
+      const [px, py] = d3.pointer(e); const s = qt && qt.find(px, py, 6);
       if (s) { tip.style('display', 'none'); setCrave(d3.lab(d3.color(s.hex))); openPopAtMarker(false, s); return; }
       const [a, r] = polar(px, py); if (r <= 1) { tip.style('display', 'none'); setCrave(wheelColor(a, r)); openPopAtMarker(); } else hidePalSide(); })
     .on('pointerleave', leave);
@@ -2568,7 +2705,7 @@ function bind() {
     let wait = 0;
     lit.forEach(p => { let len = 0; try { len = p.getTotalLength(); } catch (e) {} p.getAnimations().forEach(a => a.cancel()); if (!len) return;
       const dur = 260 + Math.min(320, len * .7); wait = Math.max(wait, dur);
-      p.animate([{strokeDasharray: `${len} ${len}`, strokeDashoffset: 0}, {strokeDasharray: `${len} ${len}`, strokeDashoffset: p.__from === false ? -len : len}], {duration: dur, easing: 'cubic-bezier(.5,0,.7,.4)', fill: 'forwards'}); });
+      p.animate([{strokeDasharray: `${len} ${len}`, strokeDashoffset: 0}, {strokeDasharray: `${len} ${len}`, strokeDashoffset: len}], {duration: dur, easing: 'cubic-bezier(.5,0,.7,.4)', fill: 'forwards'}); });   // outside in, back into the words
     muteHover(wait + 560);   // no hovering while the lines rub out and the words come back
     clearTimeout(clearPal.rt);
     clearPal.rt = setTimeout(() => {   // 2) then the words ease back to their resting look (no rebuild, so nothing jumps)
@@ -2729,7 +2866,7 @@ function reflowWords() {
     if (sim2 && sim2.get(n)) { const tr = sim2.get(n);
       this.animate(tr.map(q => ({transform: `translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px) scale(${q[2].toFixed(3)})`, opacity: op, offset: q[3]})), {duration: tr.dur, delay: 250, easing: 'linear', fill: 'backwards'}); }
     else if (b && (b.x !== n.x || b.y !== n.y)) this.animate([{transform: `translate(${b.x}px,${b.y}px)`}, {transform: `translate(${n.x}px,${n.y}px) scale(1.06)`, offset: .8}, {transform: `translate(${n.x}px,${n.y}px)`}], {duration: 900, delay: 150, easing: VEASE, fill: 'backwards'}); });
-  if (gLines) gLines.node().animate([{opacity: 0}, {opacity: 0, offset: .6}, {opacity: 1}], {duration: fresh.length || gone.length ? 2600 : 900});
+  if (gLines && !reflowWords.keepLines) gLines.node().animate([{opacity: 0}, {opacity: 0, offset: .6}, {opacity: 1}], {duration: fresh.length || gone.length ? 2600 : 900});
 }
 // the lululemon-color dots on the wheel arrive and leave like the words do (in from beyond the edge, a quick jostle, settle), only faster
 // lululemon-color dots: each one hops into its spot (a little jump and a squashy landing), staggered, gently; leaving, they hop away
@@ -2877,6 +3014,7 @@ function setView(v) {
       d.appendChild(c); wclone = {el: d, svg: c, at: wordsC(), nodes: d3.selectAll('#chart g.word').data(), T: shelfTargets(svg), ink: strokeList(geo.R)}; }   // captured before the switch restyles the live ring
   }
   const outs = [];
+  const outVis = outP && getComputedStyle(outP).display !== 'none', outRect = outVis ? outP.getBoundingClientRect() : null;   // the panel that is leaving: where it sits now
   Promise.resolve().then(() => {   // no waiting: the new view starts at once (the side panel just swaps, it sits in the same place)
     stageView = v; pal.classList.toggle('words', toWords); let homeWait = 0;
     renderPalette.mkHold = true;
@@ -2977,13 +3115,27 @@ function setView(v) {
           pm.style.visibility = ''; goBack(); });
       } else goBack();
     }
-    if (inP && getComputedStyle(inP).display !== 'none') inP.animate([{opacity: 0, transform: 'translateX(40px)'}, {opacity: 1, transform: 'none'}], {duration: 520, delay: 120, easing: VEASE, fill: 'backwards'});
+    if (inP && getComputedStyle(inP).display !== 'none') panelSwap(outP, inP, outRect);
     setTimeout(() => { viewBusy = false; if (toWords && svg) svg.select('.bandink').node() && svg.select('.bandink').node().getAnimations().forEach(a => a.cancel()); }, (WORD_BOUNCE ? 3500 : VDUR + 200) + homeWait);
   });
 }
+// ---------- the side panel changing over (Wheel <-> Word): out to the right, in from the right ----------
+function pinPanel(p, rect) {   // keep the leaving panel where it was while it animates out (the page has already switched under it)
+  const z = parseFloat(getComputedStyle(p).zoom) || 1, st = p.style;
+  st.setProperty('display', 'flex', 'important'); st.position = 'fixed'; st.left = rect.left / z + 'px'; st.top = rect.top / z + 'px'; st.width = rect.width / z + 'px'; st.height = rect.height / z + 'px';
+  st.margin = '0'; st.zIndex = '30'; st.pointerEvents = 'none'; st.boxSizing = 'border-box'; st.maxHeight = 'none';
+  return () => { ['display', 'position', 'left', 'top', 'width', 'height', 'margin', 'z-index', 'pointer-events', 'box-sizing', 'max-height'].forEach(k => st.removeProperty(k)); };
+}
+function panelSwap(outP, inP, outRect) {   // plain and simple: the old panel slides out to the right and fades, then the new one slides in from the right
+  const IN = () => { inP.style.opacity = ''; inP.animate([{opacity: 0, transform: 'translateX(36px)'}, {opacity: 1, transform: 'none'}], {duration: 360, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'backwards'}); };
+  if (!outRect || !outP) { IN(); return; }
+  const unpin = pinPanel(outP, outRect); inP.style.opacity = '0';
+  outP.animate([{opacity: 1, transform: 'none'}, {opacity: 0, transform: 'translateX(36px)'}], {duration: 220, easing: 'cubic-bezier(.5,0,.8,.5)', fill: 'forwards'}).finished.then(() => {
+    unpin(); outP.getAnimations().forEach(a => a.cancel()); IN(); });
+}
 let ringOnly = false, swimDue = false;
 function openRingPop() {
-  const el = document.getElementById('ringpop'); el.classList.remove('hide'); el.classList.add('show');
+  const el = document.getElementById('ringpop'); el.classList.remove('hide'); el.classList.add('show'); drawTimeline.ringFresh = true;
   ringOnly = swimDue = isPhone(); drawTimeline(); ringOnly = false;
 }
 function closeRingPop() {
@@ -3003,7 +3155,7 @@ function setMode(m) {
 }
 state.pal.pins = []; try { localStorage.removeItem(PIN_KEY); } catch (e) {}   // pins last for this visit only: a reload starts unpinned
 if (document.fonts) document.fonts.load('50px PrettyInside').then(f => { if (f.length) { document.querySelector('.pal-title').classList.add('script'); if (typeof renderPalette === 'function') renderPalette(); } }).catch(() => {});
-if (isPhone() && stackSide() < 600) { state.min = 15; const m = document.getElementById('min'); m.value = 15; }
+if (innerWidth <= 500) { state.min = 15; const m = document.getElementById('min'); m.value = 15; }
 document.querySelectorAll('#sheet, #wsheet').forEach(el => { const b = document.createElement('button'); b.type = 'button'; b.className = 'grab'; b.setAttribute('aria-label', 'Expand or shrink the list');
   b.onclick = () => document.getElementById('palette').classList.toggle('tall'); el.prepend(b); });
 [['cmp', closeCompare], ['ringpop', closeRingPop]].forEach(([id, close]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'phone-close'; b.textContent = 'Close';
@@ -3124,6 +3276,7 @@ function introSweep(src, delay, dur) {
   requestAnimationFrame(frame);
 }
 function introDraw() {
+  introDraw.until = performance.now() + 2100;   // until the rim and the colors are drawn in, hovering the wheel does nothing
   const pm = document.getElementById('palmap'), sv = pm && pm.querySelector('svg'), cv = pm && pm.querySelector('canvas'); if (!sv || !palGeo) return;
   const rim = sv.querySelector('g.doodle'), E = 'cubic-bezier(.45,.05,.4,1)', cx = palGeo.cx, cy = palGeo.cy, RIM = 1100;
   const dash = (el, dur, delay) => { let len = 0; try { len = el.getTotalLength(); } catch (e) {} if (!len) return;
