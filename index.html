@@ -220,6 +220,7 @@
   #swim .sw-sort button:hover, #swim .sw-head > button:hover { color:#262626; background:none; }
   #swim .sw-sort button.on, #swim .sw-head > button.on { color:#262626; text-decoration:none; padding-bottom:3px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='6' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M1.5 3.6 C14 2.2 26 4.4 40 3.1 S68 2.4 82 3.7 94 2.6 98.5 3' fill='none' stroke='%23262626' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:left bottom; background-size:100% 5px; transition:background-size .42s cubic-bezier(.3,.6,.3,1), color .15s, opacity .15s; animation:ulDraw .42s cubic-bezier(.3,.6,.3,1); }
   .sw-note { font-size:11px; color:var(--muted); margin:0 0 3px; }
+  #swim > .sw-note { padding-left:10px; }   /* "Pick something..." sits a little in */
   #swim .sw-sel { -webkit-appearance:none; appearance:none; border:0; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'%3E%3Cpath d='M1.2 1.6 C3 3.2 4 4.6 5.1 5.6 C6.3 4.4 7.4 3 8.8 1.4' fill='none' stroke='%23262626' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 2px center / 10px 7px no-repeat;
     font:inherit; font-size:12px; font-weight:600; color:#262626; padding:0 16px 0 0; cursor:pointer; margin-left:auto; }   /* a quiet drop-down with a hand-drawn chevron */
   #swim .sw-sel:focus { outline:none; }
@@ -1878,7 +1879,9 @@ function drawTimeline() {
     c.style.cssText = `position:absolute;left:${r.left - scb.left}px;top:${r.top - scb.top}px;margin:0;pointer-events:none;overflow:visible`; box.appendChild(c); c.__box = box; oldLay = c;
     { const cs = getComputedStyle(o); ['fontFamily', 'fontWeight', 'fontSize', 'letterSpacing', 'color'].forEach(k => box.style[k] = cs[k]); [...o.querySelectorAll('text')].forEach((t, i) => { const ct = c.querySelectorAll('text')[i], ts = getComputedStyle(t); if (ct) { ct.style.fontFamily = ts.fontFamily; ct.style.fontWeight = ts.fontWeight; } }); } } }   // the copy lives outside the page's CSS scope: carry the fonts over so the leaving names don't turn thin
   const leaving = ringOnly ? null : lanesSnapshot();   // remember the lanes on screen, to rub out the ones that go
-  ringEl.selectAll('*').remove(); if (!ringOnly) swEl.selectAll('*').remove(); tip.style('display', 'none');
+  const oldHead = ringOnly || !leaving || !leaving.length ? [] : (() => { const sr = swEl.node().getBoundingClientRect();   // the header and year axis, kept so Clear can fade them out instead of blinking them away
+    return [...swEl.node().children].filter(c => c.classList.contains('sw-head') || c.tagName === 'svg').map(c => { const r = c.getBoundingClientRect(); return {c, x: r.left - sr.left, y: r.top - sr.top, w: r.width}; }); })();
+  ringEl.selectAll('*').remove(); if (!ringOnly) swEl.selectChildren(':not(.sw-fadebox)').remove(); tip.style('display', 'none');   // (a header still fading out after Clear is left to finish)
   if (leaving && !drawTimeline.quiet) setTimeout(() => lanesOut(leaving), 0);
   const series = seriesInScope().map(sr => {
     const C = {}, SM = {}; RT_YEARS.forEach(y => { C[y] = Array(12).fill(0); SM[y] = Array.from({length: 12}, () => [0, 0, 0]); });
@@ -1891,6 +1894,11 @@ function drawTimeline() {
   const svg = ringEl.append('svg').attr('width', S).attr('height', S);
   if (!series.length) {
     ['Click a hue family on the color ring,', 'or a family chip above, to see its', 'monthly listings by year here.'].forEach((t, i) => svg.append('text').attr('x', S / 2).attr('y', S / 2 - 14 * K + i * 18 * K).attr('text-anchor', 'middle').attr('font-size', 12 * K).attr('fill', '#888').text(t));
+    if (oldHead.length) {   // Clear: the count, the sort buttons and the years fade up and out while the lanes slide away
+      swEl.style('position', 'relative'); const box = swEl.append('div').attr('class', 'sw-fadebox').style('position', 'absolute').style('inset', '0 0 auto 0').style('pointer-events', 'none').node();
+      oldHead.forEach(({c, x, y, w}) => { c.style.position = 'absolute'; c.style.left = x + 'px'; c.style.top = y + 'px'; c.style.width = w + 'px'; c.style.margin = '0'; box.appendChild(c); });
+      oldHead.forEach(({c}, k) => c.animate([{opacity: 1, transform: 'none'}, {opacity: 0, transform: 'translateY(-6px)'}], {duration: 380, delay: 150 + k * 80, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards', id: 'soft'}));   // goes with the last lanes
+      setTimeout(() => box.remove(), 150 + oldHead.length * 80 + 400); }
     const note = swEl.append('div').attr('class', 'sw-note').style('margin-top', '10px').text('Pick something...');
     if (leaving) drawTimeline.noteAt = performance.now() + 220 + Math.min(380, leaving.length * 14);   // after the lanes have slid away
     const wait = (drawTimeline.noteAt || 0) - performance.now();
