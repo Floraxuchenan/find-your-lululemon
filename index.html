@@ -85,13 +85,15 @@
   .rp-title { font-size:calc(23px * var(--rk, 1)); font-weight:700; line-height:1.1; }
   #ringtl { margin-top:calc(22px * var(--rk, 1)); }   /* a little more air under the title */
   .rp-card .sw-note { font-size:calc(11px * var(--rk, 1)); }
-  #timeline { flex:none; min-height:100vh; box-sizing:border-box; padding:44px 40px 30px; background:#faf9f6; display:flex; flex-direction:column; font-weight:600; }
+  #timeline { flex:none; min-height:100vh; box-sizing:border-box; padding:16px 40px 30px; background:#faf9f6; display:flex; flex-direction:column; font-weight:600; }
   #tl-head { padding:0 0 10px; flex:none; }
   .tl-top { display:flex; align-items:center; gap:10px; font-size:12px; flex-wrap:wrap; }
   .tl-top b { font-family:'PrettyInside', cursive; font-weight:400; font-size:48px; line-height:1; }
   .ws-count { position:relative;  display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
   .tl-trend { position:relative; flex:none; align-self:flex-end; margin:0 auto 7px 6px; top:-6px; }   /* its baseline lines up with the bottom of the handwritten "timeline" */
-  .tl-trend button.rp-open, .ws-count button.rp-open { margin-left:auto; flex:none; border:0; background:none; padding:0; font:inherit; font-size:12px; font-weight:600; color:#9a948b; cursor:pointer; }
+  .tl-trend button.rp-open, .ws-count button.rp-open { margin-left:auto; flex:none; border:0; background:none; padding:2px 6px 2px 2px; font:inherit; font-size:12px; font-weight:600; color:#262626; cursor:pointer; display:inline-flex; align-items:center; gap:6px; border-radius:20px; box-shadow:none; transition:background-color .15s, transform .15s; }
+  .tl-trend button.rp-open .rp-ico, .ws-count button.rp-open .rp-ico { overflow:visible; flex:none; }
+  .tl-trend button.rp-open:active, .ws-count button.rp-open:active { transform:scale(.96); }
   /* "See the rings again here": a little hand-drawn speech bubble (no fill, the same ink as "See the trend") that pops out of its tail */
   .trend-hint { position:absolute; top:calc(100% + 12px); right:0; z-index:6; color:#262626; font-size:12px; font-weight:600; line-height:1.3; padding:7px 12px; white-space:nowrap; pointer-events:none; transform-origin:calc(100% - 22px) -10px; animation:trendHint .26s cubic-bezier(.2,.8,.3,1) both; }
   .trend-hint > span { position:relative; }
@@ -100,9 +102,103 @@
   .tl-trend .trend-hint { left:calc(100% + 14px); right:auto; top:50%; margin-top:-15px; transform-origin:-10px 15px; }
   @keyframes trendHint { from { opacity:0; transform:scale(.6); } to { opacity:1; transform:none; } }   /* just pops out, like a speech bubble */
   .tl-trend button.rp-open.hinted, .ws-count button.rp-open.hinted { color:#262626; text-decoration:underline; text-underline-offset:4px; }
-  .tl-trend button.rp-open:hover, .ws-count button.rp-open:hover { color:#262626; background:none; }
+  .tl-trend button.rp-open:hover, .ws-count button.rp-open:hover { color:#262626; background:#efebe4; }
   .tl-top button { padding:1px 8px; }
   .tl-legend { display:flex; flex-wrap:wrap; gap:3px 5px; margin:6px 0 0; }
+  /* timeline pop-ups: "Mood", "Year" and a mini color wheel, at the right end of the family row */
+  .tl-pops { margin-left:auto; display:inline-flex; align-items:center; gap:18px; }
+  .tl-pb { border:0; background:none; font:inherit; font-size:11.5px; font-weight:600; color:#9a948b; padding:0 0 3px; cursor:pointer; display:inline-flex; align-items:center; gap:3px; transition:color .15s; }
+  .tl-pb i { font-style:normal; font-size:9px; transition:transform .2s; }
+  .tl-pb:hover, .tl-pb.open, .tl-pb.has { color:#262626; background-color:transparent; }
+  .tl-pb.open i { transform:rotate(180deg); }
+  .tl-pb.has { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='6' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M1.5 3.6 C14 2.2 26 4.4 40 3.1 S68 2.4 82 3.7 94 2.6 98.5 3' fill='none' stroke='%23262626' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:left bottom; }
+  .page-link { border:0; background:none; font:inherit; font-size:12px; font-weight:600; color:#9a948b; cursor:pointer; display:inline-flex; align-items:center; gap:5px; padding:2px 0; transition:color .15s; }
+  .page-link:hover { color:#262626; background:none; }
+  .page-link:hover svg { animation:nudgeDown .6s ease-in-out infinite alternate; } .page-link.to-pal:hover svg { animation-name:nudgeUp; }
+  @keyframes nudgeDown { to { transform:translateY(3px); } } @keyframes nudgeUp { to { transform:translateY(-3px); } }
+  #palette > .page-link.to-tl { position:absolute; right:40px; bottom:22px; z-index:6; }
+  .egg-star { flex:none; width:14px; height:14px; margin:0 -1px; transform-origin:50% 50%; animation:eggTwinkle 1.6s ease-in-out infinite; }
+  @keyframes eggTwinkle { 0%,100% { transform:scale(.8) rotate(0deg); opacity:.75; } 45% { transform:scale(1.15) rotate(30deg); opacity:1; } 55% { transform:scale(.95) rotate(36deg); opacity:.9; } }
+  #palette:not(.split):not(.words) > .page-link.to-tl { opacity:0; pointer-events:none; }   /* not on the home wheel */
+  #palette > .page-link.to-tl { transition:opacity .3s, color .15s; }
+  #timeline .tl-top .page-link.to-pal { margin-left:auto; align-self:center; }
+  .pal-find { position:absolute; top:150px; left:42px; z-index:6; transition:opacity .3s; }
+  #palette:not(.split):not(.words) .pal-find { opacity:0; pointer-events:none; }   /* not on the home wheel */
+  #palette.words .pal-find { }
+  .tl-search { position:relative; }
+  .srch-whisper { position:absolute; right:2px; top:calc(100% + 2px); font-size:7.5px; font-weight:600; letter-spacing:.02em; color:#8f897f; opacity:0; pointer-events:none; white-space:nowrap; }
+  .tl-search .tl-sugg { position:absolute; top:calc(100% + 8px); left:0; z-index:60; min-width:250px; max-height:320px; overflow-y:auto; background:#faf9f6; border:1.4px solid #3a3a3a; border-radius:14px 11px 15px 12px / 12px 15px 11px 14px; padding:6px; display:none; box-shadow:none; font-size:11.5px; font-weight:600; }
+  .tl-search .tl-sugg.show { display:block; }
+  .tl-search .tl-sugg .it { display:flex; align-items:center; gap:8px; padding:5px 7px; border-radius:7px; cursor:pointer; white-space:nowrap; color:#5f5a54; }
+  .tl-search .tl-sugg .it:hover, .tl-search .tl-sugg .it.act { background:#efebe4; color:#262626; }
+  .tl-search .tl-sugg .sw { width:12px; height:12px; border-radius:50%; flex:none; box-shadow:inset 0 0 0 1px rgba(0,0,0,.12); }
+  .tl-search .tl-sugg .sel, .tl-search .tl-sugg .add { margin-left:auto; color:#262626; padding-left:10px; } .tl-search .tl-sugg .add { color:#b7b1a7; font-size:13px; } .tl-search .tl-sugg .it:hover .add { color:#262626; } .tl-search .tl-sugg .it.on { color:#262626; } .tl-search .tl-sugg .all { color:#262626; border-bottom:1px dashed #d8d1c4; border-radius:7px 7px 0 0; margin-bottom:3px; } .tl-search .tl-sugg .none { padding:5px 7px; color:#9a948b; } .tl-search .tl-sugg .all.last { border-bottom:0; border-top:1px dashed #d8d1c4; border-radius:0 0 7px 7px; margin:3px 0 0; }
+  .tl-search .tl-sugg .shelfmark { margin-left:0; }
+  .pal-find .tl-search input { font:inherit; font-size:12px; font-weight:600; color:#262626; width:160px; box-sizing:border-box; border:0; border-bottom:1.5px solid #cfc9bf; border-radius:0; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6.8 2.4 C9.4 2.3 11.3 4.3 11.2 6.8 C11.1 9.3 9.2 11.1 6.7 11 C4.3 10.9 2.4 9 2.5 6.6 C2.6 4.3 4.4 2.5 7.2 2.6 M10.1 10.1 L13.6 13.7' fill='none' stroke='%23262626' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") left 1px center/12px no-repeat; padding:3px 2px 4px 18px; outline:none; transition:border-color .15s, width .25s; }
+  .pal-find .tl-search input:focus { border-bottom-color:#262626; width:200px; }
+  .pal-find .tl-search input::placeholder { color:#b7b1a7; }
+  .tl-pops .tl-search { position:relative; }
+  .tl-pops .tl-search input { font:inherit; font-size:11.5px; font-weight:600; color:#262626; width:150px; box-sizing:border-box; border:0; border-bottom:1.5px solid #cfc9bf; border-radius:0; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6.8 2.4 C9.4 2.3 11.3 4.3 11.2 6.8 C11.1 9.3 9.2 11.1 6.7 11 C4.3 10.9 2.4 9 2.5 6.6 C2.6 4.3 4.4 2.5 7.2 2.6 M10.1 10.1 L13.6 13.7' fill='none' stroke='%23262626' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") left 1px center/12px no-repeat; padding:2px 2px 3px 18px; outline:none; transition:border-color .15s, width .25s; }
+  .tl-pops .tl-search input:focus { border-bottom-color:#262626; width:190px; }
+  .tl-pops .tl-search input::placeholder { color:#b7b1a7; }
+  .tl-pops .tl-sugg { left:auto; right:0; }
+  .tl-pops .tl-sugg.show { display:block; }
+  .tl-pops .tl-sugg .it { display:flex; align-items:center; gap:8px; padding:5px 7px; border-radius:7px; cursor:pointer; white-space:nowrap; color:#5f5a54; }
+  .tl-pops .tl-sugg .it:hover, .tl-pops .tl-sugg .it.act { background:#efebe4; color:#262626; }
+  .tl-pops .tl-sugg .sw { width:12px; height:12px; border-radius:50%; flex:none; box-shadow:inset 0 0 0 1px rgba(0,0,0,.12); }
+  .tl-pops .tl-sugg .sel { margin-left:auto; color:#262626; } .tl-pops .tl-sugg .all { color:#262626; border-bottom:1px dashed #d8d1c4; border-radius:7px 7px 0 0; margin-bottom:3px; } .tl-pops .tl-sugg .none { padding:5px 7px; color:#9a948b; }
+  .tl-pops .tl-sugg .shelfmark { margin-left:0; }
+  .tl-pops .tl-clear { padding-left:14px; border-left:1px solid #d3cdc3; border-radius:0; }
+  .tl-pops .tl-clear.off { opacity:.45; pointer-events:none; }
+  .tl-wheelbtn { padding:0; } .tl-wheelbtn svg { display:block; transition:transform .2s cubic-bezier(.3,1.6,.5,1); } .tl-wheelbtn:hover svg, .tl-wheelbtn.open svg { transform:scale(1.15) rotate(20deg); }
+  .tl-wheelbtn.has { background-image:none; }
+  .tl-pop { position:fixed; z-index:60; display:none; background:transparent; border:0; border-radius:14px; padding:14px 18px; max-width:min(560px, calc(100vw - 16px)); max-height:calc(100vh - 120px); overflow:auto; font-size:11.5px; font-weight:600; color:#6b665f; box-shadow:0 10px 30px rgba(38,38,38,.08); transform-origin:top right; }
+  .tl-pop.show { display:block; }
+  .tl-pop > svg.pp-frame { position:absolute; left:0; top:0; z-index:-1; overflow:visible; pointer-events:none; }
+  .tl-pop { isolation:isolate; box-shadow:none !important; }
+  .tl-pop .pp-row { margin-bottom:10px; }
+  .tl-pop .pp-grps { display:flex; gap:18px; margin:2px 0 8px; }
+  .tl-pb:focus, .tl-pb:focus-visible, .tl-pop button:focus, .tl-pop button:focus-visible { outline:none; }
+  .tl-pop .pp-sec { margin:8px 0 0; }
+  .tl-pop .pp-h { font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:#b7b1a7; margin-bottom:5px; }
+  .tl-pop .pp-chips { display:flex; flex-wrap:wrap; gap:7px 16px; max-width:430px; min-height:20px; }
+  .tl-pop .tchip { font-size:11.5px; font-weight:600; color:#9a948b; cursor:pointer; padding:0 0 3px; background:none; white-space:nowrap; }
+  .tl-pop .tchip small { margin-left:4px; font-size:9.5px; color:#b7b1a7; }
+  .tl-pop .tchip:hover, .tl-pop .tchip.on { color:#262626; }
+  .tl-pop .tchip.on:not(.tl-shelf) { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='6' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M1.5 3.6 C14 2.2 26 4.4 40 3.1 S68 2.4 82 3.7 94 2.6 98.5 3' fill='none' stroke='%23262626' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:left bottom; }
+  .tl-pop .tl-shelf { display:inline-flex; align-items:center; gap:6px; color:#6b665f; }
+  .tl-pop .tl-shelf::before { content:''; width:11px; height:11px; flex:none; background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M8.2 2.3 C11.6 2.2 13.9 4.8 13.8 8.1 C13.7 11.4 11.2 13.8 7.9 13.7 C4.6 13.6 2.2 11.2 2.3 7.9 C2.4 4.7 4.9 2.4 8.6 2.6%22 fill=%22none%22 stroke=%22%233fae6a%22 stroke-width=%221.6%22 stroke-linecap=%22round%22/%3E%3C/svg%3E") center/contain no-repeat; }
+  .tl-pop .tl-shelf.on { color:#000; } .tl-pop .tl-shelf.on::before { background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M8.2 2.3 C11.6 2.2 13.9 4.8 13.8 8.1 C13.7 11.4 11.2 13.8 7.9 13.7 C4.6 13.6 2.2 11.2 2.3 7.9 C2.4 4.7 4.9 2.4 8.6 2.6%22 fill=%22%233fae6a%22 stroke=%22%233fae6a%22 stroke-width=%221.6%22 stroke-linecap=%22round%22/%3E%3C/svg%3E"); }
+  .tl-pop .pp-yslide { display:flex; align-items:center; gap:12px; }
+  .tl-pop .pp-yslide input[type=range] { width:220px; }
+  .tl-pop .pp-yval { min-width:62px; font-size:13px; color:#262626; }
+  .tl-pop .pp-yends { display:flex; justify-content:space-between; margin:2px 0 0 74px; width:220px; font-size:10px; color:#b7b1a7; }
+  .tl-pop .mw-tabs { align-items:center; justify-content:center; margin:12px 0 2px !important; }
+  .tl-pop .mw-lv { display:flex; gap:0; width:170px; height:22px; align-items:center; }
+  .tl-pop .mw-lv button { flex:1 1 0; height:20px; padding:0; margin:0 -.3px; border:0 !important; border-radius:0 !important; cursor:pointer; background:var(--lv) center / 100% 100% no-repeat !important; transition:flex-grow .3s cubic-bezier(.3,.7,.2,1); }
+  .tl-pop .mw-lv button:hover { background-image:var(--lv-h) !important; }
+  .tl-pop .mw-lv button.on { flex-grow:1.8; background-image:var(--lv-on) !important; position:relative; z-index:1; }
+  .tl-pop .mw-lvname { font-size:11px; color:#6b665f; }
+  .tl-pop .pp-years { display:grid; grid-template-columns:repeat(5, auto); gap:6px 16px; }
+  .tl-pop .pp-years button { border:0; background:none; font:inherit; font-size:12px; color:#9a948b; padding:0 0 3px; cursor:pointer; }
+  .tl-pop .pp-years button:hover, .tl-pop .pp-years button.on { color:#262626; background-color:transparent; }
+  .tl-pop .pp-years button.on { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='6' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M1.5 3.6 C14 2.2 26 4.4 40 3.1 S68 2.4 82 3.7 94 2.6 98.5 3' fill='none' stroke='%23262626' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:left bottom; }
+  .tl-pop .pp-note { margin-top:10px; font-size:10.5px; color:#b7b1a7; max-width:260px; }
+  .tl-pop .mw-head { margin-bottom:6px; }
+  .tl-pop .tl-search input { font:inherit; font-size:12px; font-weight:600; color:#262626; width:100%; box-sizing:border-box; border:0; border-bottom:1.5px solid #cfc9bf; border-radius:0; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6.8 2.4 C9.4 2.3 11.3 4.3 11.2 6.8 C11.1 9.3 9.2 11.1 6.7 11 C4.3 10.9 2.4 9 2.5 6.6 C2.6 4.3 4.4 2.5 7.2 2.6 M10.1 10.1 L13.6 13.7' fill='none' stroke='%23262626' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") left 1px center/13px no-repeat; padding:3px 2px 4px 20px; outline:none; }
+  .tl-pop .tl-search input:focus { border-bottom-color:#262626; }
+  .tl-pop .mw-list { display:none; max-height:170px; overflow:auto; margin:4px 0 8px; } .tl-pop .mw-list.show { display:block; }
+  .tl-pop .mw-list .it { display:flex; align-items:center; gap:8px; padding:4px 6px; border-radius:7px; cursor:pointer; white-space:nowrap; color:#5f5a54; }
+  .tl-pop .mw-list .it:hover, .tl-pop .mw-list .it.act { background:#efebe4; color:#262626; }
+  .tl-pop .mw-list .sw { width:12px; height:12px; border-radius:50%; flex:none; box-shadow:inset 0 0 0 1px rgba(0,0,0,.12); }
+  .tl-pop .mw-list .sel { margin-left:auto; color:#262626; } .tl-pop .mw-list .all { color:#262626; border-bottom:1px dashed #d8d1c4; } .tl-pop .mw-list .none { padding:4px 6px; color:#9a948b; }
+  .tl-pop .mw-list .shelfmark { margin-left:0; }
+  .tl-pop .mw-tabs { display:flex; gap:12px; margin:4px 0 8px; }
+  .tl-pop .mw-tabs button { border:0; background:none; font:inherit; font-size:11px; color:#9a948b; padding:0 0 3px; cursor:pointer; }
+  .tl-pop .mw-tabs button:hover, .tl-pop .mw-tabs button.on { color:#262626; background-color:transparent; }
+  .tl-pop .mw-tabs button.on { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='6' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M1.5 3.6 C14 2.2 26 4.4 40 3.1 S68 2.4 82 3.7 94 2.6 98.5 3' fill='none' stroke='%23262626' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:left bottom; }
+  .tl-pop .mw-box { position:relative; margin:0 auto; } .tl-pop .mw-box canvas, .tl-pop .mw-box svg { position:absolute; left:0; top:0; }
+  .tl-pop .mw-box svg { overflow:visible; } .tl-pop .mwd { cursor:pointer; transition:transform .15s; }
   .fchip { font-size:11.5px; font-weight:600; padding:0; border:0; background:none; color:#9a948b; cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:5px; margin-right:10px; transition:color .15s; }
   .fchip i { width:10px; height:10px; border-radius:50%; display:inline-block; }
   .fchip:hover { color:#262626; }
@@ -115,10 +211,11 @@
   #ringtl { flex:none; margin:0 auto; }
   #ringtl svg, #swim svg { display:block; }
   #swim { width:100%; min-width:0; display:flex; flex-direction:column; padding-top:10px; }
-  .sw-head { display:flex; align-items:center; gap:8px; font-size:12px; flex-wrap:wrap; margin:2px 0 4px; }
+  .sw-head { display:flex; align-items:center; gap:8px; font-size:12px; flex-wrap:wrap; margin:-14px 0 4px; }
   .sw-head b { font-weight:600; margin-right:auto; cursor:help; }
   .sw-sort { display:flex; align-items:center; gap:4px; margin-right:10px; color:var(--muted); }
   .sw-sort span { margin-right:4px; }
+  #swim .sw-head > button.sw-clear { margin-left:14px; padding-left:14px; border-left:1px solid #d3cdc3; border-radius:0; }
   #swim .sw-sort button, #swim .sw-head > button { border:0; background:none; padding:0; font:inherit; font-size:12px; font-weight:600; color:#9a948b; cursor:pointer; margin-left:10px; }
   #swim .sw-sort button:hover, #swim .sw-head > button:hover { color:#262626; background:none; }
   #swim .sw-sort button.on, #swim .sw-head > button.on { color:#262626; text-decoration:none; padding-bottom:3px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='6' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M1.5 3.6 C14 2.2 26 4.4 40 3.1 S68 2.4 82 3.7 94 2.6 98.5 3' fill='none' stroke='%23262626' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:left bottom; background-size:100% 5px; transition:background-size .42s cubic-bezier(.3,.6,.3,1), color .15s, opacity .15s; animation:ulDraw .42s cubic-bezier(.3,.6,.3,1); }
@@ -340,18 +437,18 @@
   #themes .grp { margin-bottom:14px; }
   #themes .grp div { display:flex; flex-wrap:wrap; gap:6px 14px; }
   #themes .grp-row { display:flex; justify-content:space-between; gap:8px; align-items:flex-end; margin:4px 0 10px; }   /* the pictures spread evenly across the full width */
-  #themes .grp-btn { border:0; background:none; padding:2px 2px 6px; cursor:pointer; opacity:.55; transition:opacity .15s; position:relative; }
-  #themes .grp-btn svg { width:44px; height:34px; display:block; }
-  #themes .grp-btn:hover, #themes .grp-btn.open { opacity:1; }
-  #themes .grp-btn.open { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='6' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M3 3.6 C18 2.2 30 4.4 46 3.1 S74 2.4 97 3.4' fill='none' stroke='%23262626' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:center bottom; background-size:80% 5px; transition:background-size .42s cubic-bezier(.3,.6,.3,1), color .15s, opacity .15s; animation:ulDraw .42s cubic-bezier(.3,.6,.3,1); }
-  #themes .grp-btn.has::after { content:''; position:absolute; top:-4px; right:-5px; width:13px; height:13px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10.2 2.2 C10.9 5.4 11.6 7.2 12.4 7.9 C13.6 8.6 15.6 8.7 18 9.3 C15.4 10.2 13.4 10.7 12.5 11.6 C11.6 12.6 11.1 14.8 10.1 17.8 C9.3 14.8 8.7 12.7 7.8 11.8 C6.8 10.8 4.6 10.4 2.1 9.9 C4.7 9 6.8 8.5 7.7 7.6 C8.7 6.6 9.3 4.8 10.2 2.2Z' fill='none' stroke='%23262626' stroke-width='1.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat; animation:grpStar .45s cubic-bezier(.3,1.7,.5,1); }   /* a mood in this group is picked: a little hand-drawn star */
+  #themes .grp-btn, .tl-pop .pp-grps .grp-btn { border:0; background:none; padding:2px 2px 6px; cursor:pointer; opacity:.55; transition:opacity .15s; position:relative; }
+  #themes .grp-btn svg, .tl-pop .pp-grps .grp-btn svg { width:44px; height:34px; display:block; }
+  #themes .grp-btn:hover, #themes .grp-btn.open, .tl-pop .pp-grps .grp-btn:hover, .tl-pop .pp-grps .grp-btn.open { opacity:1; }
+  #themes .grp-btn.open, .tl-pop .pp-grps .grp-btn.open { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='6' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M3 3.6 C18 2.2 30 4.4 46 3.1 S74 2.4 97 3.4' fill='none' stroke='%23262626' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:center bottom; background-size:80% 5px; transition:background-size .42s cubic-bezier(.3,.6,.3,1), color .15s, opacity .15s; animation:ulDraw .42s cubic-bezier(.3,.6,.3,1); }
+  #themes .grp-btn.has::after, .tl-pop .pp-grps .grp-btn.has::after { content:''; position:absolute; top:-4px; right:-5px; width:13px; height:13px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10.2 2.2 C10.9 5.4 11.6 7.2 12.4 7.9 C13.6 8.6 15.6 8.7 18 9.3 C15.4 10.2 13.4 10.7 12.5 11.6 C11.6 12.6 11.1 14.8 10.1 17.8 C9.3 14.8 8.7 12.7 7.8 11.8 C6.8 10.8 4.6 10.4 2.1 9.9 C4.7 9 6.8 8.5 7.7 7.6 C8.7 6.6 9.3 4.8 10.2 2.2Z' fill='none' stroke='%23262626' stroke-width='1.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat; animation:grpStar .45s cubic-bezier(.3,1.7,.5,1); }   /* a mood in this group is picked: a little hand-drawn star */
   @keyframes grpStar { from { transform:scale(0) rotate(-40deg); } to { transform:none; } }   /* a mood in this group is picked */
-  #themes .grp-btn:focus, #themes .grp-btn:focus-visible { outline:none; }
-  #themes .grp-btn svg { overflow:visible; }
-  #themes .grp-btn .gx { opacity:0; transition:opacity .12s .35s; }
-  #themes .grp-btn .gx path { stroke-dasharray:1 2; stroke-dashoffset:1; transition:stroke-dashoffset .45s cubic-bezier(.4,.1,.3,1); }
-  #themes .grp-btn.open .gx { opacity:1; transition-delay:0s; }
-  #themes .grp-btn.open .gx path { stroke-dashoffset:0; }   /* an open group's icon gets extra details (birds, sprinkles, sparkles, rain…), each one drawn in like a pen stroke */
+  #themes .grp-btn:focus, #themes .grp-btn:focus-visible, .tl-pop .pp-grps .grp-btn:focus, .tl-pop .pp-grps .grp-btn:focus-visible { outline:none; }
+  #themes .grp-btn svg, .tl-pop .pp-grps .grp-btn svg { overflow:visible; }
+  #themes .grp-btn .gx, .tl-pop .pp-grps .grp-btn .gx { opacity:0; transition:opacity .12s .35s; }
+  #themes .grp-btn .gx path, .tl-pop .pp-grps .grp-btn .gx path { stroke-dasharray:1 2; stroke-dashoffset:1; transition:stroke-dashoffset .45s cubic-bezier(.4,.1,.3,1); }
+  #themes .grp-btn.open .gx, .tl-pop .pp-grps .grp-btn.open .gx { opacity:1; transition-delay:0s; }
+  #themes .grp-btn.open .gx path, .tl-pop .pp-grps .grp-btn.open .gx path { stroke-dashoffset:0; }   /* an open group's icon gets extra details (birds, sprinkles, sparkles, rain…), each one drawn in like a pen stroke */
 
   #themes .grp-chips { display:grid; grid-template-columns:max-content max-content; gap:8px 34px; margin-bottom:2px; }   /* icon + name in two tidy columns */
   #themes .grp-chips .tchip { justify-self:start; white-space:nowrap; text-transform:lowercase; }
@@ -372,7 +469,7 @@
   #chart .shelfpick { stroke:rgba(0,0,0,0); stroke-width:7; pointer-events:all; cursor:pointer; }   /* a wide invisible edge makes the tiny blob easy to hit */
   #chart .shelfpick.on { stroke:var(--shelf); stroke-width:1.6; }   /* picked: the green blob just grows a little, no black ring */
   .mi { cursor:pointer !important; }
-  .mi .shelfmark { flex:none; width:6px; height:6px; border-radius:50%; background:var(--shelf); margin-left:-2px; }
+  .mi .shelfmark { flex:none; width:6px; height:6px; border-radius:50%; background:var(--shelf); margin-left:-6px; }   /* a little closer to the name */
   /* ---- palette ---- */
   /* title font: "Shooting Star" by stefaniletter (1001fonts, free for personal use). fonts/ShootingStar.ttf; if it is missing the title keeps the normal font */
   @font-face { font-family:'Mali'; src:url('fonts/mali/mali-latin-400-normal.woff2') format('woff2'); font-weight:400; font-display:swap; }
@@ -549,7 +646,7 @@
   /* hand-drawn underlines: drawn in left-to-right when picked, erased back when unpicked */
   .fchip { padding-bottom:3px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='6' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M1.5 3.6 C14 2.2 26 4.4 40 3.1 S68 2.4 82 3.7 94 2.6 98.5 3' fill='none' stroke='%23262626' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:left bottom; background-size:0% 5px; transition:background-size .34s cubic-bezier(.5,0,.7,.4), color .15s, opacity .15s; }
   #swim .sw-sort button, #swim .sw-head > button { padding-bottom:3px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='6' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M1.5 3.6 C14 2.2 26 4.4 40 3.1 S68 2.4 82 3.7 94 2.6 98.5 3' fill='none' stroke='%23262626' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:left bottom; background-size:0% 5px; transition:background-size .34s cubic-bezier(.5,0,.7,.4), color .15s, opacity .15s; }
-  #themes .grp-btn { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='6' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M3 3.6 C18 2.2 30 4.4 46 3.1 S74 2.4 97 3.4' fill='none' stroke='%23262626' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:center bottom; background-size:0% 5px; transition:background-size .34s cubic-bezier(.5,0,.7,.4), color .15s, opacity .15s; }
+  #themes .grp-btn, .tl-pop .pp-grps .grp-btn { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='6' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M3 3.6 C18 2.2 30 4.4 46 3.1 S74 2.4 97 3.4' fill='none' stroke='%23262626' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:center bottom; background-size:0% 5px; transition:background-size .34s cubic-bezier(.5,0,.7,.4), color .15s, opacity .15s; }
   .tchip { padding-bottom:4px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='6' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M1.5 3.6 C14 2.2 26 4.4 40 3.1 S68 2.4 82 3.7 94 2.6 98.5 3' fill='none' stroke='%23262626' stroke-width='1.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:left bottom; background-size:0% 6px; transition:background-size .34s cubic-bezier(.5,0,.7,.4), color .15s, opacity .15s; }
   @keyframes ulDraw { from { background-size:0% 6px; } }
   /* Monthly Rings: handwritten years, hover/click to lift one year, a pop on the hovered month */
@@ -584,14 +681,21 @@
   /* sparkles on the association words (only drawn while the switch is on) */
   html.ui-lock, html.ui-lock * { cursor:default !important; }
   html.ui-lock body * { pointer-events:none !important; }
-  html.ui-lock body #clear { pointer-events:auto !important; cursor:pointer !important; }   /* while things move: no clicks, no hover changes */
+  html.ui-lock body #clear, html.ui-lock body .tl-pop, html.ui-lock body .tl-pop *, html.ui-lock body .tl-pops, html.ui-lock body .tl-pops *, html.ui-lock body .pal-find, html.ui-lock body .pal-find * { pointer-events:auto !important; }
+  html.ui-lock body #clear { cursor:pointer !important; }   /* while things move: no clicks, no hover changes */
   /* "In stores now" is a filter: a small button with a hand-drawn green ring (filled in when on), above the pictures */
   #themes .grp-loose .tchip { display:inline-flex; align-items:center; gap:6px; padding:0; background-image:none; font-size:12px; font-weight:600; color:#6b665f; }
-  #themes .grp-loose .tchip::before { content:''; width:13px; height:13px; flex:none; background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M8.2 2.3 C11.6 2.2 13.9 4.8 13.8 8.1 C13.7 11.4 11.2 13.8 7.9 13.7 C4.6 13.6 2.2 11.2 2.3 7.9 C2.4 4.7 4.9 2.4 8.6 2.6%22 fill=%22none%22 stroke=%22%233fae6a%22 stroke-width=%221.6%22 stroke-linecap=%22round%22/%3E%3C/svg%3E") center/contain no-repeat; transition:transform .2s cubic-bezier(.3,1.6,.5,1); }
+  #themes .grp-loose .tchip::before { content:''; width:11px; height:11px; flex:none; background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M8.2 2.3 C11.6 2.2 13.9 4.8 13.8 8.1 C13.7 11.4 11.2 13.8 7.9 13.7 C4.6 13.6 2.2 11.2 2.3 7.9 C2.4 4.7 4.9 2.4 8.6 2.6%22 fill=%22none%22 stroke=%22%233fae6a%22 stroke-width=%221.6%22 stroke-linecap=%22round%22/%3E%3C/svg%3E") center/contain no-repeat; transition:transform .2s cubic-bezier(.3,1.6,.5,1); }
   #themes .grp-loose .tchip:hover::before { transform:scale(1.15); }
   #themes .grp-loose .tchip.on { color:#000; padding:0; background-image:none; }
   #themes .grp-loose .tchip.on::before { background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M8.2 2.3 C11.6 2.2 13.9 4.8 13.8 8.1 C13.7 11.4 11.2 13.8 7.9 13.7 C4.6 13.6 2.2 11.2 2.3 7.9 C2.4 4.7 4.9 2.4 8.6 2.6%22 fill=%22%233fae6a%22 stroke=%22%233fae6a%22 stroke-width=%221.6%22 stroke-linecap=%22round%22/%3E%3C/svg%3E"); }
   #themes .grp-loose .tchip small { margin-left:0; }
+  /* Wheel's "In store now": the same green-ring button as Words' "In stores now" */
+  .sh-shelf { font-size:12px; font-weight:600; color:#6b665f; gap:6px; }
+  .sh-shelf input { width:11px; height:11px; background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M8.2 2.3 C11.6 2.2 13.9 4.8 13.8 8.1 C13.7 11.4 11.2 13.8 7.9 13.7 C4.6 13.6 2.2 11.2 2.3 7.9 C2.4 4.7 4.9 2.4 8.6 2.6%22 fill=%22none%22 stroke=%22%233fae6a%22 stroke-width=%221.6%22 stroke-linecap=%22round%22/%3E%3C/svg%3E") center/contain no-repeat; transition:transform .2s cubic-bezier(.3,1.6,.5,1); }
+  .sh-shelf:hover input { transform:scale(1.15); }
+  .sh-shelf input:checked { background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M8.2 2.3 C11.6 2.2 13.9 4.8 13.8 8.1 C13.7 11.4 11.2 13.8 7.9 13.7 C4.6 13.6 2.2 11.2 2.3 7.9 C2.4 4.7 4.9 2.4 8.6 2.6%22 fill=%22%233fae6a%22 stroke=%22%233fae6a%22 stroke-width=%221.6%22 stroke-linecap=%22round%22/%3E%3C/svg%3E"); }
+  .sh-shelf:has(input:checked) { color:#000; }
   /* "Feeling more abstract?" is a setting: a hand-drawn checkbox under the pictures */
   #themes .grp-checks { margin-top:14px; }
   #themes .grp-checks .as-row { margin:0; }
@@ -784,7 +888,7 @@ const onlyLinked = s => [...state.selected].some(w => linked(s, w)) && ![...stat
 
 // ---------- state ----------
 const state = {pal: {box: null, L: null, C: null, crave: null, near: [], nearSet: new Set(), k: 12, radius: 8, shelfOnly: false, Lw: 88, dots: false, pins: [], sideHidden: true}, min: 5, pull: 1.1, showLines: true, lineMode: 'sel', mode: 'any', selected: new Set(), colors: new Set(), themes: new Set(), fams: new Set(), assoc: false, hoverWord: null, hoverSlice: null, hoverTheme: null, hoverFam: null,
-               swMode: 'all', swSort: 'first'};
+               swMode: 'all', swSort: 'first', swMarked: new Set()};   // swMarked: lanes highlighted right across (double-click a name)
 let nodes = [], links = [], geo = {};
 
 // ---------- window-size scaling ----------
@@ -1202,7 +1306,8 @@ function showTrendHint(sel) {   // waits until that button is really in view and
     t = setTimeout(off, 7000); addEventListener('pointerdown', off, true);   // goes away on the next click, or by itself
   }, 300);
 }
-function autoTrend(then, fromTimeline) {   // then: runs once the rings are closed again
+function autoTrend(then, fromTimeline) {   // (the rings no longer pop up on their own: the "Monthly rings" buttons invite you instead)
+  return false;
   if (trendShown) return false;
   trendShown = true;
   setTimeout(() => {   // a short beat first, so the selection is seen lighting up
@@ -1296,6 +1401,7 @@ function styleAll() {
     if (p && sw !== p.getAttribute('stroke-width')) p.animate([{strokeWidth: +sw, strokeOpacity: +so}, {strokeWidth: +sw, strokeOpacity: +so, offset: k}, {strokeWidth: +p.getAttribute('stroke-width'), strokeOpacity: +p.getAttribute('stroke-opacity')}], {duration: T}); });
   d3.selectAll('.tchip').classed('on', function () { return state.themes.has(this.dataset.t); });
   d3.selectAll('.fchip').classed('on', function () { return state.fams.has(+this.dataset.f); });
+  syncTlPops();
   styleTimeline();
 }
 function updatePanel() {
@@ -1456,8 +1562,21 @@ function avgCols(sr, y) {   // listing-weighted average color per month; empty m
   const n = sr.C[y], sm = sr.SM[y], raw = n.map((c, m) => c ? d3.lab(sm[m][0] / c, sm[m][1] / c, sm[m][2] / c).formatHex() : null);
   return raw.map((c, m) => { if (c) return c; for (let d = 1; d <= 6; d++) { const a = raw[(m + d) % 12], b = raw[(m - d + 12) % 12]; if (a || b) return a || b; } return sr.color; });
 }
-function syncTrendBtn() {   // the timeline's "See the trend" follows the same rule as the panel's: anything selected or pinned
-  d3.select('.tl-trend').style('display', trendSet() || state.fams.size ? null : 'none');
+function trendIcon(cols) {   // three hand-drawn rings, inside out, in up to three of the picked colors
+  const c = cols.length ? cols : ['#d3cdc3'], r = [3.2, 6.2, 9.2];
+  return `<svg class="rp-ico" viewBox="-11 -11 22 22" width="22" height="22" aria-hidden="true">${r.map((rr, k) => `<path d="${sketchLoop(rr, k * 7 + 3, k, .35)}" fill="none" stroke="${c[k % c.length]}" stroke-width="${k === 2 ? 2.4 : 2}" stroke-linecap="round"/>`).join('')}<path d="${sketchLoop(10.4, 31, 2, .5)}" fill="none" stroke="#262626" stroke-width=".9" stroke-linecap="round"/></svg>`;
+}
+function syncTrendBtn() {   // the "Monthly rings" buttons (timeline and Words panel): shown with anything selected or pinned; their rings take the picked colors
+  const on = !!(trendSet() || state.fams.size);
+  d3.select('.tl-trend').style('display', on ? null : 'none');
+  if (!on) return;
+  const series = seriesInScope(), cols = [];
+  series.forEach(sr => { if (sr.key >= 0) cols.push(sr.color); });
+  if (cols.length < 3) { const lst = series.flatMap(sr => sr.list); for (let k = 0; cols.length < 3 && k < lst.length; k += Math.max(1, Math.floor(lst.length / 3))) cols.push(lst[k].hex); }
+  const key = cols.join(',');
+  d3.selectAll('button.rp-open').each(function () { if (this.dataset.k === key) return; const first = !this.dataset.k; this.dataset.k = key;
+    this.innerHTML = trendIcon(cols) + '<span>Monthly rings</span>';
+    if (!first) { const ic = this.querySelector('.rp-ico'); if (ic) ic.animate([{transform: 'rotate(0) scale(1)'}, {transform: 'rotate(200deg) scale(1.25)', offset: .55}, {transform: 'rotate(360deg) scale(1)'}], {duration: 700, easing: 'cubic-bezier(.3,.7,.3,1)', id: 'soft'}); } });   // the picks changed: the little rings give a spin
 }
 function trendSet() {   // what the timelines show: the selection, or with nothing selected, the pinned colors
   const m = matchSet();
@@ -1466,8 +1585,9 @@ function trendSet() {   // what the timelines show: the selection, or with nothi
 function seriesInScope() {   // hue families picked on the ring, or (no family picked) the colors matched by themes / words
   const m = trendSet(), scope = ringOrder.filter(s => inScope(m, s));
   if (state.fams.size) {
-    const out = [...state.fams].sort((a, b) => a - b).map(fi => ({key: fi, name: FAMILIES[fi].name, color: FAMILIES[fi].color, list: scope.filter(s => s.fam === fi)})).filter(d => d.list.length);
-    const extra = scope.filter(s => !state.fams.has(s.fam));   // union mode: matched colors that live in other families
+    const sc = scope;
+    const out = [...state.fams].sort((a, b) => a - b).map(fi => ({key: fi, name: FAMILIES[fi].name, color: FAMILIES[fi].color, list: sc.filter(s => s.fam === fi)})).filter(d => d.list.length);
+    const extra = sc.filter(s => !state.fams.has(s.fam));   // union mode: matched colors that live in other families
     if (extra.length) out.push({key: -1, name: 'Matched Colors in Other Families', color: '#555', list: extra});
     return out;
   }
@@ -1486,10 +1606,264 @@ function renderTimeline() {   // header (title + family chips) and the two panes
     .on('click', (e, f) => { if (e.detail < 2) toggleFam(f.i, true); })
     .on('mouseenter', (e, f) => { if (touchInput) return; state.hoverFam = f.i; styleAll(); })
     .on('mouseleave', () => { state.hoverFam = null; styleAll(); });
+  renderTlTools(head); addPageLinks();
   const wrap = tlEl.append('div').attr('id', 'tl-wrap');
   wrap.append('div').attr('id', 'swim');
   drawTimeline();
 }
+// more ways to pick, at the right end of the family row: "Mood" and "Year" open small pop-ups, and a little circle opens a mini color wheel (with a name search)
+function addPageLinks() {   // small hand-written signposts between the two pages
+  const arrow = down => `<svg viewBox="0 0 12 16" width="10" height="13" aria-hidden="true"><path d="${down ? 'M6.2 1.5 C6 5.5 6.3 9.5 6 14.2 M2.2 10.4 C3.6 11.6 4.9 12.9 6 14.3 C7.2 12.9 8.4 11.5 9.9 10.3' : 'M6 14.5 C6.2 10.5 5.9 6.5 6.2 1.8 M2.1 5.6 C3.5 4.4 4.8 3.1 6.1 1.7 C7.2 3.1 8.5 4.5 9.9 5.7'}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const pal = document.getElementById('palette');
+  if (pal && !pal.querySelector('.page-link')) { const a = document.createElement('button'); a.type = 'button'; a.className = 'page-link to-tl'; a.innerHTML = 'Timeline ' + arrow(true);
+    a.title = 'See when the colors were listed'; a.onclick = () => document.getElementById('timeline').scrollIntoView({behavior: 'smooth', block: 'start'}); pal.appendChild(a); }
+  const top = document.querySelector('#timeline .tl-top');
+  if (top && !top.querySelector('.page-link')) { const b = document.createElement('button'); b.type = 'button'; b.className = 'page-link to-pal';
+    b.innerHTML = arrow(false) + ' <span>' + (stageView === 'words' ? 'Word' : 'Wheel') + '</span>';
+    b.title = 'Back up to the color wheel / word ring'; b.onclick = () => pal.scrollIntoView({behavior: 'smooth', block: 'start'}); top.appendChild(b); }
+}
+function renderTlTools(head) {
+  const legend = head.select('.tl-legend'), bar = legend.append('span').attr('class', 'tl-pops');
+  const pop = d3.select(document.body).selectAll('div.tl-pop').data([0]).join('div').attr('class', 'tl-pop');
+  let openKey = null;
+  const close = () => { openKey = null; pop.classed('show', false); bar.selectAll('button').classed('open', false); };
+  const open = (key, btn, build) => {
+    if (openKey === key) { close(); return; }
+    openKey = key; bar.selectAll('button').classed('open', function () { return this === btn; });
+    pop.selectAll('*').remove(); build(pop); popFrame(pop);
+    pop.style('left', '0px').classed('show', true);   // shown first, so its real width is known
+    const r = btn.getBoundingClientRect(), w = pop.node().offsetWidth || 300;
+    pop.style('left', Math.max(24, Math.min(innerWidth - w - 32, r.right - w + 6)) + 'px').style('top', (r.bottom + 8) + 'px');   // never up against the window's edge
+    pop.node().animate([{opacity: 0, transform: 'translateY(-6px) scale(.97)'}, {opacity: 1, transform: 'none'}], {duration: 200, easing: 'cubic-bezier(.2,.7,.3,1)'}); };
+  if (!renderTlTools.wired) { renderTlTools.wired = true;   // a click outside (or Esc, or scrolling the page away) closes it
+    addEventListener('pointerdown', e => { if (!e.target.closest('.tl-pop, .tl-pops')) d3.select('.tl-pop').classed('show', false) && d3.selectAll('.tl-pops button').classed('open', false); }, true);
+    addEventListener('keydown', e => { if (e.key === 'Escape') { d3.select('.tl-pop').classed('show', false); d3.selectAll('.tl-pops button').classed('open', false); } }); }
+  const count = t => ringOrder.filter(s => inThemeS(t, s)).length;
+  // find a color by name, right on the row; pick one and its lane comes up
+  colorSearch(bar, {onPick: s => { const add = !state.colors.has(s), had = !d3.select('#swim .swrow').empty(); toggleColor(s); syncTlPops(); if (add && had) setTimeout(() => jumpToLane(s), 300); },
+    onAll: list => { list.forEach(s => state.colors.add(s)); styleAll(); updatePanel(); syncTlPops(); }});
+  // Mood: "in stores now" + the five groups, each a list of moods
+  bar.append('button').attr('type', 'button').attr('class', 'tl-pb').html('Mood<i>▾</i>').on('click', e => open('mood', e.currentTarget, p => {
+    const sh = themeList.find(t => t.shelf);
+    if (sh) p.append('div').attr('class', 'pp-row').append('span').attr('class', 'tchip tl-shelf').attr('data-t', sh.name).classed('on', state.themes.has(sh.name))
+      .html(`${sh.name}<small>${count(sh)}</small>`).on('click', function () { pickAndLocate(() => toggleTheme(sh.name)); this.classList.toggle('on', state.themes.has(sh.name)); });
+    const groups = d3.groups(themeList.filter(t => !t.shelf), t => t.group);
+    const row = p.append('div').attr('class', 'pp-grps'), chips = p.append('div').attr('class', 'pp-chips');
+    const paintG = () => { row.selectAll('button').classed('open', d => d[0] === state.tlGroup).classed('has', d => d[1].some(t => state.themes.has(t.name)));
+      chips.selectAll('*').remove(); const d = groups.find(g => g[0] === state.tlGroup); if (!d) return;
+      chips.selectAll('span').data(d[1]).join('span').attr('class', 'tchip').attr('data-t', t => t.name).classed('on', t => state.themes.has(t.name))
+        .html(t => `${t.name}<small>${count(t)}</small>`).on('click', (e, t) => { pickAndLocate(() => toggleTheme(t.name)); paintG(); });
+      chips.node().animate([{opacity: 0, transform: 'translateY(-4px)'}, {opacity: 1, transform: 'none'}], {duration: 200, easing: 'ease-out'}); };
+    row.selectAll('button').data(groups).join('button').attr('type', 'button').attr('class', 'grp-btn').attr('title', d => d[0]).attr('aria-label', d => d[0])
+      .html(d => { const base = GROUP_ICON[d[0]]; if (!base) return d[0];   // the same pictures as on the Words side: an open one draws in its extra details
+        const gx = (GX[d[0]] || []).map((p, k) => `<path pathLength="1" d="${p}" style="transition-delay:${k * 110}ms"/>`).join('');
+        return base.replace('</svg>', `<g class="gx" fill="none" stroke="#262626" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">${gx}</g></svg>`); })
+      .on('click', (e, d) => { state.tlGroup = state.tlGroup === d[0] ? null : d[0]; paintG(); jellyEl(e.currentTarget.querySelector('svg')); });
+    if (!state.tlGroup) state.tlGroup = groups[0][0];
+    paintG();
+  }));
+  // Year: only the colors listed that year, zoomed into it (works on its own too)
+  bar.append('button').attr('type', 'button').attr('class', 'tl-pb').html('Year<i>▾</i>').on('click', e => open('year', e.currentTarget, p => {
+    const y0 = RT_YEARS[0], y1 = RT_YEARS.at(-1), wrap = p.append('div').attr('class', 'pp-yslide w-ctl');
+    const lab = wrap.append('b').attr('class', 'pp-yval');
+    const inp = wrap.append('input').attr('type', 'range').attr('min', y0 - 1).attr('max', y1).attr('step', 1).attr('aria-label', 'Year').property('value', state.swYear ?? y0 - 1);
+    const paintY = v => lab.text(v < y0 ? 'All years' : v);
+    let t = 0; inp.on('input', () => { const v = +inp.property('value'); paintY(v); clearTimeout(t);
+      t = setTimeout(() => { const nv = v < y0 ? null : v; if (nv === state.swYear) return; state.swYear = nv; state.swZoom = nv;
+        drawTimeline.zoomFrom = d3.select('#swscroll svg').empty() ? null : drawTimeline.lastX; drawTimeline(); syncTlPops(); }, 140); });   // into a year: zoom; year to year: pan; back to all: zoom out
+    paintY(+inp.property('value'));
+    inp.on('mousemove', e => { const r = inp.node().getBoundingClientRect(), th = 16, f = Math.max(0, Math.min(1, (e.clientX - r.left - th / 2) / (r.width - th))), v = Math.round(y0 - 1 + f * (y1 - y0 + 1));   // which year is under the pointer
+        tip.html(`<b>${v < y0 ? 'All years' : v}</b>`).style('display', 'block'); moveTip(e); })
+      .on('mouseleave', () => tip.style('display', 'none'));
+  }));
+  // a mini color wheel: search a name, or pick a dot (lighter / darker with the tabs)
+  bar.append('button').attr('type', 'button').attr('class', 'tl-pb tl-wheelbtn').attr('title', 'Pick on a mini color wheel')
+    .html('<svg viewBox="0 0 20 20" width="18" height="18"><defs><linearGradient id="tlwg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2a3c4"/><stop offset=".35" stop-color="#f4d27a"/><stop offset=".65" stop-color="#8fd3a8"/><stop offset="1" stop-color="#8fb3ee"/></linearGradient></defs><path d="M10.2 2.3 C14.6 2.2 17.8 5.6 17.7 10 C17.6 14.4 14.3 17.8 9.9 17.7 C5.6 17.6 2.2 14.3 2.3 9.9 C2.4 5.7 5.7 2.4 10.6 2.6" fill="url(#tlwg)" stroke="#262626" stroke-width="1.3" stroke-linecap="round"/></svg>')
+    .on('click', e => open('wheel', e.currentTarget, p => buildMiniWheel(p)));
+  syncTlPops();
+}
+// a "Find a color…" box: suggestions drop down as you type (name, or a hex like #d98684); ↑/↓ + Enter work too
+function colorSearch(parent, {onPick, onAll, onHex, cls = '', keepOpen = () => true}) {
+  const sw = parent.append('div').attr('class', 'tl-search ' + cls);
+  const inp = sw.append('input').attr('type', 'search').attr('placeholder', 'Search a color…').attr('aria-label', 'Find a color by name').attr('autocomplete', 'off').attr('spellcheck', 'false');
+  const dd = sw.append('div').attr('class', 'tl-sugg');
+  const whisper = sw.append('span').attr('class', 'srch-whisper').text('search urself up');   // a tiny wink: flashes for a moment when the empty box is clicked
+  const wink = () => { if (inp.property('value')) return; const n = whisper.node(); n.getAnimations().forEach(a => a.cancel());
+    n.animate([{opacity: 0, transform: 'translateY(-2px)'}, {opacity: .75, transform: 'none', offset: .2}, {opacity: .75, offset: .7}, {opacity: 0}], {duration: 1700, easing: 'ease-out'}); };
+  let hits = [], act = 0;
+  const hide = () => dd.classed('show', false);
+  const show = () => { const raw = inp.property('value').trim(), q = raw.toLowerCase(); dd.selectAll('*').remove(); act = 0;
+    if (!q) { hits = []; hide(); return; }
+    const hx = null;   // no #hex: only colors lululemon actually named
+    if (hx) dd.append('div').attr('class', 'it all').html(`<span class="sw" style="background:${hx}"></span>Go to ${hx}`).on('mousedown', e => { e.preventDefault(); onHex(hx); hide(); inp.node().blur(); });
+    hits = ringOrder.filter(s => s.name.toLowerCase().includes(q)).sort((a, b) => (b.name.toLowerCase().startsWith(q) - a.name.toLowerCase().startsWith(q)) || a.name.localeCompare(b.name));
+    const egg = EGGS[q] && EGGS[q][0];   // a hidden name: only the full word brings it up
+    if (egg) dd.append('div').attr('class', 'it egg').html('<svg class="egg-star" viewBox="0 0 16 16"><polygon points="8.00,0.40 10.20,4.19 14.58,4.20 12.40,8.00 14.58,11.80 10.20,11.81 8.00,15.60 5.80,11.81 1.42,11.80 3.60,8.00 1.42,4.20 5.80,4.19" fill="#1a1a1a"/></svg>' + egg).on('mousedown', e => { e.preventDefault(); const r = e.currentTarget.getBoundingClientRect(); hide(); inp.property('value', ''); inp.node().blur(); (q === 'megan' ? fireworks : confetti)(r.left + 20, r.top + r.height / 2, q); });
+    if (!hits.length && !hx && !egg) dd.append('div').attr('class', 'none').text('No color by that name');
+    dd.selectAll('div.one').data(hits.slice(0, 40)).join('div').attr('class', 'it one')
+      .classed('on', s => state.colors.has(s))
+      .html(s => `<span class="sw" style="background:${s.hex}"></span><span>${s.name}</span>${s.shelf ? '<span class="shelfmark"></span>' : ''}${state.colors.has(s) ? '<span class="sel">✓</span>' : '<span class="add">+</span>'}`)
+      .on('mousedown', (e, s) => { e.preventDefault(); const k = act; onPick(s);
+        if (keepOpen()) { show(); act = k; dd.selectAll('div.it').classed('act', (d, j) => j === act); } else { hide(); inp.property('value', ''); inp.node().blur(); } });   // stays open: pick another to add it too
+    if (hits.length > 1 && onAll) dd.append('div').attr('class', 'it all last').text(`Select all ${hits.length}`).on('mousedown', e => { e.preventDefault(); onAll(hits); hide(); });   // last, so Enter takes the best match
+    dd.selectAll('div.it').classed('act', (d, k) => k === act); dd.classed('show', true); };
+  inp.on('input', () => { whisper.node().getAnimations().forEach(a => a.cancel()); show(); }).on('focus', () => { wink(); show(); }).on('blur', () => setTimeout(hide, 120))
+    .on('keydown', e => { const items = dd.selectAll('div.it').nodes();
+      if (e.key === 'ArrowDown') { act = Math.min(items.length - 1, act + 1); e.preventDefault(); }
+      else if (e.key === 'ArrowUp') { act = Math.max(0, act - 1); e.preventDefault(); }
+      else if (e.key === 'Enter' && items[act]) { items[act].dispatchEvent(new MouseEvent('mousedown')); return; }
+      else if (e.key === 'Escape') { inp.property('value', ''); hide(); inp.node().blur(); return; }
+      dd.selectAll('div.it').classed('act', (d, k) => k === act); });
+  return inp;
+}
+const EGGS = {
+  anes: ['Anes', ['#87ceeb', '#a9dcf0', '#f5f5f5', '#778899', '#5f7387']],
+  ango: ['Ango', ['#00f0ff', '#33f6ff', '#b026ff', '#c45cff', '#ff00c8', '#ff4fd8', '#1a1a1a']],
+  prasasti: ['Prasasti', ['#000000', '#00f3ff', '#ff0066', '#002533', '#2e081d']],
+  gaby: ['Gaby', ['#df9f9f', '#dfc19f', '#d2df9f', '#b0df9f', '#d29fdf', '#df9fca', '#808080']],
+  jian: ['Jian', ['#0f172a', '#d1fae5', '#ecfdf5', '#a7f3d0']],
+  keegan: ['Keegan', ['#46a8cd', '#0b4167', '#cfdab8', '#ddb892']],
+  aris: ['Aris', ['#8f1018', '#b3141f', '#111111']],
+  alexandra: ['Alexandra', ['#ff4ecd', '#00c6ff', '#0072ff', '#9b5cff', '#ff6b6b']],
+  brian: ['Brian', ['#ff0000', '#0000ff', '#008000']],
+  carissa: ['Carissa', ['#032b44', '#0a4a70', '#ffffff']],
+  ben: ['Ben', ['#7f2704', '#873110', '#8e3c17', '#964621']],
+  mainak: ['Mainak', ['#00e5ff', '#07c3fa', '#1880ee', '#2164e8', '#3239dc', '#513cd5', '#5b3fd3']],
+  elki: ['Elki', ['#000000', '#ffffff', '#9a9a9a']],
+  eli: ['Eli', ['#85abed', '#85ede1', '#ebed85', '#d9fcff', '#85ed85', '#fa8b23', '#fa9a41', '#c685ed', '#280040']],
+  gavin: ['Gavin', ['#ffffcc', '#18bfb1', '#014d4e']],
+  frank: ['Frank', ['#000000', '#808080', '#333333']],
+  flora: ['Flora', ['#823a42', '#2c6d57', '#c75965', '#44a785', '#15151a']],
+  allison: ['Allison', ['#535256', '#8b4513', '#ff0000', '#000000']],
+  weiwei: ['Weiwei', ['#70e000', '#c77dff', '#ffd166', '#4cc9f0', '#8ecae6', '#ff8fab', '#ff9f1c', '#855988', '#6b4984']],
+  megan: ['Megan', ['#1d4e89', '#2f6fbf', '#4f9be8', '#7cb8f2', '#a9d1f7', '#d7ecfb', '#e63946', '#f28482', '#ffd6d9']]
+};   // hidden names: everyone in the class, with confetti in the colors of their own SVG lab piece (cs.tufts.edu/comp/177 svgLab; Ango has cyber neon cyan-violet-magenta, Megan has her blues) (typed in full, they show up in the color search)
+function confetti(x0, y0, who = 'ango') {   // the easter egg: a burst of paper in the dataset's own colors
+  const cv = document.createElement('canvas'), dpr = window.devicePixelRatio || 1, W = innerWidth, H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr; Object.assign(cv.style, {position: 'fixed', inset: 0, width: W + 'px', height: H + 'px', pointerEvents: 'none', zIndex: 9999});
+  document.body.appendChild(cv); const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  const pal = (EGGS[who] || EGGS.ango)[1], pick = () => pal[Math.floor(Math.random() * pal.length)];   // the person's own colors
+  const P = [], add = (x, y, n, a0, spread, v0) => { for (let k = 0; k < n; k++) { const a = a0 + (Math.random() - .5) * spread, v = v0 * (.45 + Math.random() * .75);
+    P.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, w: 5 + Math.random() * 6, h: 3 + Math.random() * 5, r: Math.random() * 6.3, vr: (Math.random() - .5) * .35, f: Math.random() * 6.3, c: pick(), round: Math.random() < .25}); P.at(-1).edge = d3.hcl(P.at(-1).c).l > 88; } };   // near-white paper gets a faint outline so it shows on the cream page
+  add(x0, y0, 140, -Math.PI / 2, Math.PI * .9, 15);   // from the search box
+  setTimeout(() => { add(-10, H * .75, 90, -Math.PI / 3, .7, 22); add(W + 10, H * .75, 90, -Math.PI * 2 / 3, .7, 22); }, 260);   // two cannons from the sides
+  const t0 = performance.now();
+  const tick = now => { g.clearRect(0, 0, W, H); const fade = Math.max(0, Math.min(1, (6200 - (now - t0)) / 900));
+    for (const p of P) { p.vy += .32; p.vx *= .985; p.vy *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.f += .12;
+      if (p.y > H + 20) continue; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.globalAlpha = fade; g.fillStyle = p.c;
+      g.strokeStyle = 'rgba(38,38,38,.28)'; g.lineWidth = .7;
+      if (p.round) { g.beginPath(); g.arc(0, 0, p.h * .6, 0, 7); g.fill(); if (p.edge) g.stroke(); } else { g.scale(1, Math.cos(p.f)); g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); if (p.edge) g.strokeRect(-p.w / 2, -p.h / 2, p.w, p.h); } g.restore(); }
+    if (fade > 0 && P.some(p => p.y < H + 20)) requestAnimationFrame(tick); else cv.remove(); };
+  requestAnimationFrame(tick);
+}
+function fireworks(x0, y0, who = 'megan') {   // Megan's egg: giant fireworks over the page (shells burst straight into huge glittering spheres, smaller shells crackle round them)
+  const cv = document.createElement('canvas'), dpr = window.devicePixelRatio || 1, W = innerWidth, H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr; Object.assign(cv.style, {position: 'fixed', inset: 0, width: W + 'px', height: H + 'px', pointerEvents: 'none', zIndex: 9999});
+  document.body.appendChild(cv); const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  const pal = (EGGS[who] || EGGS.megan)[1].filter(c => d3.hcl(c).l > 30), pick = () => pal[Math.floor(Math.random() * pal.length)];
+  const rockets = [], sparks = [], t0 = performance.now(), R0 = Math.min(W, H);
+  const launch = (x, y, power, delay) => rockets.push({x: W / 2 + (x - W / 2) * .15, y: H + 10, tx: x, ty: y, power, at: t0 + delay, trail: []});
+  const burst = (x, y, power) => { const n = Math.round(160 * power), sp = R0 * .0095 * Math.sqrt(power), c1 = pick(), c2 = pick();
+    for (let k = 0; k < n; k++) { const a = Math.random() * Math.PI * 2, u = Math.acos(2 * Math.random() - 1), v = sp * (.55 + .45 * Math.sin(u)) * (.92 + Math.random() * .16);   // a sphere seen from the side
+      sparks.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: Math.random() < .5 ? c1 : c2, life: 1, dec: .009 + Math.random() * .005, tw: Math.random() < .35, px: x, py: y}); }
+    for (let k = 0; k < n * .3; k++) { const a = Math.random() * Math.PI * 2, v = sp * Math.random() * .5;   // a soft glittering core
+      sparks.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: '#fff6d5', life: .8, dec: .018 + Math.random() * .012, tw: true, px: x, py: y}); }
+    flash = {x, y, r: R0 * .35 * Math.sqrt(power), a: .18}; };
+  let flash = null;
+  [[.5, .36, 3.2, 0], [.24, .4, 2.7, 850], [.76, .34, 2.9, 1500], [.42, .5, 3, 2300], [.62, .3, 3.1, 3100]].forEach(([fx, fy, p, dl]) => launch(W * fx, H * fy, p, dl));   // several giant ones, one after another
+  [[.12, .25, .9], [.88, .22, 1], [.3, .62, .8], [.7, .6, .85], [.52, .18, .9], [.9, .5, .8]].forEach(([fx, fy, p], k) => launch(W * fx, H * fy, p, 1200 + k * 420));   // smaller shells crackling round them
+  let dim = 0;   // the page dims behind the show, then comes back
+  const tick = now => { g.clearRect(0, 0, W, H); g.globalCompositeOperation = 'source-over';
+    const live = rockets.some(r => !r.done) || sparks.some(p => p.life > .3);
+    dim += ((live ? .72 : 0) - dim) * (live ? .08 : .12); g.fillStyle = `rgba(12,12,22,${dim})`; g.fillRect(0, 0, W, H);
+    if (flash && flash.a > 0) { const gr = g.createRadialGradient(flash.x, flash.y, 0, flash.x, flash.y, flash.r); gr.addColorStop(0, `rgba(255,250,235,${flash.a})`); gr.addColorStop(1, 'rgba(255,250,235,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); flash.a -= .02; }
+    for (const r of rockets) { if (r.done || now < r.at) continue; r.done = true; burst(r.tx, r.ty, r.power); }   // straight to the burst: no rocket climbing up
+    for (const p of sparks) { if (p.life <= 0) continue; p.px = p.x; p.py = p.y; p.vx *= .975; p.vy = p.vy * .975 + .045; p.x += p.vx; p.y += p.vy; p.life -= p.dec;
+      const al = Math.max(0, p.life) * (p.tw ? (.5 + .5 * Math.sin(now * .03 + p.x)) : 1); if (al <= .01) continue;
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = al; g.strokeStyle = p.c; g.lineWidth = 2.2; g.lineCap = 'round'; g.beginPath(); g.moveTo(p.px - p.vx * 2.5, p.py - p.vy * 2.5); g.lineTo(p.x, p.y); g.stroke(); }
+    g.globalAlpha = 1;
+    const busy = rockets.some(r => !r.done) || sparks.some(p => p.life > 0) || dim > .01;
+    if (busy && now - t0 < 15000) requestAnimationFrame(tick); else cv.remove(); };
+  requestAnimationFrame(tick);
+}
+function clearEverything() {   // the timeline's Clear: everything picked anywhere (words, moods, colors, families, the wheel's pick, a year) goes; pinned colors stay
+  state.swYear = null; state.swZoom = null; state.swMarked.clear();
+  if (state.pal.crave) { state.pal.home = false; clearPal('pcrave'); }
+  const c = document.getElementById('clear'); if (c) c.click(); else { state.selected.clear(); state.colors.clear(); state.themes.clear(); state.fams.clear(); styleAll(); updatePanel(); }
+  d3.selectAll('.tl-pop').classed('show', false); d3.selectAll('.tl-pops button').classed('open', false); syncTlPops();
+}
+function pickAndLocate(change) {   // make a pick from the timeline's pop-ups, then show where its new lanes are: scroll to the first, mark them all
+  const before = new Set(d3.selectAll('#swim .swrow').data().map(d => d.s)); change();
+  if (!before.size) return;   // starting from nothing: everything on screen is new, no need to point at it
+  setTimeout(() => { const now = d3.selectAll('#swim .swrow').data().map(d => d.s), fresh = now.filter(x => !before.has(x));
+    if (fresh.length) jumpToLane(fresh[0], fresh.slice(0, 40)); }, 120);
+}
+function sketchBox(w, h, seed = 1) {   // a rounded box traced by a slightly shaky hand
+  let sd = Math.round(w * 7 + h * 13 + seed * 101); const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, j = () => (rnd() - .5) * 1.6, r = 14, pts = [];
+  const edge = (x0, y0, x1, y1) => { const n = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0) / 60)); for (let k = 0; k < n; k++) { const t = k / n; pts.push([x0 + (x1 - x0) * t + j(), y0 + (y1 - y0) * t + j()]); } };
+  const arc = (cx, cy, a0) => { for (let k = 0; k < 3; k++) { const a = a0 + k / 3 * Math.PI / 2; pts.push([cx + Math.cos(a) * r + j() * .5, cy + Math.sin(a) * r + j() * .5]); } };
+  arc(r, r, Math.PI); edge(r, 0, w - r, 0); arc(w - r, r, -Math.PI / 2); edge(w, r, w, h - r); arc(w - r, h - r, 0); edge(w - r, h, r, h); arc(r, h - r, Math.PI / 2); edge(0, h - r, 0, r);
+  return d3.line().curve(d3.curveCatmullRomClosed.alpha(.5))(pts);
+}
+function popFrame(pop) {   // draw (and keep redrawing as it changes size) the pop-up's ink frame
+  const el = pop.node(); let fr = el.querySelector(':scope > svg.pp-frame');
+  if (!fr) { fr = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); fr.setAttribute('class', 'pp-frame'); el.insertBefore(fr, el.firstChild); }
+  const draw = () => { const w = el.offsetWidth, h = el.offsetHeight; if (!w || !h) return; fr.setAttribute('width', w); fr.setAttribute('height', h);
+    fr.innerHTML = `<path d="${sketchBox(w - 3, h - 3, 1)}" transform="translate(1.5,1.5)" fill="#faf9f6" stroke="#262626" stroke-width="1.4" stroke-linejoin="round"/><path d="${sketchBox(w - 4, h - 4, 2)}" transform="translate(2,2)" fill="none" stroke="#262626" stroke-width=".7" stroke-opacity=".45" stroke-linejoin="round"/>`; };
+  el.__draw = draw; draw(); if (!el.__ro) { el.__ro = new ResizeObserver(() => el.__draw && el.__draw()); el.__ro.observe(el); }
+}
+function syncTlPops() {   // the buttons show when something in them is picked
+  d3.selectAll('.tl-pops .tl-pb:not(.tl-clear)').classed('has', function (d, k) { return k === 0 ? state.themes.size > 0 : k === 1 ? state.swYear != null : state.colors.size > 0; });
+  const any = state.themes.size || state.colors.size || state.fams.size || state.selected.size || state.swYear != null;
+  d3.selectAll('.tl-pops .tl-clear').classed('off', !any);
+}
+function miniHistory(s) {   // a tiny bar per year: how much it was listed (the preview of its lane)
+  const a = MONTHLY[s.i]; if (!a) return '<span class="dim">No listing history</span><br>';
+  const by = new Map(RT_YEARS.map(y => [y, 0])); for (let k = 0; k < a.length; k += 2) { const y = mYear(a[k]); if (by.has(y)) by.set(y, by.get(y) + a[k + 1]); }
+  const mx = Math.max(1, ...by.values()), W = 6, gap = 2, H = 22, n = RT_YEARS.length;
+  const bars = RT_YEARS.map((y, k) => { const h = by.get(y) ? Math.max(2, by.get(y) / mx * H) : 1; return `<rect x="${k * (W + gap)}" y="${H - h}" width="${W}" height="${h}" rx="1.5" fill="${by.get(y) ? s.hex : '#ddd8cf'}" stroke="${by.get(y) ? 'rgba(0,0,0,.25)' : 'none'}" stroke-width=".6"/>`; }).join('');
+  return `<svg width="${n * (W + gap)}" height="${H + 12}" style="display:block;margin:5px 0 3px;overflow:visible">${bars}<text x="0" y="${H + 10}" font-size="8" fill="currentColor" opacity=".6">${RT_YEARS[0]}</text><text x="${n * (W + gap) - 2}" y="${H + 10}" font-size="8" text-anchor="end" fill="currentColor" opacity=".6">${RT_YEARS.at(-1)}</text></svg>`;
+}
+function buildMiniWheel(p) {
+  const S = 250, R = S / 2 - 10, dpr = devicePixelRatio || 1;
+  const box = p.append('div').attr('class', 'mw-box').style('width', S + 'px').style('height', S + 'px');
+  const cv = box.append('canvas').attr('width', S * dpr).attr('height', S * dpr).style('width', S + 'px').style('height', S + 'px').node();
+  const sv = box.append('svg').attr('width', S).attr('height', S), g = sv.append('g');
+  const tabs = p.append('div').attr('class', 'mw-tabs');   // the lightness ribbon, centered under the wheel
+  let L = buildMiniWheel.L || nearestLevel(state.pal.Lw || 88);
+  const pick = s => { const had = !d3.select('#swim .swrow').empty(); toggleColor(s); dots(); if (state.colors.has(s) && had) setTimeout(() => jumpToLane(s), 350); syncTlPops(); };
+  const cache = buildMiniWheel.cache || (buildMiniWheel.cache = new Map());
+  const paintBg = () => { const ctx = cv.getContext('2d'), N = S * dpr, hit = cache.get(N + ':' + L); if (hit) { ctx.putImageData(hit, 0, 0); return; }
+    const img = ctx.createImageData(N, N), c = N / 2, RR = R * dpr;   // the wheel at this lightness, like the big one (kept, so previews are instant)
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const dx = x - c, dy = y - c, r = Math.hypot(dx, dy) / RR; if (r > 1) continue;
+      const a = Math.atan2(dx, -dy), h = (HUE0 + (a < 0 ? a + 2 * Math.PI : a) / (2 * Math.PI) * 360) % 360, cc = SAT_TOP * Math.pow(r, SAT_EXP) * maxC(h, L), col = d3.rgb(d3.hcl(h, cc, L)), o = (y * N + x) * 4;
+      img.data[o] = col.r; img.data[o + 1] = col.g; img.data[o + 2] = col.b; img.data[o + 3] = r > .985 ? 255 * (1 - r) / .015 : 255; }
+    cache.set(N + ':' + L, img); ctx.putImageData(img, 0, 0); };
+  const pos = s => { const [a, r] = wheelPos(s.lab); return [S / 2 + Math.sin(a) * r * R, S / 2 - Math.cos(a) * r * R]; };
+  let shownL = null;
+  const dots = () => { const near = ringOrder.filter(s => nearestLevel(s.lab.l) === L), moved = shownL !== null && shownL !== L; shownL = L;
+    const old = moved ? g.selectAll('path.mwd').data().map(s => { const [x, y] = pos(s); return {x, y, hex: s.hex}; }) : [];
+    const sel = g.selectAll('path.mwd').data(near, s => s.i).join('path').attr('class', 'mwd')
+      .attr('transform', s => { const [x, y] = pos(s); return `translate(${x},${y})`; }).attr('d', s => sketchLoop(state.colors.has(s) ? 5.4 : 3.4, s.i % 29 + 2, s.i % 7, 0))
+      .attr('fill', s => s.hex).attr('stroke', s => state.colors.has(s) ? '#262626' : (s.shelf ? 'var(--shelf)' : 'rgba(0,0,0,.35)')).attr('stroke-width', s => state.colors.has(s) ? 1.6 : s.shelf ? 1.3 : .6)
+      .on('mouseenter', (e, s) => { tip.html(`<span class="sw" style="background:${s.hex}"></span><b>${s.name}</b>${s.shelf ? ' <span style="color:var(--shelf)">●</span>' : ''}<br>${miniHistory(s)}<span class="dim">${state.colors.has(s) ? 'Click to unpick' : 'Click to see its lane'}</span>`).style('display', 'block'); moveTip(e); })
+      .on('mousemove', moveTip).on('mouseleave', () => tip.style('display', 'none'))
+      .on('click', (e, s) => { tip.style('display', 'none'); pick(s); });
+    if (old.length) sel.each(function (s) {   // another lightness: each dot glides over from the nearest dot of the old one (and takes on its own color)
+      const [x, y] = pos(s); let b = old[0], bd = Infinity; old.forEach(o => { const d = (o.x - x) ** 2 + (o.y - y) ** 2; if (d < bd) { bd = d; b = o; } });
+      d3.select(this).interrupt().attr('transform', `translate(${b.x},${b.y})`).attr('fill', b.hex)
+        .transition().duration(480).ease(d3.easeCubicOut).attr('transform', `translate(${x},${y})`).attr('fill', s.hex); }); };
+  // lightness: a copy of the dark-to-light ribbon under the big wheel
+  const rib = tabs.append('div').attr('class', 'mw-lv');
+  d3.selectAll('#pal-lv button').nodes().forEach((b, k) => { const c = b.cloneNode(true); c.classList.remove('on'); rib.node().appendChild(c); });
+  const setL = v => { L = buildMiniWheel.L = v; rib.selectAll('button').classed('on', (d, k) => LEVELS[k].L === L); rib.attr('title', LEVELS.find(w => w.L === L).n); };
+  rib.selectAll('button').on('click', function () { const k = rib.selectAll('button').nodes().indexOf(this); setL(LEVELS[k].L); paintBg(); dots(); })
+    .on('mouseenter', function () { const k = rib.selectAll('button').nodes().indexOf(this), keep = L; L = LEVELS[k].L; paintBg(); dots(); L = keep; })   // a preview of that lightness
+    .on('mouseleave', () => { paintBg(); dots(); });
+  setL(L);
+  paintBg(); dots();
+}
+const listedIn = (s, y) => { const a = MONTHLY[s.i]; if (!a) return false; for (let k = 0; k < a.length; k += 2) if (mYear(a[k]) === y) return true; return false; };
 // the timeline is heavy: redraw it only when it is on (or near) the screen; otherwise mark it stale until you scroll to it
 let tlStale = false;
 function timelineNear() { const el = document.getElementById('timeline'); return !!el && el.getBoundingClientRect().top < innerHeight * 1.6; }
@@ -1497,13 +1871,15 @@ function drawTimelineLazy() { if (timelineNear()) { tlStale = false; drawTimelin
 function drawTimeline() {
   const ringEl = d3.select('#ringtl'), swEl = d3.select('#swim');
   if (ringEl.empty() || !ringOrder.length) return;
-  const prevY = drawTimeline.anim ? new Map(d3.selectAll('#swim .swrow').data().map(d => [d.s.i, d.y])) : null; drawTimeline.anim = false;   // a re-sort: rows slide from where they were
+  const prevY = (drawTimeline.anim || !ringOnly) && !d3.select('#swim .swrow').empty() ? new Map(d3.selectAll('#swim .swrow').data().map(d => [d.s.i, d.y])) : null; drawTimeline.anim = false;   // rows slide from where they were (a re-sort, a pick added or taken away, a year)
   let oldLay = null; if (prevY) { const o = document.querySelector('#swscroll svg'); if (o) { const r = o.getBoundingClientRect(), c = o.cloneNode(true);   // a frozen copy of the old lanes, so lanes that drop out can slide away
     const scb = (document.getElementById('swscroll') || o.parentNode).getBoundingClientRect(), box = document.createElement('div');   // clipped to the visible scroll box, so off-screen lanes never flash over the page
     box.style.cssText = `position:fixed;left:${scb.left}px;top:${scb.top}px;width:${scb.width}px;height:${scb.height}px;overflow:hidden;pointer-events:none;z-index:5`;
     c.style.cssText = `position:absolute;left:${r.left - scb.left}px;top:${r.top - scb.top}px;margin:0;pointer-events:none;overflow:visible`; box.appendChild(c); c.__box = box; oldLay = c;
     { const cs = getComputedStyle(o); ['fontFamily', 'fontWeight', 'fontSize', 'letterSpacing', 'color'].forEach(k => box.style[k] = cs[k]); [...o.querySelectorAll('text')].forEach((t, i) => { const ct = c.querySelectorAll('text')[i], ts = getComputedStyle(t); if (ct) { ct.style.fontFamily = ts.fontFamily; ct.style.fontWeight = ts.fontWeight; } }); } } }   // the copy lives outside the page's CSS scope: carry the fonts over so the leaving names don't turn thin
+  const leaving = ringOnly ? null : lanesSnapshot();   // remember the lanes on screen, to rub out the ones that go
   ringEl.selectAll('*').remove(); if (!ringOnly) swEl.selectAll('*').remove(); tip.style('display', 'none');
+  if (leaving && !drawTimeline.quiet) setTimeout(() => lanesOut(leaving), 0);
   const series = seriesInScope().map(sr => {
     const C = {}, SM = {}; RT_YEARS.forEach(y => { C[y] = Array(12).fill(0); SM[y] = Array.from({length: 12}, () => [0, 0, 0]); });
     sr.list.forEach(s => { const a = MONTHLY[s.i]; if (!a) return; for (let k = 0; k < a.length; k += 2) { const y = mYear(a[k]); if (!C[y]) continue; const m = mMon(a[k]), c = a[k + 1]; C[y][m] += c; const t = SM[y][m]; t[0] += s.lab.l * c; t[1] += s.lab.a * c; t[2] += s.lab.b * c; } });
@@ -1515,7 +1891,10 @@ function drawTimeline() {
   const svg = ringEl.append('svg').attr('width', S).attr('height', S);
   if (!series.length) {
     ['Click a hue family on the color ring,', 'or a family chip above, to see its', 'monthly listings by year here.'].forEach((t, i) => svg.append('text').attr('x', S / 2).attr('y', S / 2 - 14 * K + i * 18 * K).attr('text-anchor', 'middle').attr('font-size', 12 * K).attr('fill', '#888').text(t));
-    swEl.append('div').attr('class', 'sw-note').style('margin-top', '10px').text('A swimlane of when each color in the family was listed will appear here.');
+    const note = swEl.append('div').attr('class', 'sw-note').style('margin-top', '10px').text('Pick something...');
+    if (leaving) drawTimeline.noteAt = performance.now() + 220 + Math.min(380, leaving.length * 14);   // after the lanes have slid away
+    const wait = (drawTimeline.noteAt || 0) - performance.now();
+    if (wait > 0) note.node().animate([{opacity: 0}, {opacity: 1}], {duration: 360, delay: wait, easing: 'ease-out', fill: 'backwards', id: 'soft'});
     return;
   }
   // ---- ring (drawn only while the Monthly Rings window is open: opening it redraws)
@@ -1523,9 +1902,10 @@ function drawTimeline() {
   const nY = RT_YEARS.length, n = nY, R = S / 2 - 54 * K, r0 = S * .07, AMPF = 1.1, sp = (R - r0) / (n - 1 + AMPF), amp = sp * AMPF, base = yi => r0 + yi * sp, ang = m => (m + .5) / 12 * 2 * Math.PI;
   const g = svg.append('g').attr('transform', `translate(${S / 2},${S / 2})`), rOut = base(n - 1) + amp + 3;
   const rkey = series.map(sr => sr.name + ':' + sr.list.length).join('|'), DRAW = drawTimeline.ringFresh || rkey !== drawTimeline.ringKey;   // hand-draw only when opened or the colors changed
-  drawTimeline.ringFresh = false; drawTimeline.ringKey = rkey; const YD = 70, YDUR = 650, F0 = 220;   // each year turns once round, clockwise from January, its strokes growing from the inside out; the next year starts 70ms later   // year yi starts at 260 + yi*YD ms and takes YDUR to go round
-  const pen = (sel, d0, dur) => { if (DRAW) sel.each(function () { this.setAttribute('pathLength', 1); this.animate([{strokeDasharray: '1 1', strokeDashoffset: 1}, {strokeDasharray: '1 1', strokeDashoffset: 0}], {duration: dur, delay: d0, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'backwards'}); }); };
-  const pop = (sel, d0) => { if (DRAW) sel.each(function () { this.animate([{opacity: 0}, {opacity: 1}], {duration: 260, delay: d0, fill: 'backwards'}); }); };
+  const OPEN = drawTimeline.ringFresh ? 420 : 0;   // just opened: wait until the window has finished popping up, then start drawing
+  drawTimeline.ringFresh = false; drawTimeline.ringKey = rkey; const YD = 70, YDUR = 650, F0 = 220 + OPEN;   // each year turns once round, clockwise from January, its strokes growing from the inside out; the next year starts 70ms later   // year yi starts at 260 + yi*YD ms and takes YDUR to go round
+  const pen = (sel, d0, dur) => { if (DRAW) sel.each(function () { this.setAttribute('pathLength', 1); this.animate([{strokeDasharray: '1 1', strokeDashoffset: 1}, {strokeDasharray: '1 1', strokeDashoffset: 0}], {duration: dur, delay: d0 + OPEN, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'backwards'}); }); };
+  const pop = (sel, d0) => { if (DRAW) sel.each(function () { this.animate([{opacity: 0}, {opacity: 1}], {duration: 260, delay: d0 + OPEN, fill: 'backwards'}); }); };
   d3.range(12).forEach(m => { const a = m / 12 * 2 * Math.PI; g.append('path').attr('d', wobbleLine(Math.sin(a) * (r0 - 4), -Math.cos(a) * (r0 - 4), Math.sin(a) * rOut, -Math.cos(a) * rOut, m + 3, 1.2)).attr('fill', 'none').attr('stroke', '#e3ded4').attr('stroke-linecap', 'round').call(pen, m * 18, 320); });   // hand-drawn month spokes, drawn out from the middle one after another
   d3.range(12).forEach(m => g.append('text').attr('class', 'rt-mlab').attr('data-m', m).attr('x', Math.sin(ang(m)) * (rOut + 3 * K)).attr('y', -Math.cos(ang(m)) * (rOut + 3 * K)).attr('text-anchor', 'middle').attr('dy', '.33em').attr('font-size', 9 * K).attr('fill', '#888').text(MN[m]).call(pop, 120 + m * 18));
   [0, 3, 6, 9].forEach((m, q) => { const a = m / 12 * 2 * Math.PI, r1 = rOut + 34 * K;   // quarters: a longer, bolder hand-drawn line from the middle to the outside, and a small heading
@@ -1573,10 +1953,10 @@ function drawTimeline() {
       if (y == null) tip.style('display', 'none'); else rtTip(e, y, m); })
     .on('mouseleave', () => { svg.node().__hk = ''; rtFocus(null); rtCell(null); tip.style('display', 'none'); });
   if (drawTimeline.rtPin != null) requestAnimationFrame(() => rtFocus(null));
-  RT_YEARS.forEach((y, yi) => { if (sp >= 10 * K || yi % 2 === 0 || yi === nY - 1) g.append('text').attr('class', 'rt-ylab').attr('data-y', y).attr('x', 2).attr('y', -base(yi) + 3.5 * K).attr('font-size', 10.5 * K).attr('fill', '#6b665f').attr('paint-order', 'stroke').attr('stroke', '#faf9f6').attr('stroke-width', 2.6 * K).text(y).style('pointer-events', 'none').call(pop, F0 + yi * YD); });   // handwritten year labels, each as its ring starts
+  RT_YEARS.forEach((y, yi) => { if (sp >= 10 * K || yi % 2 === 0 || yi === nY - 1) g.append('text').attr('class', 'rt-ylab').attr('data-y', y).attr('x', 2).attr('y', -base(yi) + 3.5 * K).attr('font-size', 10.5 * K).attr('fill', '#6b665f').attr('paint-order', 'stroke').attr('stroke', '#faf9f6').attr('stroke-width', 2.6 * K).text(y).style('pointer-events', 'none').call(pop, F0 - OPEN + yi * YD); });   // handwritten year labels, each as its ring starts
   }
   // ---- comeback swimlane: every color of the selection, one row each, sorted by first appearance
-  const m0 = trendSet(), scope = ringOrder.filter(s => inScope(m0, s));
+  const m0 = trendSet(), Y = state.swYear, scope = ringOrder.filter(s => inScope(m0, s));   // (a picked year zooms in and fades the lanes with nothing that year; none are removed)
   let rows = scope.filter(s => MONTHLY[s.i]).map(s => { const a = MONTHLY[s.i], ms = []; for (let k = 0; k < a.length; k += 2) ms.push(a[k]); ms.sort((p, q) => p - q);
     const cnt = new Map(); for (let k = 0; k < a.length; k += 2) cnt.set(a[k], a[k + 1]);
     return {s, a, ms, cnt, runs: runsOf(ms), n: d3.sum(a.filter((_, k) => k % 2))}; });
@@ -1602,6 +1982,8 @@ function drawTimeline() {
     .on('click', () => { drawTimeline.zoomFrom = d3.select('#swscroll svg').empty() ? null : drawTimeline.lastX; state.swZoom = null; drawTimeline(); });
   head.append('button').attr('class', state.swMode === 'back' ? 'on' : null).attr('title', 'Click to show only colors with a comeback; click again to show all')
     .text('Comebacks Only').on('click', () => { state.swMode = state.swMode === 'back' ? 'all' : 'back'; drawTimeline.anim = true; drawTimeline(); });
+  head.append('button').attr('class', 'sw-clear').text('Clear').attr('title', 'Unpick everything')   // a quick way back to nothing picked
+    .on('click', clearEverything);
   // the label column is as wide as the longest name needs (no more), and the time axis starts at the year of the earliest listing shown
   const W = Math.max(260, swEl.node().clientWidth - 6), FF = getComputedStyle(swEl.node()).fontFamily, measL = n => { measureCtx.font = `13.5px ${FF}`; return measureCtx.measureText(n).width; };   // measured in the font the names are drawn in
   const GUT = 31;   // room kept at the left edge for the pushpin and the in-stores dot, so neither ever touches a name
@@ -1641,14 +2023,21 @@ function drawTimeline() {
   if (zY != null) d3.range(13).forEach(k => sv.append('line').attr('class', 'swgrid').attr('x1', x(z0 + k)).attr('x2', x(z0 + k)).attr('y1', 0).attr('y2', swH + 20).attr('stroke', '#eee'));
   else for (const y of yearTicks) { const i = (y - MONTH0[0]) * 12 - (MONTH0[1] - 1); if (i >= tm0 && i <= tm1) sv.append('line').attr('x1', x(i)).attr('x2', x(i)).attr('y1', 0).attr('y2', swH + 20).attr('stroke', '#eee'); }
   const bw = Math.max(1.5, x(1) - x(0)); drawTimeline.lastX = x;
-  sv.append('clipPath').attr('id', 'swclip').append('rect').attr('x', lw - 14).attr('y', -200).attr('width', W - rw - lw + 28).attr('height', 400);   // lanes and dots stay inside the plot (zoomed in, the rest of the years slide out of view)
+  sv.append('clipPath').attr('id', 'swclip').append('rect').attr('x', lw - 5).attr('y', -200).attr('width', W - rw - lw + 19).attr('height', 400);   // lanes and dots stay inside the plot (zoomed in, the rest of the years slide out of view)
   const laneTip = (e, d) => { if (d.none) { tip.html(`<span class="sw" style="background:${d.s.hex}"></span><b>${d.s.name}</b><br><span class="dim">No listing data</span>`).style('display', 'block'); moveTip(e); return; }
     const i = Math.round(x.invert(d3.pointer(e, sv.node())[0]) - .5), c = d.cnt.get(i);
     tip.html(`<span class="sw" style="background:${d.s.hex}"></span><b>${d.s.name}</b><br><span class="dim">${d.runs} Run${d.runs > 1 ? 's' : ''} · ${d.n} Listings · ${fmtMonth(MONTH_DATES[d.ms[0]])} to ${fmtMonth(MONTH_DATES[d.ms.at(-1)])}</span>` + (c ? `<br>${fmtMonth(MONTH_DATES[i])}: <b>${c}</b> Listing${c > 1 ? 's' : ''}` : '')).style('display', 'block'); moveTip(e); };
   const rOf = c => Math.min(13, 1.8 + 2.6 * Math.sqrt(c));
   const rg = sv.selectAll('g.swrow').data(rows).join('g').attr('class', 'swrow').attr('data-i', d => d.s.i).attr('transform', (d, i) => `translate(0,${d.y + 10})`)
-    .on('mouseenter', (e, d) => { state.hoverSlice = d.s; styleAll(); laneTip(e, d); })
-    .on('mousemove', (e, d) => laneTip(e, d)).on('mouseleave', () => { state.hoverSlice = null; tip.style('display', 'none'); styleAll(); });
+    // info only over a lane's name (or one of its dots): empty space in a row shows nothing
+    .on('mousemove', (e, d) => { const on = !!(e.target.closest && e.target.closest('text, .swdot'));
+      if (on) { if (state.hoverSlice !== d.s) { state.hoverSlice = d.s; styleAll(); } laneTip(e, d); }
+      else { tip.style('display', 'none'); if (state.hoverSlice === d.s) { state.hoverSlice = null; styleAll(); } } })
+    .on('mouseleave', () => { state.hoverSlice = null; tip.style('display', 'none'); styleAll(); });
+  {   // a picked year: lanes with nothing listed that year fade back (and come back up when it changes)
+    const py = drawTimeline.prevYear, off = (y, s) => y != null && !listedIn(s, y); drawTimeline.prevYear = Y;
+    rg.style('opacity', d => off(Y, d.s) ? .2 : null).each(function (d) { const a = off(py, d.s), b = off(Y, d.s);
+      if (py !== Y && a !== b) this.animate([{opacity: a ? .2 : 1}, {opacity: b ? .2 : 1}], {duration: 450, easing: 'ease-out', id: 'soft'}); }); }
   rg.append('rect').attr('class', 'swbg').attr('x', 0).attr('y', -1).attr('width', W).attr('height', d => d.h).attr('fill', '#000').attr('fill-opacity', 0);
   rg.append('text').attr('x', lw - 11).attr('text-anchor', 'end').attr('font-size', d => d.fs).attr('fill', d => d.none ? '#8a857d' : '#222')
     .each(function (d) { const cy = d.h / 2 - 1, n = d.lines.length; d3.select(this).selectAll('tspan').data(d.lines).join('tspan').attr('x', lw - 11)
@@ -1668,6 +2057,11 @@ function drawTimeline() {
       return lw - 11 - w - 7; })
     .attr('cy', d => d.h / 2 - 1).attr('r', 2.6)
     .append('title').text('In stores now');
+  drawTimeline.markEnd = W - rw + 14; drawTimeline.lw = lw;
+  rg.insert('g', ':first-child').attr('class', 'swmark');   // a double-clicked lane: a highlighter band right across the row, to follow it sideways
+  rg.each(function (d) { if (state.swMarked.has(d.s.i)) markLane(d3.select(this), d, false); });
+  rg.on('dblclick', (e, d) => { if (!(e.target.closest && e.target.closest('text'))) return; e.preventDefault(); window.getSelection && window.getSelection().removeAllRanges();
+    const row = d3.select(e.currentTarget); if (state.swMarked.has(d.s.i)) { state.swMarked.delete(d.s.i); unmarkLane(row); } else { state.swMarked.add(d.s.i); markLane(row, d, true); } });
   rg.insert('g', 'text').attr('class', 'swflash').attr('opacity', 0);   // the jump-to-lane flash: a hand-drawn marker swipe behind the name, built when it fires (text must be laid out)
   rg.filter(d => !d.none).append('path').attr('d', d => { const x1 = x(d.ms[0]), x2 = x(d.ms.at(-1)) + bw, y = d.h / 2 - 1; return x2 - x1 > 12 ? wobbleLine(x1, y, x2, y, d.s.i % 23 + 1, 1.3) : `M${x1},${y}L${x2},${y}`; })   // a hand-drawn lane line
     .attr('fill', 'none').attr('stroke', d => d.s.hex).attr('stroke-opacity', .8).attr('stroke-width', 1.8).attr('stroke-linecap', 'round').attr('class', 'swlane').attr('clip-path', 'url(#swclip)');
@@ -1687,13 +2081,13 @@ function drawTimeline() {
       document.body.appendChild(oldLay.__box);
       [...oldLay.children].forEach(n => { if (!(n.classList && n.classList.contains('swrow') && !keep.has(+n.dataset.i))) n.style.visibility = 'hidden'; });
       let k = 0; [...oldLay.querySelectorAll('.swrow')].forEach(n => { if (keep.has(+n.dataset.i)) return; const ty = n.getAttribute('transform').match(/,([-\d.]+)/)[1];
-        n.animate([{transform: `translate(0px,${ty}px)`, opacity: 1}, {transform: `translate(${-140}px,${ty}px)`, opacity: 0}], {duration: 380, delay: Math.min(300, k++ * 18), easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards'}); });
-      setTimeout(() => oldLay.__box.remove(), 760);
+        n.animate([{transform: `translate(0px,${ty}px)`, opacity: 1}, {transform: `translate(${-60}px,${ty}px)`, opacity: 0}], {duration: 260, delay: Math.min(120, k++ * 6), easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards'}); });   // all together, quick: no long trickle
+      setTimeout(() => oldLay.__box.remove(), 420);
     }
-    const lift = wasGone ? 380 : 0, added = rows.some(d => !prevY.has(d.s.i));
+    const lift = wasGone ? 160 : 0, added = rows.some(d => !prevY.has(d.s.i));
     rg.each(function (d, k) { const py = prevY.get(d.s.i);   // the remaining lanes move up into the gaps one after another; lanes that come back slide in from the side
-      if (py === undefined) this.animate([{transform: `translate(-140px,${d.y + 10}px)`, opacity: 0}, {transform: `translate(0px,${d.y + 10}px)`, opacity: 1}], {duration: 420, delay: 520 + Math.min(300, k * 12), easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'backwards'});
-      else if (py !== d.y) this.animate([{transform: `translate(0px,${py + 10}px)`}, {transform: `translate(0px,${d.y + 10}px)`}], {duration: 620, delay: lift + Math.min(wasGone ? 420 : 260, k * (wasGone ? 22 : 6)), easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'backwards'}); });
+      if (py === undefined) this.animate([{transform: `translate(-60px,${d.y + 10}px)`, opacity: 0}, {transform: `translate(0px,${d.y + 10}px)`, opacity: 1}], {duration: 380, delay: lift + 260 + Math.min(160, k * 5), easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'backwards'});
+      else if (py !== d.y) this.animate([{transform: `translate(0px,${py + 10}px)`}, {transform: `translate(0px,${d.y + 10}px)`}], {duration: 520, delay: lift + Math.min(160, k * 4), easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'backwards'}); });
   }
   if (drawTimeline.zoomFrom) {   // zoom in/out: lanes stretch and the dots glide from where they were on the old time axis to the new one
     const xo = drawTimeline.zoomFrom, v0 = x.domain()[0], v1 = x.domain()[1], A = (xo(v1) - xo(v0)) / (x(v1) - x(v0)), B = xo(v0) - A * x(v0); drawTimeline.zoomFrom = null;
@@ -1711,12 +2105,68 @@ function drawTimeline() {
   }
   {   // a new set of lanes (another family picked, etc.): the list unrolls downward, lane by lane
     const key = rows.map(d => d.s.i).join(',');
-    if (!prevY && key && key !== drawTimeline.lastKey) rg.each(function (d, k) {
-      this.animate([{transform: `translate(0px,${d.y - 6}px)`, opacity: 0}, {transform: `translate(0px,${d.y + 10}px)`, opacity: 1}], {duration: 420, delay: Math.min(900, k * 28), easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'backwards'}); });
+    // (lanes just appear: no entrance animation)   // only lanes that weren't there before come in (all of them if the last set was never seen)  (also when the last set was redrawn before anyone saw it come in)
+  syncTlPops();   // (also when the last set was redrawn before anyone saw it come in)
     drawTimeline.lastKey = key;
   }
   if (!rows.length) sc.append('div').attr('class', 'sw-note').style('padding', '8px').text('No colors with a comeback in this selection.');
   styleTimeline();
+}
+// lanes going: each row that leaves (unpicked, or Clear) is copied where it was and rubbed out from the right, bottom rows first
+function laneStars(row, d0, D, n = 16) {   // small yellow stars pop up along a lane, left to right, and fade
+  const r = row.getBoundingClientRect(), ns = 'http://www.w3.org/2000/svg', sv = document.createElementNS(ns, 'svg');
+  sv.setAttribute('class', 'as-burst'); sv.style.cssText = `position:fixed;left:${r.left}px;top:${r.top - 10}px;width:${r.width}px;height:${r.height + 20}px;overflow:visible;pointer-events:none;z-index:9`;
+  document.body.appendChild(sv);
+  for (let k = 0; k < n; k++) { const x = 12 + (r.width - 24) * (k + Math.random() * .8) / n, y = 10 + r.height / 2 + (Math.random() - .5) * (r.height + 12), sz = 2.6 + Math.random() * 3;
+    const p = document.createElementNS(ns, 'path'); p.setAttribute('d', `M0,${-sz}Q0,0 ${sz},0Q0,0 0,${sz}Q0,0 ${-sz},0Q0,0 0,${-sz}Z`); sv.appendChild(p);
+    p.animate([{transform: `translate(${x}px,${y}px) scale(0) rotate(0deg)`, opacity: 0}, {transform: `translate(${x}px,${y - 4}px) scale(1.2) rotate(45deg)`, opacity: 1, offset: .4}, {transform: `translate(${x}px,${y - 8}px) scale(.2) rotate(90deg)`, opacity: 0}],
+      {duration: 700, delay: d0 + (k / n) * D * .9, easing: 'ease-out', fill: 'both', id: 'soft'}); }
+  setTimeout(() => sv.remove(), d0 + D + 900);
+}
+function lanesSnapshot() {
+  const sv = document.querySelector('#swscroll svg'); if (!sv) return null;
+  const cp = sv.querySelector('clipPath'); lanesSnapshot.clip = cp ? cp.cloneNode(true) : null;
+  const out = [], svr = sv.getBoundingClientRect(); d3.select(sv).selectAll('g.swrow').each(function (d) { const r = this.getBoundingClientRect(); if (r.bottom < -20 || r.top > innerHeight + 20) return;
+    out.push({i: d.s.i, r, node: this.cloneNode(true), sv, svr}); });   // copied now: clearing the timeline empties the old rows
+  return out.length ? out : null;
+}
+function lanesOut(snap) {
+  const now = new Set(d3.selectAll('#swim .swrow').data().map(d => d.s.i)), gone = snap.filter(o => !now.has(o.i));
+  if (now.size) return;   // lanes still there: the leaving ones slide off instead (see the re-sort animation); this rub-out is for Clear
+  if (!gone.length) return;
+  const sv0 = gone[0].sv, sr = gone[0].svr, ns = 'http://www.w3.org/2000/svg';
+  const lay = document.createElementNS(ns, 'svg'); lay.setAttribute('width', sr.width); lay.setAttribute('height', sr.height);
+  lay.style.cssText = `position:fixed;left:${sr.left}px;top:${sr.top}px;overflow:visible;pointer-events:none;z-index:8;font:inherit`;
+  const cs = getComputedStyle(document.getElementById('swim')); lay.style.fontFamily = cs.fontFamily; lay.style.fontWeight = cs.fontWeight;
+  document.body.appendChild(lay);
+  if (lanesSnapshot.clip) lay.appendChild(lanesSnapshot.clip.cloneNode(true));
+  gone.sort((a, b) => b.r.top - a.r.top).forEach((o, k) => { const c = o.node; lay.appendChild(c);
+    const ty = (c.getAttribute('transform') || '').match(/,([-\d.]+)/), y = ty ? +ty[1] : 0;   // bottom row first, one after another, each slides quickly off to the left
+    c.animate([{transform: `translate(0px,${y}px)`, opacity: 1}, {transform: `translate(-90px,${y}px)`, opacity: 0}], {duration: 200, delay: Math.min(380, k * 14), easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards', id: 'soft'}); });
+  setTimeout(() => lay.remove(), 220 + Math.min(380, gone.length * 14) + 60);
+}
+// lanes coming in: row by row, the name fades up, its line is drawn left to right and each dot pops as the pen reaches it.
+// If the timeline isn't on screen yet, this waits until you scroll down to it.
+function lanesIn(sv, had) {
+  const host = document.getElementById('swscroll'); if (!host) return;
+  const play = () => { lanesIn.pending = false; host.style.visibility = ''; const vt = -40, vb = innerHeight + 40; let k = 0;
+    const fresh = had ? sv.selectAll('g.swrow').filter(d => !had.has(String(d.s.i))).size() : sv.selectAll('g.swrow').size();
+    const nStar = fresh <= 6 ? 16 : fresh <= 20 ? 8 : 5;   // every new lane gets its stars; with many lanes at once, fewer on each
+    sv.selectAll('g.swrow').each(function (dd) { if (had && had.has(String(dd.s.i))) return; const r = this.getBoundingClientRect(); if (r.bottom < vt || r.top > vb) return;   // only new lanes you can see
+      const d0 = Math.min(1100, k++ * 45), row = d3.select(this), ln = row.select('path.swlane').node(), dots = row.selectAll('g.swdot').nodes();
+      row.selectAll('text').each(function () { this.animate([{opacity: 0, transform: 'translateX(-8px)'}, {opacity: 1, transform: 'none'}], {duration: 300, delay: d0, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'backwards', id: 'soft'}); });
+      let x0 = 0, x1 = 1; const xs = dots.map(n => +n.getAttribute('data-x')); if (xs.length) { x0 = Math.min(...xs); x1 = Math.max(x0 + 1, ...xs); }
+      const D = 380 + Math.min(500, (x1 - x0) * .6);
+      if (ln) { let L = 0; try { L = ln.getTotalLength(); } catch (e) {}
+        if (L) ln.animate([{strokeDasharray: `${L} ${L}`, strokeDashoffset: L}, {strokeDasharray: `${L} ${L}`, strokeDashoffset: 0}], {duration: D, delay: d0 + 80, easing: 'cubic-bezier(.4,0,.4,1)', fill: 'backwards', id: 'soft'}); }
+      dots.forEach((n, j) => { const inner = n.querySelector('.swdot-in'); if (!inner) return; inner.style.transformBox = 'view-box'; inner.style.transformOrigin = '0px 0px';
+        inner.animate([{transform: 'scale(0)'}, {transform: 'scale(1.25)', offset: .6}, {transform: 'scale(1)'}], {duration: 260, delay: d0 + 80 + (xs[j] - x0) / (x1 - x0 || 1) * D * .9, easing: 'ease-out', fill: 'backwards', id: 'soft'}); }); }); };
+  const r = host.getBoundingClientRect();
+  if (r.top < innerHeight && r.bottom > 0) { play(); return; }
+  if (lanesIn.io) lanesIn.io.disconnect();
+  lanesIn.pending = true; host.style.visibility = 'hidden';   // kept blank until it is scrolled to, so the lanes can be seen drawing in
+  lanesIn.io = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; lanesIn.io.disconnect(); lanesIn.io = null; requestAnimationFrame(play); }, {threshold: .05});
+  lanesIn.io.observe(host);
 }
 function styleTimeline() {   // highlight the swimlane row of whichever ring slice is hovered
   d3.selectAll('#swim .swbg').attr('fill-opacity', 0);   // no row highlight: the hovered dot itself grows instead
@@ -1893,7 +2343,7 @@ const uiLock = (() => {
   const moving = () => { if (typeof viewBusy !== 'undefined' && viewBusy) return true;
     const sw = document.getElementById('swim'), swOff = !sw || (r => r.bottom < 0 || r.top > innerHeight)(sw.getBoundingClientRect());
     return document.getAnimations().some(a => {
-      if (a.playState !== 'running' || !a.effect) return false; const t = a.effect.getComputedTiming();
+      if (a.playState !== 'running' || !a.effect || a.id === 'soft') return false; const t = a.effect.getComputedTiming();
       if (!isFinite(t.endTime) || t.endTime - (a.currentTime || 0) <= 60 || t.activeDuration <= 150) return false;
       const el = a.effect.target; if (!el || !el.closest) return true;
       if (el.closest('.linesg, .pick-lines') || el.classList.contains('pill') || (el.tagName === 'text' && el.parentNode.classList && el.parentNode.classList.contains('word'))) return false;
@@ -1907,7 +2357,7 @@ const uiLock = (() => {
     if (now - t0 > 6000 || (now - idle > 220 && now - t0 > 450)) { set(false); raf = 0; return; }
     raf = requestAnimationFrame(tick); };
   const watch = () => { t0 = idle = performance.now(); if (!raf) raf = requestAnimationFrame(tick); };
-  const block = e => { if (!on || (e.target && e.target.closest && e.target.closest('#clear'))) return; e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); };   // Clear always works, even mid-animation
+  const block = e => { if (!on || (e.target && e.target.closest && e.target.closest('#clear, input, .tl-sugg, .tl-pop, .tl-pops, .pal-find'))) return; e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); };   // Clear always works, even mid-animation
   ['click', 'pointerdown', 'mousedown', 'dblclick', 'wheel', 'touchmove', 'keydown', 'contextmenu'].forEach(k => addEventListener(k, block, {capture: true, passive: false}));
   ['click', 'keyup', 'change'].forEach(k => addEventListener(k, () => { if (!on) watch(); }, true));
   return {watch, get on() { return on; }};
@@ -2589,6 +3039,14 @@ function bindPalette() {
     if (/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v)) return d3.color(v[0] === '#' ? v : '#' + v);
     return null;   // hex and R,G,B only here (searching by name will live somewhere else)
   };
+  {   // Wheel: jump the wheel to the color (or a hex); Word: light up the color's words and lines
+    const host = d3.select('#palette').append('div').attr('class', 'pal-find');
+    colorSearch(host, {cls: 'pf',
+      keepOpen: () => stageView === 'words',
+      onPick: s => { if (stageView === 'words') toggleColor(s); else { setCrave(d3.lab(s.hex)); openPopAtMarker(); } },
+      onAll: list => { list.forEach(s => state.colors.add(s)); styleAll(); updatePanel(); },
+      onHex: hx => { if (stageView === 'words') { const c = d3.lab(hx); const s = ringOrder.slice().sort((a, b) => dE00(c, a.lab) - dE00(c, b.lab))[0]; if (s && !state.colors.has(s)) toggleColor(s); } else { setCrave(d3.lab(hx)); openPopAtMarker(); } } });
+  }
   d3.select('#cravehex').on('keydown', function (e) { if (e.key !== 'Enter') return;
       const c = parse(this.value);
       if (c && c.displayable()) { d3.select('#palsearch-msg').text(''); searchHex = d3.lab(c).formatHex(); setCrave(d3.lab(c)); openPopAtMarker(); this.blur(); }   // blur so ↑/↓ step through the list right away
@@ -2634,28 +3092,51 @@ function bindPalette() {
 // clicking a matched color: scroll the page so its listing lane sits mid-window, then flash the lane once the scroll settles
 // "When?" only where there is a listing history to show; a color with none (often a brand-new one) says so instead of a dead button
 function whenBtn(s) { return MONTHLY[s.i] ? '<button class="go when" title="When was it listed?">When?</button>' : '<span class="when-none" title="No monthly listing history in our data for this color yet">No listing history</span>'; }
-function jumpToLane(s) {
+function markLane(row, d, anim) {   // the lane's band: two overlapping marker swipes, name to the end of the years, in a light tint of its color
+  const g = row.select('.swmark'); g.interrupt().attr('opacity', 1).selectAll('*').remove();
+  const ts = row.selectAll('text tspan').nodes(); let w = 0; ts.forEach(t => { w = Math.max(w, t.getComputedTextLength()); });
+  const x1 = drawTimeline.lw - 11 - w - (d.s.shelf ? 14 : 6), x2 = drawTimeline.markEnd, y = d.h / 2 - 1, h = Math.max(14, d.h - 4), sd = d.s.i * 13;
+  const hc = d3.hcl(d.s.hex); hc.l = Math.max(hc.l, 80); hc.c = Math.max(Math.min(hc.c, 55), 22); const mk = hc.formatHex();
+  [[0, .95, .5, -.4], [1, .6, -.6, .6]].forEach(([q, wf, a, c], k) => {
+    const p = g.append('path').attr('d', wobbleLine(x1 + q * 4, y + a, x2 - q * 6, y + c, sd % 23 + 1 + q * 5, 1.4))
+      .attr('fill', 'none').attr('stroke', mk).attr('stroke-opacity', .45).attr('stroke-width', h * wf).attr('stroke-linecap', 'butt').attr('stroke-linejoin', 'round').style('mix-blend-mode', 'multiply');
+    if (anim) { const L = p.node().getTotalLength(); p.attr('stroke-dasharray', `${L} ${L}`).attr('stroke-dashoffset', L)
+      .transition().delay(k * 160).duration(520 + Math.min(500, L * .4)).ease(d3.easeCubicInOut).attr('stroke-dashoffset', 0).on('end', function () { d3.select(this).attr('stroke-dasharray', null); }); } });
+}
+function unmarkLane(row) {   // wiped off the way it went on
+  const g = row.select('.swmark'); g.selectAll('path').each(function (p, k) { const L = this.getTotalLength(); d3.select(this).interrupt().attr('stroke-dasharray', `${L} ${L}`).attr('stroke-dashoffset', 0)
+    .transition().delay((1 - k) * 90).duration(300 + Math.min(300, L * .25)).ease(d3.easeCubicIn).attr('stroke-dashoffset', -L); });
+  g.transition().delay(800).duration(1).on('end', () => g.selectAll('*').remove());
+}
+function jumpToLane(s, more = []) {   // scroll to s's lane and mark it (and the lanes of `more` too, wherever they are)
   if (tlStale) { tlStale = false; drawTimeline(); }
   const find = () => d3.selectAll('#swim .swrow').filter(d => d.s === s);
   let row = find();
   if (row.empty() && state.swMode === 'back') { state.swMode = 'all'; drawTimeline(); row = find(); }   // "comebacks only" was hiding it
   if (row.empty()) return;
+  const others = more.filter(m => m !== s).map(m => d3.selectAll('#swim .swrow').filter(d => d.s === m)).filter(r => !r.empty());
   const el = row.node(), scroller = [document.getElementById('main'), document.scrollingElement].find(n => n && n.scrollHeight > n.clientHeight + 1);
   let done = false;
   const flash = () => { if (done) return; done = true; if (scroller) scroller.removeEventListener('scrollend', flash);
+    [row, ...others].forEach(row => {
     const fg = row.select('.swflash').interrupt().attr('opacity', 1), d = row.datum();
     fg.selectAll('path').remove();
     row.select('text').selectAll('tspan').each(function (l, k) { const b = this.getBBox(); if (!b.width) return;   // one marker stroke per text line
       const x1 = b.x - 4, x2 = b.x + b.width + 3, y = b.y + b.height * .6, h = b.height, sd = d.s.i * 13 + k;
-      const hc = d3.hcl(d.s.hex); hc.l = Math.max(hc.l, 82); hc.c = Math.min(hc.c, 48);   // dark colors get a light highlighter tint of the same hue, so the name stays readable
+      const hc = d3.hcl(d.s.hex); hc.l = Math.max(hc.l, 74); hc.c = Math.max(Math.min(hc.c, 60), 26);   // dark colors get a light highlighter tint of the same hue, so the name stays readable
       const mk = hc.formatHex();
-      [[0, .78, 1.6, -1.2], [1, .5, -1.4, 1.5]].forEach(([q, wf, a, c]) =>   // two overlapping passes, slightly tilted, flat chisel ends: a real marker swipe
+      [[0, .92, .4, -.3], [1, .62, -.3, .5]].forEach(([q, wf, a, c]) =>   // two overlapping passes, slightly tilted, flat chisel ends: a real marker swipe
         fg.append('path').attr('d', wobbleLine(x1 + q * 3, y + a, x2 - q * 2, y + c, sd % 23 + 1 + q * 5, 1.1))
-          .attr('fill', 'none').attr('stroke', mk).attr('stroke-opacity', .5).attr('stroke-width', h * wf).attr('stroke-linecap', 'butt').attr('stroke-linejoin', 'round').style('mix-blend-mode', 'multiply')); });   // the marker swipes across the name like a pen, holds, then fades
+          .attr('fill', 'none').attr('stroke', mk).attr('stroke-opacity', .85).attr('stroke-width', h * wf * 1.15).attr('stroke-linecap', 'butt').attr('stroke-linejoin', 'round').style('mix-blend-mode', 'multiply')); });   // the marker swipes across the name like a pen, holds, then fades
     fg.selectAll('path').each(function (p, k) { const L = this.getTotalLength();
       d3.select(this).interrupt().attr('stroke-dasharray', `${L} ${L}`).attr('stroke-dashoffset', L)
         .transition().delay(150 + k * 220).duration(360).ease(d3.easeCubicOut).attr('stroke-dashoffset', 0); });
-    fg.transition().delay(2200).duration(1100).attr('opacity', 0); };
+    fg.transition().delay(2600).duration(1100).attr('opacity', 0);
+    const ln = row.select('path.swlane').node(), w0 = ln ? +ln.getAttribute('stroke-width') : 1.8;   // the lane itself: its line swells, its dots pulse one after another
+    if (ln) ln.animate([{strokeWidth: w0, strokeOpacity: .8}, {strokeWidth: w0 * 2.6, strokeOpacity: 1, offset: .25}, {strokeWidth: w0 * 2.6, strokeOpacity: 1, offset: .75}, {strokeWidth: w0, strokeOpacity: .8}], {duration: 2400, delay: 150, easing: 'ease-in-out', id: 'soft'});
+    const dn = row.selectAll('g.swdot').nodes(), dx = dn.map(n => +n.getAttribute('data-x')), a0 = Math.min(...dx), a1 = Math.max(a0 + 1, ...dx);
+    dn.forEach((n, j) => { const inner = n.querySelector('.swdot-in'); if (!inner) return; inner.style.transformBox = 'view-box'; inner.style.transformOrigin = '0px 0px';
+      inner.animate([{transform: 'scale(1)'}, {transform: 'scale(1.6)', offset: .4}, {transform: 'scale(1)'}], {duration: 520, delay: 250 + (dx[j] - a0) / (a1 - a0) * 900, easing: 'ease-out', id: 'soft'}); }); }); };
   if (scroller) scroller.addEventListener('scrollend', flash, {once: true});
   el.scrollIntoView({behavior: 'smooth', block: 'center'});
   setTimeout(flash, 900);   // fallback where scrollend is missing, or when nothing needed to scroll
@@ -2696,7 +3177,7 @@ function showWordTip(e, n) {
 function bind() {
   const minEl = d3.select('#min');
   const sync = () => { d3.select('#o-min').text(state.min + ' Names'); };
-  minEl.on('input', function () { state.min = +this.value; sync(); }).on('change', reflowWords);
+  minEl.on('input', function () { state.min = +this.value; sync(); }).on('change', () => { reflowWords.simple = true; reflowWords(); reflowWords.simple = false; });
   const LMODES = {all: 'All', sel: 'Selected Only', off: 'Off'};
   const paintLinesBtn = () => { const m = state.lineMode, b = d3.select('#lines-btn');
     b.attr('data-tip', 'Lines: ' + LMODES[m]).attr('aria-label', 'Lines: ' + LMODES[m]);
@@ -2871,6 +3352,15 @@ function reflowWords() {
   computeLayout.pin = reflowWords.loose ? null : new Map([...before.values()].map(b => [b.n.word, {x: b.x, y: b.y}])); render(); computeLayout.pin = null;
   const now = new Map(d3.selectAll('#chart g.word').data().map(n => [n.word, n])), rIn = geo.r0 - 4;
   const gone = [...before.values()].filter(b => !now.has(b.n.word)), fresh = [...now.values()].filter(n => !before.has(n.word));
+  if (reflowWords.simple) {   // "Appeared in" moved: keep it plain — leaving words fade out where they are, new ones fade in, the rest slide over
+    if (gone.length) { document.body.appendChild(lay); gone.forEach(b => { lgw.appendChild(b.el); const op = +(b.el.getAttribute('opacity') || 1), t0 = b.el.getAttribute('transform') || `translate(${b.x}px,${b.y}px)`;
+        b.el.animate([{opacity: op}, {opacity: 0}], {duration: 220, easing: 'ease-in', fill: 'forwards'}); }); setTimeout(() => lay.remove(), 300); }
+    d3.selectAll('#chart g.word').each(function (n) { const b = before.get(n.word), op = +(this.getAttribute('opacity') || 1);
+      if (!b) this.animate([{opacity: 0, transform: `translate(${n.x}px,${n.y}px) scale(.85)`}, {opacity: op, transform: `translate(${n.x}px,${n.y}px)`}], {duration: 300, delay: 120, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'backwards'});
+      else if (b.x !== n.x || b.y !== n.y) this.animate([{transform: `translate(${b.x}px,${b.y}px)`}, {transform: `translate(${n.x}px,${n.y}px)`}], {duration: 360, easing: 'cubic-bezier(.3,.6,.3,1)', fill: 'backwards'}); });
+    if (gLines && !reflowWords.keepLines) gLines.node().animate([{opacity: 0}, {opacity: 1}], {duration: 400, delay: 200, fill: 'backwards'});
+    return;
+  }
   if (gone.length) { document.body.appendChild(lay); const sim = wordPhysics(gone.map(b => b.n)); let end = 0;
     gone.forEach(b => { lgw.appendChild(b.el); const tr = sim.get(b.n), op = +(b.el.getAttribute('opacity') || 1); end = Math.max(end, tr.dur);
       b.el.animate(tr.slice().reverse().map(q => ({transform: `translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px) scale(${q[2].toFixed(3)})`, opacity: op, offset: 1 - q[3]})), {duration: tr.dur, easing: 'linear', fill: 'forwards'}); });
@@ -2996,6 +3486,7 @@ function setView(v) {
   pal.classList.remove('tall');
   const outP = toWords ? document.getElementById('sheet') : document.getElementById('wsheet'), inP = toWords ? document.getElementById('wsheet') : document.getElementById('sheet');
   d3.selectAll('.view-tg button').classed('on', function () { return this.dataset.v === v; });
+  d3.select('.page-link.to-pal span').text(v === 'words' ? 'Word' : 'Wheel');
   const pm = document.getElementById('palmap'), wsv = pm.querySelector('svg'), wcv = pm.querySelector('canvas');
   const wordsC = () => { const m = gWords.node().getScreenCTM(); return [m.e, m.f, Math.hypot(m.a, m.b)]; };   // ring center on screen + its screen scale
   const freeze = (el, z) => { const r = el.getBoundingClientRect(), d = document.createElement('div');   // a fixed-position stand-in for the view that is leaving
@@ -3055,7 +3546,7 @@ function setView(v) {
       if (band) spinBand(band, -SPIN, 0, 0, 1);
       { const si = svg.select('.sliceink').node(); if (si) growStrokes(si, geo.R, geo.r0 - 40, false); }
       { const n = svg.select('.shelfg').node(); if (n) n.animate([{opacity: 0}, {opacity: 1}], {duration: 250, delay: ghost ? 900 : 500, fill: 'backwards'}); }   // the green dots take over where the flying ink dots land
-      const SIM = WORD_BOUNCE ? wordPhysics([...document.querySelectorAll('#chart g.word')].map(g => d3.select(g).datum())) : null;
+      const SIM = WORD_BOUNCE ? wordPhysics([...document.querySelectorAll('#chart g.word')].map(g => d3.select(g).datum()), {T: 2350}) : null;   // coming in: a little quicker than it was, still slower than going back
       document.querySelectorAll('#chart g.word').forEach(g => { const n = d3.select(g).datum(), d = Math.hypot(n.x, n.y) / geo.R;   // words
         const op = +(g.getAttribute('opacity') || 1);   // keep each word's own (maybe faded) look
         if (SIM) {   // trial: a little physics: the words burst out of the center together, bump into each other and the ring's wall, then are drawn home
@@ -3077,16 +3568,16 @@ function setView(v) {
       const wsv = pm.querySelector('svg'), wcv = pm.querySelector('canvas'), rim = wsv && wsv.querySelector('g.doodle');   // renderPalette just rebuilt the svg: look it up again
       if (wclone) {   // the copy of the ring: words sink into the center, the strokes shrink back in, the colored band turns away
         const c = d3.select(wclone.svg), {nodes} = wclone; wclone.movers = [wclone.el];
-        const RSIM = WORD_BOUNCE ? wordPhysics(nodes, {T: 2000}) : null;   /* leaving is a bit quicker than arriving */ let wordsOut = VDUR;
+        const RSIM = WORD_BOUNCE ? wordPhysics(nodes, {T: 1650}) : null, QK = .78;   /* leaving is quicker than arriving: the bubbles are gone in well under a second */ let wordsOut = 0;
         const ln = c.select('.linesg').node(), litL = ln ? [...ln.querySelectorAll('path')].filter(p => +(p.getAttribute('stroke-opacity') || 0) > .05) : [];
-        if (litL.length) undraw(litL, 440);   // word lines pull back into their words first...
-        const WL = litL.some(p => +p.getAttribute('stroke-opacity') > .4) ? 400 : 0;   // ...and only then do the words leave
+        if (litL.length) undraw(litL, 370);   // word lines pull back into their words first...
+        const WL = litL.some(p => +p.getAttribute('stroke-opacity') > .4) ? 330 : 0;   // ...and only then do the words leave
         c.selectAll('g.word').each(function (_, i) { const n = nodes[i]; if (!n) return; const d = Math.hypot(n.x, n.y) / geo.R;
           const op = +(this.getAttribute('opacity') || 1);
           if (RSIM) {   // the entrance played backwards: a little wobble, the jostle, and out through the ring of color strokes (vanishing as it crosses)
-            const tr = RSIM.get(n), rIn = geo.r0 - 4; if (!tr) return; wordsOut = Math.max(wordsOut, tr.dur);
+            const tr = RSIM.get(n), rIn = geo.r0 - 4; if (!tr) return; wordsOut = Math.max(wordsOut, tr.dur * QK);
             this.animate(tr.slice().reverse().map(q => ({transform: `translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px) scale(${q[2].toFixed(3)})`, opacity: op, offset: 1 - q[3]})),
-              {duration: tr.dur, delay: WL, easing: 'linear', fill: 'forwards'});
+              {duration: tr.dur * QK, delay: WL, easing: 'linear', fill: 'forwards'});
             return;
           }
           this.animate([{transform: `translate(${n.x}px,${n.y}px) scale(1)`, opacity: op}, {transform: `translate(${n.x}px,${n.y}px) scale(1.12)`, opacity: op, offset: .25}, {transform: 'translate(0px,0px) scale(0)', opacity: 0}],
@@ -3130,7 +3621,7 @@ function setView(v) {
       } else goBack();
     }
     if (inP && getComputedStyle(inP).display !== 'none') panelSwap(outP, inP, outRect);
-    setTimeout(() => { viewBusy = false; if (toWords && svg) svg.select('.bandink').node() && svg.select('.bandink').node().getAnimations().forEach(a => a.cancel()); }, (WORD_BOUNCE ? 3500 : VDUR + 200) + homeWait);
+    setTimeout(() => { viewBusy = false; if (toWords && svg) svg.select('.bandink').node() && svg.select('.bandink').node().getAnimations().forEach(a => a.cancel()); }, (WORD_BOUNCE && toWords ? 3000 : Math.max(VDUR + 200, 2200)) + homeWait);   // back to the wheel is quicker
   });
 }
 // ---------- the side panel changing over (Wheel <-> Word): out to the right, in from the right ----------
@@ -3157,7 +3648,7 @@ function closeRingPop() {
   el.classList.remove('show'); el.classList.add('hide'); setTimeout(() => el.classList.remove('hide'), 290);
   if (swimDue) { swimDue = false; setTimeout(drawTimelineLazy, 320); }
   if (trendThen) { const f = trendThen; trendThen = null; f(); }
-  if (trendHintDue) { trendHintDue = false;
+  if (trendHintDue && false) { trendHintDue = false;
     // picked from the timeline: stay there. Picked on the ring: back up to the words (page and side panel)
     if (!trendFromTimeline) [document.getElementById('main'), document.scrollingElement, document.getElementById('ws-body')].forEach(el => el && el.scrollTo({top: 0, behavior: 'smooth'}));
     setTimeout(() => { showTrendHint('.ws-count .rp-open'); showTrendHint('.tl-trend .rp-open'); }, 320); }
@@ -3293,13 +3784,13 @@ function introDraw() {
   introDraw.until = performance.now() + 2100;   // until the rim and the colors are drawn in, hovering the wheel does nothing
   const pm = document.getElementById('palmap'), sv = pm && pm.querySelector('svg'), cv = pm && pm.querySelector('canvas'); if (!sv || !palGeo) return;
   const rim = sv.querySelector('g.doodle'), E = 'cubic-bezier(.45,.05,.4,1)', cx = palGeo.cx, cy = palGeo.cy, RIM = 1100;
-  const dash = (el, dur, delay) => { let len = 0; try { len = el.getTotalLength(); } catch (e) {} if (!len) return;
-    el.animate([{strokeDasharray: `${len} ${len}`, strokeDashoffset: len}, {strokeDasharray: `${len} ${len}`, strokeDashoffset: 0}], {duration: dur, delay, easing: E, fill: 'backwards'}); };
+  const dash = (el, dur, delay) => { let len = 0; const so = getComputedStyle(el).strokeOpacity || 1; try { len = el.getTotalLength(); } catch (e) {} if (!len) return;
+    el.animate([{strokeDasharray: `${len} ${len}`, strokeDashoffset: len, strokeOpacity: 0}, {strokeOpacity: so, offset: .03}, {strokeDasharray: `${len} ${len}`, strokeDashoffset: 0, strokeOpacity: so}], {duration: dur, delay, easing: E, fill: 'backwards'}); };   // (hidden till the pen moves: a round cap leaves a dot otherwise)
   if (rim) { const {loops, bits, dots} = rimParts(rim);
     loops.forEach((p, i) => dash(p, i ? 800 : RIM, i ? 500 : 100));   // the main ink line, then the lighter second pass
     bits.forEach(el => { const b = el.getBBox(), a = (Math.atan2(b.x + b.width / 2 - cx, -(b.y + b.height / 2 - cy)) + 2 * Math.PI + .35) % (2 * Math.PI), dl = 250 + a / (2 * Math.PI) * RIM + 250;   // drawn as the pen comes round
       const parts = el.tagName === 'g' ? [...el.children] : [el];
-      parts.forEach((q, j) => { if (q.tagName === 'circle' && q.getAttribute('fill') && q.getAttribute('fill') !== 'none' && el.tagName === 'g') {   // a dab of ink
+      parts.forEach((q, j) => { if (q.tagName === 'circle' && (q.getAttribute('fill') || el.getAttribute('fill') || 'none') !== 'none' && el.tagName === 'g') {   // (the dab's fill may come from its group)   // a dab of ink
           q.style.transformBox = 'fill-box'; q.style.transformOrigin = 'center'; q.animate([{transform: 'scale(0)'}, {transform: 'scale(1.25)', offset: .6}, {transform: 'scale(1)'}], {duration: 260, delay: dl + j * 70, easing: 'ease-out', fill: 'backwards'}); }
         else dash(q, 380, dl + j * 60); }); });
     dots.forEach((c, i) => { c.style.transformBox = 'fill-box'; c.style.transformOrigin = 'center';
