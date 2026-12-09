@@ -222,8 +222,8 @@
   .sh-in { display:flex; flex-direction:column; gap:10px; width:100%; max-height:100%; min-height:0; padding:4px 0; }
   /* "Back to Top": plain words just under a side panel's bottom right corner, once its list has been scrolled down */
   #sheet, #wsheet { position:relative; }
-  .to-top { position:absolute; top:100%; right:0; z-index:5; }
-  .to-top button { display:block; white-space:nowrap; font:inherit; font-size:12px; font-weight:600; line-height:1.4; color:#9a948b; background:none; border:0; border-radius:0; padding:2px 0; cursor:pointer; opacity:0; visibility:hidden; transition:opacity .2s, visibility .2s, color .15s; }
+  .to-top { position:absolute; top:calc(100% - 4px); right:6px; z-index:5; }   /* right edge lines up with the words "In store now" above it */
+  .to-top button { display:block; white-space:nowrap; font:inherit; font-size:10px; font-weight:600; line-height:1.4; color:#9a948b; background:none; border:0; border-radius:0; padding:2px 0; cursor:pointer; opacity:0; visibility:hidden; transition:opacity .2s, visibility .2s, color .15s; }
   .to-top button.show { opacity:1; visibility:visible; }
   .to-top button:hover { color:#262626; background:none; }
   #sheet.anim .sh-in { animation:shIn .45s cubic-bezier(.3,.7,.2,1); }
@@ -231,7 +231,7 @@
   .sh-head { display:flex; align-items:center; gap:10px; flex:none; padding-left:6px; }
   .sh-in > .sh-shelf { padding-right:6px; align-self:flex-end; }   /* bottom right of the panel */
   .sh-head b { font-size:15px; margin-right:auto; white-space:nowrap; }   /* the title never wraps */
-  .sh-shelf { font-size:11px; color:var(--muted); display:inline-flex; gap:5px; align-items:center; cursor:pointer; }
+  .sh-shelf { font-size:12.5px; color:var(--muted); display:inline-flex; gap:5px; align-items:center; cursor:pointer; }
   .sh-shelf input { accent-color:#8a847d; }
   #sh-body { position:relative; overflow-y:auto; flex:1; padding:6px 6px 0; scrollbar-gutter:stable; }   /* room for the scrollbar is always kept, so the content never jumps sideways when the list gets short enough to stop scrolling */
   #sh-body::-webkit-scrollbar { width:10px; } #sh-body::-webkit-scrollbar-thumb { background:#cfc9bf; border-radius:5px; }
@@ -1053,9 +1053,9 @@ function render(keep) {
 
   const g = gWords.selectAll('g').data(nodes, n => n.word).join('g').attr('class', 'word')
     .attr('transform', n => `translate(${n.x},${n.y})`)
-    .on('mouseenter', (e, n) => { if (hoverMuted()) return; state.hoverWord = n; showWordTip(e, n); styleAll(); })
+    .on('mouseenter', (e, n) => { if (hoverMuted() || (toggleWords.quiet === n.word && performance.now() < toggleWords.quietUntil)) return; state.hoverWord = n; showWordTip(e, n); styleAll(); })
     .on('mousemove', moveTip)
-    .on('mouseleave', () => { state.hoverWord = null; tip.style('display', 'none'); styleAll(); })
+    .on('mouseleave', (e, n) => { if (toggleWords.quiet === n.word) toggleWords.quiet = null; state.hoverWord = null; tip.style('display', 'none'); styleAll(); })
     .on('click', (e, n) => { if (e.detail < 2) toggleWords([n.word]); });
   g.append('path').attr('class', 'pill').attr('d', n => pillPath(n.w, n.h, n.word.length * 13 + n.word.charCodeAt(0)))
     .attr('fill', n => n.fill).attr('stroke', '#262626').attr('stroke-width', .9).attr('stroke-opacity', .7);
@@ -1137,7 +1137,9 @@ function renderAssoc(box) {   // just the words; when on, two little stars sit b
 }
 function toggleTheme(name) {
   const off = state.themes.has(name); off ? state.themes.delete(name) : state.themes.add(name);
-  if (off && state.hoverTheme && state.hoverTheme.name === name) { state.hoverTheme = null; styleAll.clicked = true; }   // unpicked under the mouse: its lines rub out right away
+  if (off) {   // unpicked (the mouse is usually still on it): no hover for this mood for a few seconds, so its lines rub out and stay gone
+    toggleTheme.quiet = name; toggleTheme.quietUntil = performance.now() + 2600;
+    if (state.hoverTheme && state.hoverTheme.name === name) { state.hoverTheme = null; styleAll.clicked = true; } }
   d3.selectAll('#themes .grp-btn').classed('has', d => d[1].some(t => state.themes.has(t.name)));
   styleAll(); updatePanel();   // no rebuild: words stay put and only the newly lit lines draw themselves
 }
@@ -1152,7 +1154,10 @@ function jellyWords(ws) {
 function toggleWords(ws) {
   const allIn = ws.every(w => state.selected.has(w));
   ws.forEach(w => allIn ? state.selected.delete(w) : state.selected.add(w));
-  if (allIn && state.hoverWord && ws.includes(state.hoverWord.word)) { state.hoverWord = null; styleAll.clicked = true; }   // unpicked while the mouse is still on it: its lines rub out now, not when the mouse leaves
+  if (allIn && state.hoverWord && ws.includes(state.hoverWord.word)) {   // unpicked with the mouse still on it: no hover for that word for a few seconds (its lines rub out instead of coming straight back)
+    const w = state.hoverWord.word; toggleWords.quiet = w; toggleWords.quietUntil = performance.now() + 2600; state.hoverWord = null; styleAll.clicked = true;
+    clearTimeout(toggleWords.qt); toggleWords.qt = setTimeout(() => { if (toggleWords.quiet !== w) return; toggleWords.quiet = null;
+      const el = lastPtr && document.elementFromPoint(...lastPtr), g = el && el.closest('g.word'); if (g && d3.select(g).datum().word === w) g.dispatchEvent(new MouseEvent('mouseenter', {clientX: lastPtr[0], clientY: lastPtr[1]})); }, 2650); }   // unpicked while the mouse is still on it: its lines rub out now, not when the mouse leaves
   styleAll(); updatePanel();
   if (!allIn) jellyWords(ws);
 }
@@ -1263,9 +1268,10 @@ function styleAll() {
     const mid = p.getAnimations().some(a => a.playState === 'running'), cur = mid ? parseFloat(getComputedStyle(p).strokeDashoffset) || 0 : 0; p.getAnimations().forEach(a => a.cancel());
     // a full line rubs out from its color end back into its word (outside in); one caught still drawing just runs back the way it came
     const to = mid && cur < 0 ? -len : len, left = Math.abs(to - cur) / len;
-    const o = p.__op || .8, w = p.__w || 1, dur = Math.max(80, (byClick ? 220 + Math.min(320, len * .7) : 160 + Math.min(160, len * .4)) * left); offMs = Math.max(offMs, dur);
+    const o = p.__op || .8, w = p.__w || 1, dur = Math.max(80, (byClick ? 300 + Math.min(420, len * .8) : 160 + Math.min(160, len * .4)) * left); offMs = Math.max(offMs, dur);
+    p.style.visibility = 'visible';   // (invisible lines are normally skipped when painting; this one is still rubbing out)
     p.animate([{strokeDasharray: `${len} ${len}`, strokeDashoffset: cur, strokeOpacity: o, strokeWidth: w}, {strokeDasharray: `${len} ${len}`, strokeDashoffset: to, strokeOpacity: o, strokeWidth: w}],
-      {duration: dur, easing: mid ? 'cubic-bezier(.3,0,.6,1)' : 'cubic-bezier(.5,0,.7,.4)'}); });
+      {duration: dur, easing: mid ? 'cubic-bezier(.3,0,.6,1)' : 'cubic-bezier(.5,0,.7,.4)'}).finished.then(() => { p.style.visibility = ''; }, () => { p.style.visibility = ''; }); });
   if (byClick) eraseMs = offMs;
   const onDelay = offMs ? offMs * .9 : 0;
   turnOn.forEach(([p, l]) => { let len = 0; try { len = p.getTotalLength(); } catch (e) {} if (!len) return;
@@ -1274,6 +1280,7 @@ function styleAll() {
     p.animate([{strokeDasharray: `${len} ${len}`, strokeDashoffset: fromWord ? len : -len}, {strokeDasharray: `${len} ${len}`, strokeDashoffset: 0}], {duration: 260 + Math.min(380, len * .9), delay: onDelay, easing: 'cubic-bezier(.3,.6,.3,1)', fill: 'backwards'}); p.__from = fromWord; });
   if (eraseMs && stageView === 'words') muteHover(eraseMs);   // a click switched lines off: no hovering until they're rubbed out
   const wordSel = n => (aw.size ? aw.has(n.word) : hasSel && n.list.some(s => inScope(m, s))) || n.list.some(s => state.colors.has(s) || (state.fams.has(s.fam) && inScope(m, s)));   // picked colors and families always keep their words (and lines) lit, even alongside a picked word   // a picked color always keeps its own words lit
+  const wasW = new Map(); if (byClick && offMs) gWords.selectAll('g.word').each(function () { const p = this.querySelector('path.pill'); wasW.set(this, [this.getAttribute('opacity'), p && p.getAttribute('stroke-width'), p && p.getAttribute('stroke-opacity')]); });
   gWords.selectAll('g.word').attr('opacity', n => {
     let h = null;
     if (hw) h = n === hw; else if (hs) h = wordHit(hs, n.word); else if (ht) h = ht.set.has(n.word); else if (hf !== null) h = n.list.some(s => s.fam === hf);
@@ -1282,6 +1289,11 @@ function styleAll() {
     if (hasSel) return wordSel(n) ? 1 : 0.2;   // picking a color (or a family) also fades the words it doesn't use
     return 1;
   }).select('path.pill').attr('stroke-width', n => aw.size && aw.has(n.word) ? 2 : .9).attr('stroke-opacity', n => aw.size && aw.has(n.word) ? 1 : .7);   // a selected word gets a bolder ink line
+  // unpicking: the words keep their old look (opacity, the bold outline) until the lines have finished rubbing out, then change
+  wasW.forEach(([op, sw, so], g) => { const p = g.querySelector('path.pill');
+    const T = offMs + 260, k = offMs / T;
+    if (op !== g.getAttribute('opacity')) g.animate([{opacity: +(op ?? 1)}, {opacity: +(op ?? 1), offset: k}, {opacity: +(g.getAttribute('opacity') ?? 1)}], {duration: T});
+    if (p && sw !== p.getAttribute('stroke-width')) p.animate([{strokeWidth: +sw, strokeOpacity: +so}, {strokeWidth: +sw, strokeOpacity: +so, offset: k}, {strokeWidth: +p.getAttribute('stroke-width'), strokeOpacity: +p.getAttribute('stroke-opacity')}], {duration: T}); });
   d3.selectAll('.tchip').classed('on', function () { return state.themes.has(this.dataset.t); });
   d3.selectAll('.fchip').classed('on', function () { return state.fams.has(+this.dataset.f); });
   styleTimeline();
@@ -1359,7 +1371,7 @@ function renderThemes() {   // theme chips grouped by kind, with how many ring c
     .attr('title', t => t.shelf ? 'Colors currently listed on lululemon.com (checked 2026-11-30)' : 'Words: ' + t.words.slice(0, 40).join(', ') + (t.words.length > 40 ? ', …' : ''))
     .html(t => `${t.name}<small>${count(t)}</small>`)   /* names only: the per-mood icons were dropped */
     .on('click', (e, t) => toggleTheme(t.name))
-    .on('mouseenter', (e, t) => { if (hoverMuted()) return; state.hoverTheme = t; styleAll(); })
+    .on('mouseenter', (e, t) => { if (hoverMuted() || (toggleTheme.quiet === t.name && performance.now() < toggleTheme.quietUntil)) return; state.hoverTheme = t; styleAll(); })
     .on('mouseleave', () => { state.hoverTheme = null; styleAll(); });
   const loose = groups.filter(d => !d[0]), named = groups.filter(d => d[0]);
   const top = box.append('div').attr('class', 'grp-top');   // right under the heading: "Feeling more abstract?"
@@ -1887,6 +1899,7 @@ const uiLock = (() => {
       if (el.closest('.linesg, .pick-lines') || el.classList.contains('pill') || (el.tagName === 'text' && el.parentNode.classList && el.parentNode.classList.contains('word'))) return false;
       if (swOff && el.closest('#swim')) return false;
       const ks = a.effect.getKeyframes(); if (ks.every(k => Object.keys(k).every(p => /^(offset|easing|composite|computedOffset|strokeDash(array|offset))$/.test(p)))) return false;   // pen strokes only
+      if (ks.every(k => Object.keys(k).every(p => /^(offset|easing|composite|computedOffset|opacity|strokeWidth|strokeOpacity)$/.test(p)))) return false;   // only fading or re-inking, nothing moves
       return true; }); };
   const set = v => { if (on === v) return; on = v; document.documentElement.classList.toggle('ui-lock', v); };
   const tick = () => { const now = performance.now();
