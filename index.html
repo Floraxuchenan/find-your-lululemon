@@ -173,6 +173,10 @@
   .tl-pop .pp-yslide { display:flex; align-items:center; gap:12px; }
   .tl-pop .pp-yslide input[type=range] { width:220px; }
   .tl-pop .pp-yval { min-width:62px; font-size:13px; color:#262626; }
+  .tl-pop .pp-yval.idle { color:#b7b1a7; font-size:11.5px; } .tl-pop .pp-yslide input.idle { opacity:.45; }
+  .tl-pop .pp-yall { border:0; background:none; font:inherit; font-size:11.5px; font-weight:600; color:#9a948b; padding:0 12px 3px 0; margin-right:2px; border-right:1px solid #d3cdc3; border-radius:0; cursor:pointer; white-space:nowrap; }
+  .tl-pop .pp-yall:hover, .tl-pop .pp-yall.on { color:#262626; background:none; }
+  @media (max-width:700px) { .tl-pop .pp-yslide { flex-wrap:wrap; } .tl-pop .pp-yslide input[type=range] { width:100%; } }
   .tl-pop .pp-yends { display:flex; justify-content:space-between; margin:2px 0 0 74px; width:220px; font-size:10px; color:#b7b1a7; }
   .tl-pop .pp-years { display:grid; grid-template-columns:repeat(5, auto); gap:6px 16px; }
   .tl-pop .pp-years button { border:0; background:none; font:inherit; font-size:12px; color:#9a948b; padding:0 0 3px; cursor:pointer; }
@@ -751,6 +755,7 @@
     #swim .sw-head b { flex-basis:100%; }   /* the count on its own line; sort, Comebacks Only and Year share the next */
     #swim .sw-head > button.sw-cyc { margin-left:0; }
     #swim .sw-head > button.sw-year { margin-left:auto; }
+    #swim .sw-head > button.sw-zoomout { display:none; }   /* the Year button shows the year instead; All years is in its pop-up */
     #swim #swscroll { touch-action:pan-y; }   /* sideways swipes slide the years */
     #swim.pan-l #swscroll, #swim.pan-r #swscroll { cursor:grab; } #swim.panning, #swim.panning * { cursor:grabbing !important; user-select:none; }
   }
@@ -1641,17 +1646,19 @@ function renderTlTools(head) {
   // Year: only the colors listed that year, zoomed into it (works on its own too)
   if (findOnly()) tlInp.attr('placeholder', 'Find in timeline…').attr('aria-label', 'Find a color in the timeline');
   bar.append('button').attr('type', 'button').attr('class', 'tl-pb tl-clear').text('Clear').attr('title', 'Unpick everything').on('click', clearEverything);
-  renderTlTools.openYear = btn => open('year', btn, p => {
+  renderTlTools.openYear = btn => open('year', btn, p => {   // "All years" is its own button; the slider only picks a year
     const y0 = RT_YEARS[0], y1 = RT_YEARS.at(-1), wrap = p.append('div').attr('class', 'pp-yslide w-ctl');
+    const allB = wrap.append('button').attr('type', 'button').attr('class', 'pp-yall').text('All years');
     const lab = wrap.append('b').attr('class', 'pp-yval');
-    const inp = wrap.append('input').attr('type', 'range').attr('min', y0 - 1).attr('max', y1).attr('step', 1).attr('aria-label', 'Year').property('value', state.swYear ?? y0 - 1);
-    const paintY = v => lab.text(v < y0 ? 'All years' : v);
-    let t = 0; inp.on('input', () => { const v = +inp.property('value'); paintY(v); clearTimeout(t);
-      t = setTimeout(() => { const nv = v < y0 ? null : v; if (nv === state.swYear) return; state.swYear = nv; state.swZoom = nv;
-        drawTimeline.zoomFrom = d3.select('#swscroll svg').empty() ? null : drawTimeline.lastX; drawTimeline(); syncTlPops(); }, 140); });   // into a year: zoom; year to year: pan; back to all: zoom out
-    paintY(+inp.property('value'));
-    inp.on('mousemove', e => { const r = inp.node().getBoundingClientRect(), th = 16, f = Math.max(0, Math.min(1, (e.clientX - r.left - th / 2) / (r.width - th))), v = Math.round(y0 - 1 + f * (y1 - y0 + 1));   // which year is under the pointer
-        tip.html(`<b>${v < y0 ? 'All years' : v}</b>`).style('display', 'block'); moveTip(e); })
+    const inp = wrap.append('input').attr('type', 'range').attr('min', y0).attr('max', y1).attr('step', 1).attr('aria-label', 'Year').property('value', state.swYear ?? y1);
+    const paint = () => { const none = state.swYear == null; allB.classed('on', none); inp.classed('idle', none); lab.text(none ? 'Pick a year' : state.swYear).classed('idle', none); };
+    const go = nv => { if (nv === state.swYear && nv === state.swZoom) return; state.swYear = nv; state.swZoom = nv; paint();
+      drawTimeline.zoomFrom = d3.select('#swscroll svg').empty() ? null : drawTimeline.lastX; drawTimeline(); syncTlPops(); };   // into a year: zoom; year to year: pan; back to all: zoom out
+    allB.on('click', () => go(null));
+    let t = 0; inp.on('input', () => { const v = +inp.property('value'); lab.text(v).classed('idle', false); inp.classed('idle', false); allB.classed('on', false); clearTimeout(t); t = setTimeout(() => go(v), 140); });
+    paint();
+    inp.on('mousemove', e => { const r = inp.node().getBoundingClientRect(), th = 16, f = Math.max(0, Math.min(1, (e.clientX - r.left - th / 2) / (r.width - th))), v = Math.round(y0 + f * (y1 - y0));   // which year is under the pointer
+        tip.html(`<b>${v}</b>`).style('display', 'block'); moveTip(e); })
       .on('mouseleave', () => tip.style('display', 'none'));
   });
   syncTlPops();
@@ -1912,10 +1919,10 @@ function drawTimeline() {
       .html(`<svg viewBox="0 0 18 16" width="15" height="13" style="overflow:visible"><g fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 7.4 C2.4 4.4 5.2 1.9 8.6 2.2 C11.2 2.4 13.2 3.9 14.1 6.3"/><path d="M11.4 5.9 C12.4 6.3 13.4 6.7 14.4 6.9 C14.7 5.8 14.9 4.6 15.3 3.6"/><path d="M15.2 8.9 C15.5 11.8 12.7 14.2 9.3 14 C6.7 13.8 4.8 12.4 3.8 10"/><path d="M6.6 10.6 C5.6 10.1 4.6 9.6 3.5 9.4 C3.2 10.6 3 11.7 2.6 12.6"/></g></svg>${SORTS[state.swSort][0]}`)
       .on('click', function () { state.swSort = nxt; drawTimeline.anim = true; drawTimeline(); const b = document.querySelector('#swim .sw-cyc svg'); if (b) b.animate([{transform: 'rotate(-180deg)'}, {transform: 'none'}], {duration: 380, easing: 'cubic-bezier(.3,.7,.2,1)'}); }); }
   if (state.swZoom != null) head.append('button').attr('class', 'sw-zoomout').attr('title', 'Back to every year').text(`${state.swZoom} · All Years`)
-    .on('click', () => { drawTimeline.zoomFrom = d3.select('#swscroll svg').empty() ? null : drawTimeline.lastX; state.swZoom = null; drawTimeline(); });
+    .on('click', () => { drawTimeline.zoomFrom = d3.select('#swscroll svg').empty() ? null : drawTimeline.lastX; state.swZoom = null; state.swYear = null; drawTimeline(); syncTlPops(); });
   head.append('button').attr('class', state.swMode === 'back' ? 'on' : null).attr('title', 'Click to show only colors with a comeback; click again to show all')
     .text('Comebacks Only').on('click', () => { state.swMode = state.swMode === 'back' ? 'all' : 'back'; drawTimeline.anim = true; drawTimeline(); });
-  head.append('button').attr('type', 'button').attr('class', 'sw-year').classed('on', state.swYear != null).html('Year <i>▾</i>').attr('title', 'Zoom into one year')
+  head.append('button').attr('type', 'button').attr('class', 'sw-year').classed('on', state.swYear != null).html(`${isPhone() && state.swZoom != null ? state.swZoom : 'Year'} <i>▾</i>`).attr('title', 'Zoom into one year')
     .on('click', e => renderTlTools.openYear(e.currentTarget));
   // the label column is as wide as the longest name needs (no more), and the time axis starts at the year of the earliest listing shown
   const W = Math.max(260, swEl.node().clientWidth - 6), FF = getComputedStyle(swEl.node()).fontFamily, measL = n => { measureCtx.font = `13.5px ${FF}`; return measureCtx.measureText(n).width; };   // measured in the font the names are drawn in
@@ -1950,12 +1957,12 @@ function drawTimeline() {
   const swH = yAcc;
   const ax = swEl.append('svg').attr('width', W).attr('height', 20);
   const ys = panOn ? 1 : Math.max(1, Math.round((mYear(tm1 - 1) - mYear(tm0)) / 7)), yearTicks = d3.range(mYear(tm0), mYear(Math.max(tm0, tm1 - 1)) + 1, ys);   // about 7 year labels, whatever the span
-  if (zY != null) MN.forEach((mn, k) => ax.append('text').attr('x', x(z0 + k + .5)).attr('y', 14).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', k ? '#888' : '#262626').attr('font-weight', k ? null : 700).text(k ? mn : `${mn} ${zY}`));
+  if (zY != null) MN.forEach((mn, k) => ax.append('text').attr('x', x(z0 + k + .5)).attr('y', 14).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', k ? '#888' : '#262626').attr('font-weight', k ? null : 700).text(isPhone() ? mn[0] : k ? mn : `${mn} ${zY}`));
   else for (const y of yearTicks) { const i = (y - MONTH0[0]) * 12 - (MONTH0[1] - 1); if (i >= tm0 && i <= tm1) ax.append('text').attr('x', x(i)).attr('y', 14).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', '#888').text(y); }
   const sc = swEl.append('div').attr('id', 'swscroll'), sv = sc.append('svg').attr('width', W).attr('height', Math.max(1, swH) + 20);
   // zoomed into one year: a click anywhere empty on the chart (not a dot, a pin or a button) goes back to all years
-  swEl.classed('zoomed', state.swZoom != null).on('click', e => { if (state.swZoom == null || e.target.closest('.swdot, .sw-pin, button, a, input, label')) return;
-    tip.style('display', 'none'); drawTimeline.zoomFrom = d3.select('#swscroll svg').empty() ? null : drawTimeline.lastX; state.swZoom = null; drawTimeline(); });
+  swEl.classed('zoomed', state.swZoom != null).on('click', e => { if (state.swZoom == null || isPhone() || e.target.closest('.swdot, .sw-pin, button, a, input, label')) return;   // (not on a phone: a stray tap shouldn't leave the year)
+    tip.style('display', 'none'); drawTimeline.zoomFrom = d3.select('#swscroll svg').empty() ? null : drawTimeline.lastX; state.swZoom = null; state.swYear = null; drawTimeline(); syncTlPops(); });
   // (the grey band over 2024 is off for now: we may still find complete 2024 data)
   if (zY != null) d3.range(13).forEach(k => sv.append('line').attr('class', 'swgrid').attr('x1', x(z0 + k)).attr('x2', x(z0 + k)).attr('y1', 0).attr('y2', swH + 20).attr('stroke', '#eee'));
   else for (const y of yearTicks) { const i = (y - MONTH0[0]) * 12 - (MONTH0[1] - 1); if (i >= tm0 && i <= tm1) sv.append('line').attr('x1', x(i)).attr('x2', x(i)).attr('y1', 0).attr('y2', swH + 20).attr('stroke', '#eee'); }
@@ -2006,7 +2013,7 @@ function drawTimeline() {
     d.ms.forEach((i, k) => { const r = rOf(d.cnt.get(i)), sd = d.s.i * 7 + i;
       const dg = gr.append('g').attr('class', 'swdot').attr('transform', `translate(${x(i) + bw / 2},${d.h / 2 - 1})`)
 .on('mouseenter', function () { d3.select(row).raise(); d3.select(this).raise(); })
-        .on('click', e => { e.stopPropagation(); tip.style('display', 'none'); drawTimeline.zoomFrom = x; state.swZoom = state.swZoom == null ? mYear(i) : null; drawTimeline(); });   // click a dot: zoom into its year (click again to see all years)
+        .on('click', e => { e.stopPropagation(); tip.style('display', 'none'); drawTimeline.zoomFrom = x; state.swZoom = state.swZoom == null ? mYear(i) : null; if (state.swZoom == null) state.swYear = null; drawTimeline(); });   // click a dot: zoom into its year (click again to see all years)
       dg.attr('data-x', x(i) + bw / 2);   // the hovered dot comes to the front (its row too: dots spill into neighbouring lanes)
       const inner = dg.append('g').attr('class', 'swdot-in');
       inner.append('circle').attr('r', Math.max(r, 5)).attr('fill', 'transparent');   // an easy-to-hit target even for tiny dots
