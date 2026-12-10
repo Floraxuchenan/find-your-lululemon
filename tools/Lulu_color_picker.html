@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lulu color picker</title>
+<style>
+  :root { --ink:#2b2b2b; --mute:#8a8580; --line:#e4dfd9; --bg:#faf8f5; --acc:#7a3b52; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.4 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color:var(--ink); background:var(--bg); height:100vh; display:flex; flex-direction:column; }
+  header { display:flex; align-items:center; gap:10px; padding:8px 14px; border-bottom:1px solid var(--line); background:#fff; flex-wrap:wrap; }
+  header h1 { font-size:15px; font-weight:600; margin:0 8px 0 0; }
+  header .sp { flex:1; }
+  button { font:inherit; padding:5px 10px; border:1px solid #cfc8c0; background:#fff; border-radius:3px; cursor:pointer; color:var(--ink); }
+  button:hover { background:#f3efea; }
+  button.primary { background:var(--acc); color:#fff; border-color:var(--acc); }
+  button.primary:hover { background:#643043; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  main { flex:1; display:flex; min-height:0; }
+  #list { width:230px; overflow-y:auto; border-right:1px solid var(--line); background:#fff; }
+  .row { display:flex; align-items:center; gap:7px; padding:6px 10px; border-bottom:1px solid #f0ece7; cursor:pointer; }
+  .row:hover { background:#faf6f2; }
+  .row.cur { background:#f1e8ec; }
+  .row .nm { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .row .num { color:var(--mute); width:20px; text-align:right; font-size:12px; }
+  .dot { width:14px; height:14px; border-radius:50%; border:1px solid rgba(0,0,0,.15); flex:none; }
+  .tick { width:14px; text-align:center; color:#3a8a5a; font-size:12px; flex:none; }
+  #pane { flex:1; overflow-y:auto; padding:14px 18px 40px; }
+  h2 { margin:0 0 2px; font-size:22px; font-weight:600; }
+  .sub { color:var(--mute); margin-bottom:12px; }
+  .swatches { display:flex; gap:10px; margin:10px 0 14px; flex-wrap:wrap; }
+  .sw { width:120px; }
+  .sw .chip { height:70px; border:1px solid rgba(0,0,0,.15); border-radius:3px; }
+  .sw .lab { font-size:12px; color:var(--mute); margin-top:3px; }
+  .sw .hex { font-family:ui-monospace, Menlo, Consolas, monospace; font-size:13px; }
+  .bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px; }
+  .picks { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 12px; min-height:30px; }
+  .pk { display:flex; align-items:center; gap:6px; padding:3px 6px 3px 3px; border:1px solid var(--line); border-radius:3px; background:#fff; cursor:pointer; font-family:ui-monospace, Menlo, Consolas, monospace; font-size:12px; }
+  .pk.sel { border-color:var(--acc); box-shadow:0 0 0 1px var(--acc); }
+  .pk i { width:20px; height:20px; border-radius:2px; border:1px solid rgba(0,0,0,.15); }
+  .pk b { font-weight:normal; color:var(--mute); padding:0 3px; }
+  .pk b:hover { color:#b00; }
+  #drop { border:2px dashed #cfc8c0; border-radius:4px; padding:14px; text-align:center; color:var(--mute); background:#fff; }
+  #drop.over { border-color:var(--acc); background:#f8eef2; }
+  #stage { position:relative; display:none; margin-top:10px; }
+  #cv { max-width:100%; cursor:crosshair; display:block; border:1px solid var(--line); background:#fff; }
+  #loupe { position:fixed; width:132px; height:132px; border:2px solid #fff; box-shadow:0 0 0 1px #000, 0 3px 10px rgba(0,0,0,.35); border-radius:50%; pointer-events:none; display:none; image-rendering:pixelated; z-index:9; }
+  #loupeHex { position:fixed; font:12px ui-monospace, Menlo, Consolas, monospace; background:#000; color:#fff; padding:1px 5px; border-radius:2px; pointer-events:none; display:none; z-index:10; }
+  .hint { color:var(--mute); font-size:12px; }
+  input[type=text] { font:13px ui-monospace, Menlo, Consolas, monospace; padding:4px 6px; border:1px solid #cfc8c0; border-radius:3px; width:90px; }
+  dialog { border:1px solid #cfc8c0; border-radius:4px; width:min(560px, 92vw); }
+  textarea { width:100%; height:200px; font:12px ui-monospace, Menlo, Consolas, monospace; }
+  label.chk { display:flex; align-items:center; gap:5px; font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Lulu color picker</h1>
+  <span id="progress" class="hint"></span>
+  <span class="sp"></span>
+  <label class="chk"><input type="checkbox" id="autoOpen" checked> auto-open Lulu Fanatics</label>
+  <button id="btnList">Edit list</button>
+  <button id="btnCopy">Copy CSV</button>
+  <button id="btnDl" class="primary">Download CSV</button>
+</header>
+<main>
+  <div id="list"></div>
+  <div id="pane"></div>
+</main>
+
+<dialog id="dlg">
+  <form method="dialog">
+    <p style="margin-top:0"><b>Edit list.</b> One color per line: <code>Name, CODE, #currenthex</code> (code and hex optional). Existing picks are kept for colors that stay on the list (matched by code, or by name if no code).</p>
+    <textarea id="listText"></textarea>
+    <p style="text-align:right;margin-bottom:0">
+      <button value="cancel">Cancel</button>
+      <button id="listSave" class="primary" value="ok">Save list</button>
+    </p>
+  </form>
+</dialog>
+
+<canvas id="loupe" width="11" height="11"></canvas>
+<div id="loupeHex"></div>
+
+<script>
+// Name, code, current hex, earlier hex you gave (optional)
+const DEFAULTS = [
+["Lemon Sorbet", "LMSB", "#f1f0ec", "| Xiaohongshu swatch"],
+["Pow Pink", "POWP", "#fb7ed7", "| Xiaohongshu swatch"],
+["Chilled Grape", "CHLR", "#441938", "| new photo estimate"],
+["Wisteria Purple", "WISP", "#a17c99", "| photo estimate (visual match)"],
+["Vivid Plum", "VPLM", "#a81084", "| Xiaohongshu swatch"],
+["Jubilee", "JUBI", "#a77693", "| Xiaohongshu swatch"],
+["Plumful", "PLMF", "#964c5e", "| photo estimate (visual match)"],
+["Black Currant", "BLCT", "#362a36", "#66525d"],
+["Dark Prism Pink", "DKPP", "#fd99bc", "| photo estimate (visual match)"],
+["Vintage Plum", "VTPM", "#7c3a5e", "| Xiaohongshu swatch"],
+["Highlight Purple", "HIPU", "#8d035a", "| photo estimate (visual match)"],
+["Pink Organza", "PNKO", "#e3c5d1", "| Xiaohongshu swatch"],
+["Deep Fuschia", "DFUS", "#7e3555", "| photo estimate (visual match)"],
+["Heathered Dashing Purple", "HEDA", "#5f2e41", "| photo estimate (fabric area only)"],
+["Pink Shell", "PISH", "#efc7d3", "| photo estimate (visual match)"],
+["Figue", "FIGU", "#ae7385", "| Xiaohongshu swatch"],
+["Heathered Misty Merlot", "HMYT", "#a96a75", "| photo estimate (fabric area only)"],
+["Heathered Boom Juice", "HBJC", "#af3f5a", "| photo estimate (fabric area only)"],
+["Heathered Velvet Dust", "VLVH", "#b0868b", "| photo estimate (fabric area only)"],
+["Goodnight Plum", "GNPL", "#30171b", "| Xiaohongshu swatch"],
+["Wine Berry", "WNBY", "#9f394f", "| Xiaohongshu swatch"],
+["Rosewood", "RSWD", "#6e2031", "| photo estimate (visual match)"],
+["Pink Puff", "PPUF", "#e49d96", "| Xiaohongshu swatch"],
+["Misty Mauve", "MYVE", "#bba2a3", "| photo estimate (visual match)"],
+["Heathered Red Merlot", "HTRM", "#623a3c", "| photo estimate (fabric area only)"],
+["Heathered Mulled Wine", "HMWN", "#713236", "| photo estimate (fabric area only)"],
+["Deco Pink", "DCOP", "#d3919b", "| Xiaohongshu swatch"],
+["Heathered Mink Berry", "HMKB", "#eec4c6", "| corrected by you (review sheet swatch fill)"],
+["Pomegranate", "POME", "#91002c", "| Xiaohongshu swatch"],
+["Red Dust", "REDU", "#a66e6f", "| Xiaohongshu swatch"],
+["Blush Quartz", "BLQU", "#e8c6c5", "| Xiaohongshu swatch"],
+["Alarming", "ALRM", "#d8605f", "| resampled photo estimate"],
+["Pink Parfait", "PKPR", "#e3c6c3", "| Xiaohongshu swatch"],
+["Spanish Rose", "SNHR", "#be8883", "| photo estimate (visual match)"],
+["Brier Rose", "BRRO", "#d37478", "| Xiaohongshu swatch"],
+["Dew Pink", "DWPK", "#f0aea1", "| Xiaohongshu swatch"],
+["Terra Orange", "TRAO", "#8c2526", "| Xiaohongshu swatch"],
+["Dark Oxide", "DKOX", "#5d403c", "| Xiaohongshu swatch"],
+["Very Light Flare", "VELI", "#f4796d", "| photo estimate (visual match)"],
+["Raspberry Cream", "RPCR", "#f5776b", "| Xiaohongshu swatch"],
+["Magma", "MGMA", "#b0372f", "| Xiaohongshu swatch"],
+["Pop Orange", "PORA", "#f9b3a8", "| photo estimate (visual match)"],
+["Electric Coral", "ELCO and ELRC", "#e68575", "| resampled photo estimate"],
+["Cayenne", "CYNN", "#9b3b2d", "| Xiaohongshu swatch"],
+["Peach Satin", "CHOY (component only)", "#e4bdb2", "| component hex in the Echo Dye combo row"],
+["Brick", "BRIK", "#aa3b1c", "| photo estimate (visual match)"],
+["Peach Pink", "PCPK", "#f2cec2", "| Xiaohongshu swatch"],
+["Highlight Orange", "HIOR", "#ff774c", "| resampled photo estimate"],
+["Dark Mocha", "DMOC", "#7c5546", "| Xiaohongshu swatch"],
+["Sable", "SBLE", "#8a3f20", "| Xiaohongshu swatch"],
+["Burnt Orange", "BUOJ", "#ab461c", "| Xiaohongshu swatch"],
+["Light Coral", "LTCR", "#e1a387", "| photo estimate (visual match)"],
+["Summer Glow", "SUMG", "#f3d2c3", "| Xiaohongshu swatch"],
+["Heathered Carob Brown", "HBCN", "#4f3a30", "| photo estimate (fabric area only)"],
+["Bleached Apricot", "BLAP", "#ebc1ac", "| photo estimate (visual match)"],
+["Heathered Sedona Sunset", "HSED", "#deb5a0", "| photo estimate (fabric area only)"],
+["Orange Soda", "ORSO", "#fb7b32", "| Xiaohongshu swatch"],
+["Rock Melon", "RKML", "#fad6c3", "| Xiaohongshu swatch"],
+["Florid Orange", "FLOG", "#e1a784", "| photo estimate (visual match)"],
+["Deep Artifact", "DART", "#432d1f", "| Xiaohongshu swatch"],
+["Citrus Sizzle Tone", "CSZT", "#ffa466", "| Xiaohongshu swatch"],
+["Butternut Brown", "BTTB", "#89480e", "| Xiaohongshu swatch"],
+["Copper Brown", "COPB", "#88491e", "| Xiaohongshu swatch"],
+["Monarch Orange", "MNOR", "#f2a054", "| Xiaohongshu swatch"],
+["Prosecco", "PSCO", "#f1d5c0", "| Xiaohongshu swatch"],
+["Mango Dream", "MGDM", "#fbbd87", "| Xiaohongshu swatch"],
+["Beech Wood", "BCHW", "#e2ae87", "| Xiaohongshu swatch"],
+["Spiced Bronze", "SDBR", "#a16b21", "| Xiaohongshu swatch"],
+["Honey Lemon", "HNYL", "#eab447", "| Xiaohongshu swatch"],
+["Sunbeam", "SNBM", "#e0ceb6", "| Xiaohongshu swatch"],
+["Light Sage", "LTSA", "#c8baa6", "| photo estimate (visual match)"],
+["Golden Sand", "GDSA", "#e6d3b0", "| Xiaohongshu swatch"],
+["Sand", "SAND", "#bdae91", "| photo estimate (visual match)"],
+["Medium Olive", "MEOL", "#554e3c", "| Xiaohongshu swatch"],
+["Maize Yellow", "MZYW", "#fac129", "| new photo estimate"],
+["Ether Green", "ETHR", "#716437", "| Xiaohongshu swatch"],
+["Swirl Yellow", "SWIY", "#dece9d", "| Xiaohongshu swatch"],
+["Soleil", "SOLL", "#e4c645", "| Xiaohongshu swatch"],
+["Utility Yellow", "UTYL", "#f5dd78", "| Xiaohongshu swatch"],
+["Lemon Vibe", "LEVI", "#e6e68e", "| Xiaohongshu swatch"],
+["Yellow Pear", "YLWP", "#d3c15b", "| Xiaohongshu swatch"],
+["Yellow Serpentine", "YLSR", "#ebe64f", "| Xiaohongshu swatch"],
+["Heathered Brave Olive", "HBOL", "#656149", "| photo estimate (fabric area only)"],
+["Sonic Yellow", "SNCY", "#f8eb78", "| Xiaohongshu swatch"],
+["Sunlight Yellow", "SUYE", "#e0d77d", "| Xiaohongshu swatch"],
+["Dew Green", "DWGN", "#d8d4b3", "| Xiaohongshu swatch"],
+["Sheer Lemon", "SHLM", "#fffcdc", "| resampled photo estimate"],
+["Daisy Glow", "DAGL", "#ecea7d", "| Xiaohongshu swatch"],
+["Honeydew", "HNDW", "#a3a17c", "| Xiaohongshu swatch"],
+["Laurel Green", "LRLG", "#969580", "| Xiaohongshu swatch"],
+["Wasabi", "WSBI", "#bbbd71", "| Xiaohongshu swatch"],
+["Creamy Mint", "CRMM", "#c9cba6", "| Xiaohongshu swatch"],
+["Highlight Yellow", "HIYE", "#ebfb83", "| Xiaohongshu swatch"],
+["Sour Grape", "SOUR", "#dae89d", "| Xiaohongshu swatch"],
+["Lime & Yours", "LAYR", "#d2e493", "| photo estimate (visual match)"],
+["Ray", "RAY", "#ddf898", "| photo estimate (visual match)"],
+["Green Foliage", "GFOL", "#7e9261", "| Xiaohongshu swatch"],
+["Neo Mint", "NEMI", "#ceeaa9", "| photo estimate (visual match)"],
+["Heathered Clear Mint", "HTCM", "#c0daa7", "| resampled photo estimate (fabric area only)"],
+["Matcha Magic", "MMGC", "#bccbb1", "| Xiaohongshu swatch"],
+["Arctic Green", "ATGN", "#b7c3af", "| Xiaohongshu swatch"],
+["Pistachio", "PIST", "#afe9c1", "| Xiaohongshu swatch"],
+["Citra Lime", "CTRL", "#d9eedf", "| Xiaohongshu swatch"],
+["Intense Teal", "ITEL", "#4f856a", "| resampled photo estimate"],
+["Crater Blue", "CRBU", "#73897d", "| Xiaohongshu swatch"],
+["Raceway Green", "RCGR", "#06906f", "| Xiaohongshu swatch"],
+["Alouette", "ALOT", "#1f4133", "| Xiaohongshu swatch"],
+["Wild Mint", "WLDM", "#a6cbba", "| Xiaohongshu swatch"],
+["Toothpaste", "TOTH", "#b1d2c9", "| photo estimate (visual match)"],
+["Paradise Green", "PDGR", "#2cb099", "| Xiaohongshu swatch"],
+["Maldives Green", "MLGR", "#02a896", "| Xiaohongshu swatch"],
+["Kelly Green", "KLLG", "#38a898", "| Xiaohongshu swatch"],
+["Bali Breeze", "BABZ", "#23beaf", "| photo estimate (visual match)"],
+["Tropics Tone", "BTPC", "#1bbbad", "| Xiaohongshu swatch"],
+["Teal Lagoon", "TLLG", "#1c8983", "| Xiaohongshu swatch"],
+["Laguna", "LGUN", "#195e59", "| Xiaohongshu swatch"],
+["Heathered Viridian Green", "HVIR", "#0c7f7b", "| photo estimate (fabric area only)"],
+["Viridian Green", "VIDN", "#05827e", "| photo estimate (visual match)"],
+["Thermal Green", "THLG", "#1b8684", "| photo estimate (visual match)"],
+["Sonic Teal", "SNTL", "#02959f", "| Xiaohongshu swatch"],
+["Fountain", "FNTN", "#6eb7be", "| Xiaohongshu swatch"],
+["Peacock Blue", "PECK", "#0f9da8", "| photo estimate (visual match)"],
+["Desert Teal", "DETE", "#3b515a", "| resampled photo estimate"],
+["Cyan Blue", "CYNB", "#c5ecf3", "| Xiaohongshu swatch"],
+["Aquatic Green", "AQCG", "#84a5ac", "| Xiaohongshu swatch"],
+["Tidal Teal", "TDLT", "#5e96a3", "| Xiaohongshu swatch"],
+["Ice Cave", "ICVE", "#098e9e", "| photo estimate (visual match)"],
+["Pacific Teal", "PCFT", "#468fa1", "| resampled photo estimate"],
+["Sea Frost", "SAFS", "#bbd7e1", "| Xiaohongshu swatch"],
+["Sea Foam", "SEAF", "#9cbcc9", "| Xiaohongshu swatch"],
+["Kayak Blue Light", "KYBL", "#66bae9", "| Xiaohongshu swatch"],
+["Petrol Blue", "PTRB", "#37576c", "| Xiaohongshu swatch"],
+["Ink Blue", "INBU", "#576582", "| Xiaohongshu swatch"],
+["Code Blue", "CDBE", "#3b5671", "| Xiaohongshu swatch"],
+["Illuminight", "ILLN", "#3f5f81", "| photo estimate (visual match)"],
+["Pool Party", "POOL", "#89a6d0", "| Xiaohongshu swatch"],
+["Blue Nile", "BNIL", "#5b82cd", "| Xiaohongshu swatch"],
+["Iron Blue", "IRBU", "#485568", "| Xiaohongshu swatch"],
+["Concrete Blue", "CRTB", "#aaafc2", "| Xiaohongshu swatch"],
+["Blue Willow", "BLWL", "#a0a5b8", "| Xiaohongshu swatch"],
+["Clubhouse Blue", "CLBU", "#1d2241", "| Xiaohongshu swatch"],
+["Lavender Dusk", "LAVD", "#a2a7c5", "| Xiaohongshu swatch"],
+["Wild Indigo", "WLIN", "#5972c2", "| Xiaohongshu swatch"],
+["Larkspur", "LARK", "#252557", "| Xiaohongshu swatch"],
+["Peri Purple", "PEPU", "#aba7b5", "| Xiaohongshu swatch"],
+["College Cobalt", "COCT", "#112573", "| photo estimate (visual match)"],
+["Cadet Blue", "CABU", "#4f506c", "| Xiaohongshu swatch"],
+["Emperor Blue", "EMPO", "#2d2939", "| photo estimate (visual match)"],
+["Midnight Orchid", "MORC", "#5d4f62", "| photo estimate (visual match)"],
+["Charged Indigo", "CHAI", "#7a63b1", "| Xiaohongshu swatch"],
+["Lavender Frost", "LFRS", "#d8c9e3", "| Xiaohongshu swatch"],
+["Atomic Purple", "ATPU", "#8133a1", "| Xiaohongshu swatch"],
+["Purple Blossom Light", "PBLL", "#b380bd", "| Xiaohongshu swatch"],
+["Dark Mystic", "DKMY", "#833475", "| Xiaohongshu swatch"],
+["Moonlit Magenta", "MONL", "#9d4aa4", "| Xiaohongshu swatch"]
+];
+
+const KEY = 'lulu_color_picker_v1';
+const $ = s => document.querySelector(s);
+const idOf = c => c.code || c.name;
+const mkList = arr => arr.map(a => ({name:a[0], code:a[1]||'', cur:a[2]||'', prev:a[3]||''}));
+
+function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch(e) { return null; } }
+let S = load() || { list: mkList(DEFAULTS), picks:{}, manual:{}, idx:0, size:5 };
+// Add any built-in colors missing from a saved list (keeps existing picks)
+(function(){ const have=new Set(S.list.map(idOf)); mkList(DEFAULTS).forEach(c=>{ if(!have.has(idOf(c))) S.list.push(c); }); })();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
+
+// ---- color helpers
+const h2 = n => n.toString(16).padStart(2,'0');
+const rgb2hex = (r,g,b) => '#' + h2(r) + h2(g) + h2(b);
+function normHex(s) {
+  s = (s||'').trim().toLowerCase().replace(/^#/,'');
+  if (/^[0-9a-f]{3}$/.test(s)) s = s.split('').map(c => c+c).join('');
+  return /^[0-9a-f]{6}$/.test(s) ? '#'+s : '';
+}
+const hex2rgb = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16));
+function avgHex(hexes) {
+  if (!hexes.length) return '';
+  const t = [0,0,0];
+  hexes.forEach(h => hex2rgb(h).forEach((v,i) => t[i]+=v));
+  return rgb2hex(...t.map(v => Math.round(v/hexes.length)));
+}
+
+// ---- state accessors
+const cur = () => S.list[S.idx];
+const picksOf = c => S.picks[idOf(c)] || [];
+function finalOf(c) { const k = idOf(c); return S.manual[k] || avgHex(picksOf(c).map(p => p.hex)); }
+const isDone = c => picksOf(c).length > 0 || !!S.manual[idOf(c)];
+
+function addPick(hex, note) {
+  hex = normHex(hex); if (!hex) return;
+  const k = idOf(cur());
+  (S.picks[k] = S.picks[k] || []).push({hex, note: note||''});
+  delete S.manual[k];            // back to the average of picks
+  save(); render();
+}
+
+// ---- Lulu Fanatics window
+function openSearch() {
+  const c = cur(); if (!c) return;
+  const url = 'https://www.lulufanatics.com/search/' + encodeURIComponent(c.name);
+  const w = Math.floor(screen.availWidth * 0.55), l = screen.availWidth - w;
+  window.open(url, 'lulufanatics', `popup=yes,width=${w},height=${screen.availHeight},left=${l},top=0`);
+}
+
+// ---- screen eyedropper (Chrome / Edge)
+async function eyedrop() {
+  if (!('EyeDropper' in window)) { alert('This browser has no screen eyedropper. Use Chrome or Edge, or paste a screenshot below and click it.'); return; }
+  try { const r = await new EyeDropper().open(); addPick(r.sRGBHex, 'screen'); } catch(e) { /* cancelled */ }
+}
+
+// ---- render
+function render() {
+  const c = cur();
+  const done = S.list.filter(isDone).length;
+  $('#progress').textContent = `${done} of ${S.list.length} colors recorded`;
+
+  $('#list').innerHTML = S.list.map((x,i) => {
+    const f = finalOf(x);
+    return `<div class="row ${i===S.idx?'cur':''}" data-i="${i}">
+      <span class="num">${i+1}</span>
+      <span class="dot" style="background:${x.cur||'#fff'}" title="current"></span>
+      <span class="nm">${esc(x.name)}</span>
+      ${f ? `<span class="dot" style="background:${f}" title="picked"></span><span class="tick">✓</span>` : '<span class="tick"></span>'}
+    </div>`; }).join('');
+  const curRow = $('#list .row.cur'); if (curRow) curRow.scrollIntoView({block:'nearest'});
+
+  if (!c) { $('#pane').innerHTML = '<p>The list is empty. Use “Edit list”.</p>'; return; }
+  const f = finalOf(c), picks = picksOf(c);
+  $('#pane').innerHTML = `
+    <h2>${esc(c.name)}</h2>
+    <div class="sub">${esc(c.code)} · ${S.idx+1} of ${S.list.length}</div>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background:${c.cur||'#fff'}"></div><div class="lab">current</div><div class="hex">${c.cur||'—'}</div></div>
+      ${c.prev ? `<div class="sw"><div class="chip" style="background:${c.prev}"></div><div class="lab">your earlier hex</div><div class="hex">${c.prev}</div></div>` : ''}
+      <div class="sw"><div class="chip" style="background:${f||'#fff'}"></div><div class="lab">new (recorded)</div><div class="hex">${f||'—'}</div></div>
+    </div>
+    <div class="bar">
+      <button id="bSearch">Open Lulu Fanatics search</button>
+      <button id="bEye" class="primary">Pick from screen (E)</button>
+      <span class="hint">or type a hex:</span>
+      <input type="text" id="hexIn" placeholder="#a1b2c3" maxlength="7">
+      <button id="bHex">Add</button>
+    </div>
+    <div class="hint">Picks for this color (click one to use only that; otherwise the average is used):</div>
+    <div class="picks">${picks.map((p,i) => `<div class="pk ${S.manual[idOf(c)]===p.hex?'sel':''}" data-p="${i}"><i style="background:${p.hex}"></i>${p.hex}<b data-del="${i}" title="remove">×</b></div>`).join('') || '<span class="hint">none yet</span>'}</div>
+    <div class="bar">
+      <button id="bAuto" ${S.manual[idOf(c)]?'':'disabled'}>Use average</button>
+      <button id="bUndo" ${picks.length?'':'disabled'}>Undo last (Z)</button>
+      <button id="bPrev">← Previous</button>
+      <button id="bNext" class="primary">Next →</button>
+    </div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+    <div id="drop">Browser without an eyedropper? Paste a screenshot (Ctrl/Cmd+V), drop an image here, or <label style="text-decoration:underline;cursor:pointer">choose a file<input type="file" id="file" accept="image/*" hidden></label>, then click the fabric.
+      <div style="margin-top:6px">Average over <select id="size"><option value="1">1×1</option><option value="3">3×3</option><option value="5">5×5</option><option value="9">9×9</option><option value="15">15×15</option></select> pixels</div>
+    </div>
+    <div id="stage"><canvas id="cv"></canvas></div>`;
+  $('#size').value = S.size;
+  bind();
+}
+
+function esc(s) { return String(s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
+
+function go(i, open) {
+  if (i < 0 || i >= S.list.length) return;
+  S.idx = i; save(); render();
+  if (open && $('#autoOpen').checked) openSearch();
+}
+
+function bind() {
+  $('#bSearch').onclick = openSearch;
+  $('#bEye').onclick = eyedrop;
+  $('#bHex').onclick = () => { const h = normHex($('#hexIn').value); if (h) { addPick(h, 'typed'); } };
+  $('#hexIn').onkeydown = e => { if (e.key === 'Enter') $('#bHex').click(); e.stopPropagation(); };
+  $('#bAuto').onclick = () => { delete S.manual[idOf(cur())]; save(); render(); };
+  $('#bUndo').onclick = undo;
+  $('#bPrev').onclick = () => go(S.idx-1, true);
+  $('#bNext').onclick = () => go(S.idx+1, true);
+  document.querySelectorAll('.pk').forEach(el => el.onclick = e => {
+    const k = idOf(cur());
+    if (e.target.dataset.del !== undefined) { picksOf(cur()).splice(+e.target.dataset.del, 1); delete S.manual[k]; }
+    else { const h = picksOf(cur())[+el.dataset.p].hex; if (S.manual[k] === h) delete S.manual[k]; else S.manual[k] = h; }
+    save(); render();
+  });
+  const drop = $('#drop');
+  drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+  drop.ondragleave = () => drop.classList.remove('over');
+  drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) loadImg(f); };
+  $('#file').onchange = e => { if (e.target.files[0]) loadImg(e.target.files[0]); };
+  $('#size').onchange = e => { S.size = +e.target.value; save(); };
+}
+function undo() { const k = idOf(cur()); const p = picksOf(cur()); if (p.length) { p.pop(); delete S.manual[k]; save(); render(); } }
+$('#list').onclick = e => { const r = e.target.closest('.row'); if (r) go(+r.dataset.i, true); };
+
+// ---- image picker (paste / drop / file)
+function loadImg(blob) {
+  const img = new Image();
+  img.onload = () => {
+    const cv = $('#cv'); if (!cv) return;
+    cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+    cv.getContext('2d', {willReadFrequently:true}).drawImage(img, 0, 0);
+    $('#stage').style.display = 'block';
+    cv.onmousemove = onMove; cv.onmouseleave = hideLoupe; cv.onclick = onPick;
+    URL.revokeObjectURL(img.src);
+  };
+  img.src = URL.createObjectURL(blob);
+}
+document.addEventListener('paste', e => {
+  for (const it of (e.clipboardData||{}).items || []) if (it.type.startsWith('image/')) { loadImg(it.getAsFile()); e.preventDefault(); return; }
+});
+function pixelAt(e, n) {
+  const cv = $('#cv'), r = cv.getBoundingClientRect();
+  const x = Math.floor((e.clientX - r.left) * cv.width / r.width), y = Math.floor((e.clientY - r.top) * cv.height / r.height);
+  const h = (n-1)/2, x0 = Math.max(0, x-h), y0 = Math.max(0, y-h);
+  const w = Math.min(cv.width - x0, n), hh = Math.min(cv.height - y0, n);
+  const d = cv.getContext('2d').getImageData(x0, y0, w, hh).data;
+  let R=0,G=0,B=0,k=0;
+  for (let i=0;i<d.length;i+=4) { R+=d[i]; G+=d[i+1]; B+=d[i+2]; k++; }
+  return { hex: rgb2hex(Math.round(R/k), Math.round(G/k), Math.round(B/k)), x, y };
+}
+function onMove(e) {
+  const cv = $('#cv'), L = $('#loupe'), LH = $('#loupeHex');
+  const p = pixelAt(e, S.size);
+  const r = cv.getBoundingClientRect();
+  const sx = Math.floor((e.clientX - r.left) * cv.width / r.width), sy = Math.floor((e.clientY - r.top) * cv.height / r.height);
+  const lc = L.getContext('2d'); lc.imageSmoothingEnabled = false;
+  lc.clearRect(0,0,11,11); lc.drawImage(cv, sx-5, sy-5, 11, 11, 0, 0, 11, 11);
+  L.style.display = LH.style.display = 'block';
+  L.style.left = (e.clientX + 18) + 'px'; L.style.top = (e.clientY + 18) + 'px';
+  LH.style.left = (e.clientX + 18) + 'px'; LH.style.top = (e.clientY + 154) + 'px';
+  LH.textContent = p.hex; LH.style.background = p.hex; LH.style.color = lum(p.hex) > 140 ? '#000' : '#fff';
+}
+const lum = h => { const [r,g,b] = hex2rgb(h); return .299*r + .587*g + .114*b; };
+function hideLoupe() { $('#loupe').style.display = $('#loupeHex').style.display = 'none'; }
+function onPick(e) { addPick(pixelAt(e, S.size).hex, 'image'); }
+
+// ---- list editor
+$('#btnList').onclick = () => {
+  $('#listText').value = S.list.map(c => [c.name, c.code, c.cur].join(', ').replace(/(, )+$/,'')).join('\n');
+  $('#dlg').showModal();
+};
+$('#listSave').onclick = () => {
+  const rows = $('#listText').value.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+    const p = l.split(/\t|,/).map(s => s.trim());
+    let hex = '', code = '';
+    for (const s of p.slice(1)) { const h = normHex(s); if (/^#?[0-9a-fA-F]{6}$/.test(s) && h) hex = h; else if (s) code = s; }
+    return { name:p[0], code, cur:hex, prev:'' };
+  });
+  if (rows.length) { const keep = idOf(cur() || {}); S.list = rows; S.idx = Math.max(0, S.list.findIndex(c => idOf(c) === keep)); save(); render(); }
+};
+
+// ---- export
+function csv() {
+  const q = v => '"' + String(v).replace(/"/g,'""') + '"';
+  const head = ['number','name','code','current_hex','new_hex','n_picks','all_picks'];
+  const lines = S.list.map((c,i) => [i+1, c.name, c.code, c.cur, finalOf(c), picksOf(c).length, picksOf(c).map(p => p.hex).join(' ')].map(q).join(','));
+  return [head.join(','), ...lines].join('\n');
+}
+$('#btnDl').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv()], {type:'text/csv'}));
+  a.download = 'Lululemon_color_recheck_picks.csv'; a.click();
+};
+$('#btnCopy').onclick = async () => { try { await navigator.clipboard.writeText(csv()); $('#btnCopy').textContent = 'Copied'; setTimeout(() => $('#btnCopy').textContent = 'Copy CSV', 1200); } catch(e) { alert('Copy failed; use Download CSV.'); } };
+
+// ---- keyboard
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.metaKey || e.ctrlKey) return;
+  if (e.key === 'e' || e.key === 'E') { e.preventDefault(); eyedrop(); }
+  else if (e.key === 'z' || e.key === 'Z') undo();
+  else if (e.key === 'ArrowRight' || e.key === 'n') go(S.idx+1, true);
+  else if (e.key === 'ArrowLeft' || e.key === 'p') go(S.idx-1, true);
+  else if (e.key === 's' || e.key === 'S') openSearch();
+});
+
+if (!('EyeDropper' in window)) console.warn('EyeDropper not supported; use paste/drop.');
+render();
+</script>
+</body>
+</html>
