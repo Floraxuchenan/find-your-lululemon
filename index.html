@@ -149,6 +149,7 @@
   .tl-pops .tl-sugg .sel { margin-left:auto; color:#262626; } .tl-pops .tl-sugg .all { color:#262626; border-bottom:1px dashed #d8d1c4; border-radius:7px 7px 0 0; margin-bottom:3px; } .tl-pops .tl-sugg .none { padding:5px 7px; color:#9a948b; }
   .tl-pops .tl-sugg .shelfmark { margin-left:0; }
   .tl-pops .tl-clear { padding-left:14px; border-left:1px solid #d3cdc3; border-radius:0; }
+  .tl-pops .tl-clear, #swim .sw-head > button.sw-year { box-sizing:border-box; min-width:56px; text-align:left; justify-content:flex-start; }   /* same width, so the divider lines before Clear and Year line up */
   .tl-pops .tl-clear.off { visibility:hidden; }   /* nothing to clear: hidden, its place kept so the search box doesn't jump */
   #wsheet .ws-mode #clear.off { visibility:hidden; }
   #wsheet .ws-mode #m-all:has(+ #clear.off)::after { visibility:hidden; }   /* and the divider before it */
@@ -736,6 +737,22 @@
     /* size the circle from the VISIBLE height (as the script does); 100vh on a phone includes the area behind the browser bars */
     @supports (height:100dvh) { #palette { --c:max(260px, min(100vw, 100dvh - 350px)); } }
     #palette #chart { touch-action:none; }   /* a drag along the ring is a color sweep, not a page gesture */
+  }
+  @media (max-width:700px), (max-width:900px) and (min-height:500px), (max-aspect-ratio:6/5) {
+    /* timeline on a phone: no family chips (colors are picked on the Wheel or Word page); search + Clear fill one row */
+    #timeline .tl-legend .fchip, #timeline .tl-pops .tl-clear { display:none; }   /* picking and clearing happen on the Wheel or Word page */
+    #timeline .tl-legend { margin:4px 0 0; }
+    #timeline .tl-pops { margin-left:0; width:100%; gap:14px; }
+    #timeline .tl-pops .tl-search { flex:1; min-width:0; }
+    #timeline .tl-pops .tl-search input, #timeline .tl-pops .tl-search input:focus { width:100%; font-size:13px; }
+    #timeline .tl-pops .tl-sugg { left:0; right:auto; min-width:0; width:100%; box-sizing:border-box; }
+    #timeline .tl-pops .tl-pb { font-size:13px; }
+    #swim .sw-head { gap:6px 0; margin-top:-6px; }
+    #swim .sw-head b { flex-basis:100%; }   /* the count on its own line; sort, Comebacks Only and Year share the next */
+    #swim .sw-head > button.sw-cyc { margin-left:0; }
+    #swim .sw-head > button.sw-year { margin-left:auto; }
+    #swim #swscroll { touch-action:pan-y; }   /* sideways swipes slide the years */
+    #swim.pan-l #swscroll, #swim.pan-r #swscroll { cursor:grab; } #swim.panning, #swim.panning * { cursor:grabbing !important; user-select:none; }
   }
 </style>
 </head>
@@ -1617,9 +1634,12 @@ function renderTlTools(head) {
     addEventListener('keydown', e => { if (e.key === 'Escape') { d3.select('.tl-pop').classed('show', false); d3.selectAll('.tl-pops button').classed('open', false); } }); }
   const count = t => ringOrder.filter(s => inThemeS(t, s)).length;
   // find a color by name, right on the row; pick one and its lane comes up
-  colorSearch(bar, {onPick: s => { const add = !state.colors.has(s), had = !d3.select('#swim .swrow').empty(); toggleColor(s); syncTlPops(); if (add && had) setTimeout(() => jumpToLane(s), 300); },
+  const findOnly = () => true;   // the box only finds a color already in the timeline (picking happens on the Wheel or Word page)
+  const tlInp = colorSearch(bar, {pool: () => findOnly() ? d3.selectAll('#swim .swrow').data().map(d => d.s) : ringOrder, findOnly, keepOpen: () => !findOnly(),
+    onPick: s => { if (findOnly()) { jumpToLane(s); return; } const add = !state.colors.has(s), had = !d3.select('#swim .swrow').empty(); toggleColor(s); syncTlPops(); if (add && had) setTimeout(() => jumpToLane(s), 300); },
     onAll: list => { list.forEach(s => state.colors.add(s)); styleAll(); updatePanel(); syncTlPops(); }});
   // Year: only the colors listed that year, zoomed into it (works on its own too)
+  if (findOnly()) tlInp.attr('placeholder', 'Find in timeline…').attr('aria-label', 'Find a color in the timeline');
   bar.append('button').attr('type', 'button').attr('class', 'tl-pb tl-clear').text('Clear').attr('title', 'Unpick everything').on('click', clearEverything);
   renderTlTools.openYear = btn => open('year', btn, p => {
     const y0 = RT_YEARS[0], y1 = RT_YEARS.at(-1), wrap = p.append('div').attr('class', 'pp-yslide w-ctl');
@@ -1637,7 +1657,7 @@ function renderTlTools(head) {
   syncTlPops();
 }
 // a "Find a color…" box: suggestions drop down as you type (name, or a hex like #d98684); ↑/↓ + Enter work too
-function colorSearch(parent, {onPick, onAll, onHex, cls = '', keepOpen = () => true}) {
+function colorSearch(parent, {onPick, onAll, onHex, cls = '', keepOpen = () => true, pool = () => ringOrder, findOnly = () => false}) {
   const sw = parent.append('div').attr('class', 'tl-search ' + cls);
   const inp = sw.append('input').attr('type', 'search').attr('placeholder', 'Search a color…').attr('aria-label', 'Find a color by name').attr('autocomplete', 'off').attr('spellcheck', 'false');
   const dd = sw.append('div').attr('class', 'tl-sugg');
@@ -1650,16 +1670,16 @@ function colorSearch(parent, {onPick, onAll, onHex, cls = '', keepOpen = () => t
     if (!q) { hits = []; hide(); return; }
     const hx = null;   // no #hex: only colors lululemon actually named
     if (hx) dd.append('div').attr('class', 'it all').html(`<span class="sw" style="background:${hx}"></span>Go to ${hx}`).on('mousedown', e => { e.preventDefault(); onHex(hx); hide(); inp.node().blur(); });
-    hits = ringOrder.filter(s => s.name.toLowerCase().includes(q)).sort((a, b) => (b.name.toLowerCase().startsWith(q) - a.name.toLowerCase().startsWith(q)) || a.name.localeCompare(b.name));
+    hits = pool().filter(s => s.name.toLowerCase().includes(q)).sort((a, b) => (b.name.toLowerCase().startsWith(q) - a.name.toLowerCase().startsWith(q)) || a.name.localeCompare(b.name));
     const egg = EGGS[q] && EGGS[q][0];   // a hidden name: only the full word brings it up
     if (egg) dd.append('div').attr('class', 'it egg').html('<svg class="egg-star" viewBox="0 0 16 16"><polygon points="8.00,0.40 10.20,4.19 14.58,4.20 12.40,8.00 14.58,11.80 10.20,11.81 8.00,15.60 5.80,11.81 1.42,11.80 3.60,8.00 1.42,4.20 5.80,4.19" fill="#1a1a1a"/></svg>' + egg).on('mousedown', e => { e.preventDefault(); const r = e.currentTarget.getBoundingClientRect(); hide(); inp.property('value', ''); inp.node().blur(); (q === 'megan' ? fireworks : confetti)(r.left + 20, r.top + r.height / 2, q); });
-    if (!hits.length && !hx && !egg) dd.append('div').attr('class', 'none').text('No color by that name');
+    if (!hits.length && !hx && !egg) dd.append('div').attr('class', 'none').text(findOnly() ? (d3.select('#swim .swrow').empty() ? 'Pick colors on the Wheel or Word page first' : 'Not in this timeline') : 'No color by that name');
     dd.selectAll('div.one').data(hits.slice(0, 40)).join('div').attr('class', 'it one')
       .classed('on', s => state.colors.has(s))
-      .html(s => `<span class="sw" style="background:${s.hex}"></span><span>${s.name}</span>${s.shelf ? '<span class="shelfmark"></span>' : ''}${state.colors.has(s) ? '<span class="sel">✓</span>' : '<span class="add">+</span>'}`)
+      .html(s => `<span class="sw" style="background:${s.hex}"></span><span>${s.name}</span>${s.shelf ? '<span class="shelfmark"></span>' : ''}${findOnly() ? '' : state.colors.has(s) ? '<span class="sel">✓</span>' : '<span class="add">+</span>'}`)
       .on('mousedown', (e, s) => { e.preventDefault(); const k = act; onPick(s);
         if (keepOpen()) { show(); act = k; dd.selectAll('div.it').classed('act', (d, j) => j === act); } else { hide(); inp.property('value', ''); inp.node().blur(); } });   // stays open: pick another to add it too
-    if (hits.length > 1 && onAll) dd.append('div').attr('class', 'it all last').text(`Select all ${hits.length}`).on('mousedown', e => { e.preventDefault(); onAll(hits); hide(); });   // last, so Enter takes the best match
+    if (hits.length > 1 && onAll && !findOnly()) dd.append('div').attr('class', 'it all last').text(`Select all ${hits.length}`).on('mousedown', e => { e.preventDefault(); onAll(hits); hide(); });   // last, so Enter takes the best match
     dd.selectAll('div.it').classed('act', (d, k) => k === act); dd.classed('show', true); };
   inp.on('input', () => { whisper.node().getAnimations().forEach(a => a.cancel()); show(); }).on('focus', () => { wink(); show(); }).on('blur', () => setTimeout(hide, 120))
     .on('keydown', e => { const items = dd.selectAll('div.it').nodes();
@@ -1802,13 +1822,13 @@ function drawTimeline() {
   d3.select('#tl-title').text(series.length ? series.map(s => s.name).join(' + ') : 'Monthly listings by year');
   const svg = ringEl.append('svg').attr('width', S).attr('height', S);
   if (!series.length) {
-    ['Click a hue family on the color ring,', 'or a family chip above, to see its', 'monthly listings by year here.'].forEach((t, i) => svg.append('text').attr('x', S / 2).attr('y', S / 2 - 14 * K + i * 18 * K).attr('text-anchor', 'middle').attr('font-size', 12 * K).attr('fill', '#888').text(t));
+    (isPhone() ? ['Pick colors on the Wheel or Word page', 'to see their monthly listings', 'by year here.'] : ['Click a hue family on the color ring,', 'or a family chip above, to see its', 'monthly listings by year here.']).forEach((t, i) => svg.append('text').attr('x', S / 2).attr('y', S / 2 - 14 * K + i * 18 * K).attr('text-anchor', 'middle').attr('font-size', 12 * K).attr('fill', '#888').text(t));
     if (oldHead.length) {   // Clear: the count, the sort buttons and the years fade up and out while the lanes slide away
       swEl.style('position', 'relative'); const box = swEl.append('div').attr('class', 'sw-fadebox').style('position', 'absolute').style('inset', '0 0 auto 0').style('pointer-events', 'none').node();
       oldHead.forEach(({c, x, y, w}) => { c.style.position = 'absolute'; c.style.left = x + 'px'; c.style.top = y + 'px'; c.style.width = w + 'px'; c.style.margin = '0'; box.appendChild(c); });
       oldHead.forEach(({c}, k) => c.animate([{opacity: 1, transform: 'none'}, {opacity: 0, transform: 'translateY(-6px)'}], {duration: 380, delay: 150 + k * 80, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards', id: 'soft'}));   // goes with the last lanes
       setTimeout(() => box.remove(), 150 + oldHead.length * 80 + 400); }
-    const note = swEl.append('div').attr('class', 'sw-note').style('margin-top', '10px').text('Pick something...');
+    const note = swEl.append('div').attr('class', 'sw-note').style('margin-top', '10px').text(isPhone() ? 'Pick colors on the Wheel or Word page to see their timeline.' : 'Pick something...');
     if (leaving) drawTimeline.noteAt = performance.now() + 220 + Math.min(380, leaving.length * 14);   // after the lanes have slid away
     const wait = (drawTimeline.noteAt || 0) - performance.now();
     if (wait > 0) note.node().animate([{opacity: 0}, {opacity: 1}], {duration: 360, delay: wait, easing: 'ease-out', fill: 'backwards', id: 'soft'});
@@ -1904,7 +1924,11 @@ function drawTimeline() {
   const first = d3.min(allRows, r => r.ms[0]), last = d3.max(allRows, r => r.ms.at(-1));
   const tm0 = first === undefined ? 0 : Math.max(0, first - mMon(first)), tm1 = last === undefined ? NMONTHS : Math.min(NMONTHS, last + 1);   // from January of the first year with data to the last listed month
   const zY = state.swZoom, z0 = zY != null ? (zY - MONTH0[0]) * 12 - (MONTH0[1] - 1) : null;   // zoomed: just one year, January to December
-  const x = d3.scaleLinear().domain(zY != null ? [z0, z0 + 12] : [tm0, tm1]).range([lw, W - rw]);
+  const PW = W - rw - lw, PAN_M = 60, panOn = isPhone() && zY == null && tm1 - tm0 > PAN_M + 6;   // phone: about 5 years fit across; swipe sideways for the rest
+  const fullW = panOn ? PW * (tm1 - tm0) / PAN_M : PW;
+  const x = d3.scaleLinear().domain(zY != null ? [z0, z0 + 12] : [tm0, tm1]).range([lw, lw + fullW]);
+  const panMax = fullW - PW; let P = 0;
+  if (panOn) { const m = state.swPanM ?? tm1 - PAN_M; P = Math.max(0, Math.min(panMax, x(m) - lw)); }
   swEl.classed('zoomed', zY != null);
   const x24a = Math.max(lw, x(d3.range(NMONTHS).find(i => mYear(i) === 2024))), x24b = Math.min(W - rw, x(d3.range(NMONTHS).filter(i => mYear(i) === 2024).at(-1) + 1));
   // full names: one line if it fits, otherwise two lines on a taller row (never truncated)
@@ -1925,7 +1949,7 @@ function drawTimeline() {
   });
   const swH = yAcc;
   const ax = swEl.append('svg').attr('width', W).attr('height', 20);
-  const ys = Math.max(1, Math.round((mYear(tm1 - 1) - mYear(tm0)) / 7)), yearTicks = d3.range(mYear(tm0), mYear(Math.max(tm0, tm1 - 1)) + 1, ys);   // about 7 year labels, whatever the span
+  const ys = panOn ? 1 : Math.max(1, Math.round((mYear(tm1 - 1) - mYear(tm0)) / 7)), yearTicks = d3.range(mYear(tm0), mYear(Math.max(tm0, tm1 - 1)) + 1, ys);   // about 7 year labels, whatever the span
   if (zY != null) MN.forEach((mn, k) => ax.append('text').attr('x', x(z0 + k + .5)).attr('y', 14).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', k ? '#888' : '#262626').attr('font-weight', k ? null : 700).text(k ? mn : `${mn} ${zY}`));
   else for (const y of yearTicks) { const i = (y - MONTH0[0]) * 12 - (MONTH0[1] - 1); if (i >= tm0 && i <= tm1) ax.append('text').attr('x', x(i)).attr('y', 14).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', '#888').text(y); }
   const sc = swEl.append('div').attr('id', 'swscroll'), sv = sc.append('svg').attr('width', W).attr('height', Math.max(1, swH) + 20);
@@ -1935,7 +1959,7 @@ function drawTimeline() {
   // (the grey band over 2024 is off for now: we may still find complete 2024 data)
   if (zY != null) d3.range(13).forEach(k => sv.append('line').attr('class', 'swgrid').attr('x1', x(z0 + k)).attr('x2', x(z0 + k)).attr('y1', 0).attr('y2', swH + 20).attr('stroke', '#eee'));
   else for (const y of yearTicks) { const i = (y - MONTH0[0]) * 12 - (MONTH0[1] - 1); if (i >= tm0 && i <= tm1) sv.append('line').attr('x1', x(i)).attr('x2', x(i)).attr('y1', 0).attr('y2', swH + 20).attr('stroke', '#eee'); }
-  const bw = Math.max(1.5, x(1) - x(0)); drawTimeline.lastX = x;
+  const bw = Math.max(1.5, x(1) - x(0)); drawTimeline.lastX = panOn ? Object.assign(v => x(v) - P, {invert: px => x.invert(px + P)}) : x;
   sv.append('clipPath').attr('id', 'swclip').append('rect').attr('x', lw - 5).attr('y', -200).attr('width', W - rw - lw + 19).attr('height', 400);   // lanes and dots stay inside the plot (zoomed in, the rest of the years slide out of view)
   const laneTip = (e, d) => { if (d.none) { tip.html(`<span class="sw" style="background:${d.s.hex}"></span><b>${d.s.name}</b><br><span class="dim">No listing data</span>`).style('display', 'block'); moveTip(e); return; }
     const i = Math.round(x.invert(d3.pointer(e, sv.node())[0]) - .5), c = d.cnt.get(i);
@@ -1975,7 +1999,7 @@ function drawTimeline() {
   rg.each(function (d) { if (state.swMarked.has(d.s.i)) markLane(d3.select(this), d, false); });
   rg.on('dblclick', (e, d) => { if (!(e.target.closest && e.target.closest('text'))) return; e.preventDefault(); window.getSelection && window.getSelection().removeAllRanges();
     const row = d3.select(e.currentTarget); if (state.swMarked.has(d.s.i)) { state.swMarked.delete(d.s.i); unmarkLane(row); } else { state.swMarked.add(d.s.i); markLane(row, d, true); } });
-  rg.insert('g', 'text').attr('class', 'swflash').attr('opacity', 0);   // the jump-to-lane flash: a hand-drawn marker swipe behind the name, built when it fires (text must be laid out)
+  rg.insert('g', 'text').attr('class', 'swflash').attr('opacity', 0);   // the jump-to-lane flash: a hand-drawn marker band across the lane, built when it fires (text must be laid out)
   rg.filter(d => !d.none).append('path').attr('d', d => { const x1 = x(d.ms[0]), x2 = x(d.ms.at(-1)) + bw, y = d.h / 2 - 1; return x2 - x1 > 12 ? wobbleLine(x1, y, x2, y, d.s.i % 23 + 1, 1.3) : `M${x1},${y}L${x2},${y}`; })   // a hand-drawn lane line
     .attr('fill', 'none').attr('stroke', d => d.s.hex).attr('stroke-opacity', .8).attr('stroke-width', 1.8).attr('stroke-linecap', 'round').attr('class', 'swlane').attr('clip-path', 'url(#swclip)');
   rg.each(function (d) { const row = this, gr = d3.select(this).append('g').attr('clip-path', 'url(#swclip)'), ink = d3.color(d.s.hex).darker(.7).formatHex();   // hand-drawn blobs of the color, with a sketchy ring of a darker shade
@@ -1988,6 +2012,28 @@ function drawTimeline() {
       inner.append('circle').attr('r', Math.max(r, 5)).attr('fill', 'transparent');   // an easy-to-hit target even for tiny dots
       inner.append('path').attr('d', sketchLoop(r, sd, sd % 6, 0)).attr('fill', d.s.hex).attr('fill-opacity', .85);
       if (r > 2.6) inner.append('path').attr('d', sketchLoop(r * 1.02, sd + 3, sd % 5, .4)).attr('fill', 'none').attr('stroke', ink).attr('stroke-width', .7).attr('stroke-opacity', .8).attr('stroke-linecap', 'round'); }); });
+  if (panOn) {   // phone: everything on the time axis goes into sliding groups, clipped to the plot; a sideways swipe moves them (no redraw)
+    const cpg = sv.append('clipPath').attr('id', 'swclipg').append('rect').attr('x', lw - 5).attr('y', 0).attr('width', PW + 19).attr('height', swH + 20);
+    ax.append('clipPath').attr('id', 'swclipa').append('rect').attr('x', lw - 18).attr('y', 0).attr('width', PW + 36).attr('height', 20);
+    const wrap = (host, clip, nodes, cls) => { const g = host.insert('g', ':first-child').attr('clip-path', `url(#${clip})`).append('g').attr('class', 'swpan ' + cls); nodes.forEach(n => g.node().appendChild(n)); return g; };
+    wrap(sv, 'swclipg', sv.selectAll(':scope > line').nodes().filter(n => !n.classList.contains('swpinsep')), 'swpan-grid');
+    wrap(ax, 'swclipa', ax.selectAll(':scope > text').nodes(), 'swpan-axis');
+    rg.each(function () { const row = d3.select(this), g = row.append('g').attr('clip-path', 'url(#swclip)').append('g').attr('class', 'swpan');
+      row.selectAll(':scope > path.swlane, :scope > g[clip-path="url(#swclip)"]').each(function () { if (this === g.node().parentNode) return; this.removeAttribute('clip-path'); g.node().appendChild(this); }); });
+    const setPan = (v, save) => { P = Math.max(0, Math.min(panMax, v)); swEl.selectAll('.swpan').attr('transform', `translate(${-P},0)`);
+      ax.selectAll('.swpan-axis text').attr('opacity', function () { const X = +this.getAttribute('x') - P; return X < lw + 4 || X > lw + PW + 4 ? 0 : 1; });   // no year label cut in half at either edge
+      if (save) state.swPanM = x.invert(lw + P); swEl.classed('pan-l', P > 1).classed('pan-r', P < panMax - 1); };
+    setPan(P, false); drawTimeline.setPan = setPan; drawTimeline.panX = v => x(v) - lw; drawTimeline.panW = PW;
+    let drag = null;
+    swEl.on('pointerdown.pan', e => { if (e.button > 0 || e.target.closest('button, input, .sw-head, .sw-pin')) return; drag = {x0: e.clientX, y0: e.clientY, p0: P, on: false, id: e.pointerId}; })   // finger, or a mouse drag in a narrow laptop window
+      .on('pointermove.pan', e => { if (!drag) return; const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+        if (!drag.on) { if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { drag = null; return; } if (Math.abs(dx) < 8) return; drag.on = true; swEl.classed('panning', true); try { swEl.node().setPointerCapture(drag.id); } catch (_) {} }
+        e.preventDefault(); setPan(drag.p0 - dx, true); })
+      .on('pointerup.pan pointercancel.pan', () => { if (drag && drag.on) { swEl.classed('panning', false); drawTimeline.panClick = performance.now(); } drag = null; })
+      .on('click.pan', e => { if (performance.now() - (drawTimeline.panClick || 0) < 250) { e.stopPropagation(); e.preventDefault(); } }, true)   // the click that ends a drag doesn't zoom into a year
+      .on('wheel.pan', e => { const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.shiftKey ? e.deltaY : 0; if (!d) return;   // trackpad sideways, or Shift + wheel
+        e.preventDefault(); setPan(P + d, true); }, {passive: false});
+  } else { drawTimeline.setPan = null; swEl.on('.pan', null).classed('pan-l pan-r', false); }
   if (prevY) {
     const keep = new Set(rows.map(d => d.s.i)), gone = [...prevY.keys()].filter(i => !keep.has(i)), wasGone = gone.length > 0;
     if (oldLay && wasGone) {   // lanes that drop out slide off to the side, one after another; everything else on the copy is hidden
@@ -3028,31 +3074,28 @@ function jumpToLane(s, more = []) {   // scroll to s's lane and mark it (and the
   if (row.empty() && state.swMode === 'back') { state.swMode = 'all'; drawTimeline(); row = find(); }   // "comebacks only" was hiding it
   if (row.empty()) return;
   const others = more.filter(m => m !== s).map(m => d3.selectAll('#swim .swrow').filter(d => d.s === m)).filter(r => !r.empty());
+  if (drawTimeline.setPan) { const d = row.datum(); if (d.ms.length) { const a = drawTimeline.panX(d.ms[0]), b = drawTimeline.panX(d.ms.at(-1) + 1), W = drawTimeline.panW;   // phone: slide the years so its listings are in view
+    drawTimeline.setPan(b - a <= W ? (a + b - W) / 2 : b - W, true); } }
   const el = row.node(), scroller = [document.getElementById('main'), document.scrollingElement].find(n => n && n.scrollHeight > n.clientHeight + 1);
   let done = false;
   const flash = () => { if (done) return; done = true; if (scroller) scroller.removeEventListener('scrollend', flash);
     [row, ...others].forEach(row => {
     const fg = row.select('.swflash').interrupt().attr('opacity', 1), d = row.datum();
     fg.selectAll('path').remove();
-    row.select('text').selectAll('tspan').each(function (l, k) { const b = this.getBBox(); if (!b.width) return;   // one marker stroke per text line
-      const x1 = b.x - 4, x2 = b.x + b.width + 3, y = b.y + b.height * .6, h = b.height, sd = d.s.i * 13 + k;
-      const hc = d3.hcl(d.s.hex); hc.l = Math.max(hc.l, 74); hc.c = Math.max(Math.min(hc.c, 60), 26);   // dark colors get a light highlighter tint of the same hue, so the name stays readable
-      const mk = hc.formatHex();
-      [[0, .92, .4, -.3], [1, .62, -.3, .5]].forEach(([q, wf, a, c]) =>   // two overlapping passes, slightly tilted, flat chisel ends: a real marker swipe
-        fg.append('path').attr('d', wobbleLine(x1 + q * 3, y + a, x2 - q * 2, y + c, sd % 23 + 1 + q * 5, 1.1))
-          .attr('fill', 'none').attr('stroke', mk).attr('stroke-opacity', .85).attr('stroke-width', h * wf * 1.15).attr('stroke-linecap', 'butt').attr('stroke-linejoin', 'round').style('mix-blend-mode', 'multiply')); });   // the marker swipes across the name like a pen, holds, then fades
+    {   // a marker band right across the lane, name to the end of the years (like a double-click mark), that swipes on, holds, then fades
+      const ts = row.selectAll('text tspan').nodes(); let w = 0; ts.forEach(t => { w = Math.max(w, t.getComputedTextLength()); });
+      const x1 = drawTimeline.lw - 11 - w - (d.s.shelf ? 14 : 6), x2 = drawTimeline.markEnd, y = d.h / 2 - 1, h = Math.max(14, d.h - 4), sd = d.s.i * 13;
+      const hc = d3.hcl(d.s.hex); hc.l = Math.max(hc.l, 78); hc.c = Math.max(Math.min(hc.c, 58), 24); const mk = hc.formatHex();
+      [[0, .95, .5, -.4], [1, .6, -.6, .6]].forEach(([q, wf, a, c]) =>
+        fg.append('path').attr('d', wobbleLine(x1 + q * 4, y + a, x2 - q * 6, y + c, sd % 23 + 1 + q * 5, 1.4))
+          .attr('fill', 'none').attr('stroke', mk).attr('stroke-opacity', .6).attr('stroke-width', h * wf).attr('stroke-linecap', 'butt').attr('stroke-linejoin', 'round').style('mix-blend-mode', 'multiply')); }
     fg.selectAll('path').each(function (p, k) { const L = this.getTotalLength();
       d3.select(this).interrupt().attr('stroke-dasharray', `${L} ${L}`).attr('stroke-dashoffset', L)
-        .transition().delay(150 + k * 220).duration(360).ease(d3.easeCubicOut).attr('stroke-dashoffset', 0); });
-    fg.transition().delay(2600).duration(1100).attr('opacity', 0);
-    const ln = row.select('path.swlane').node(), w0 = ln ? +ln.getAttribute('stroke-width') : 1.8;   // the lane itself: its line swells, its dots pulse one after another
-    if (ln) ln.animate([{strokeWidth: w0, strokeOpacity: .8}, {strokeWidth: w0 * 2.6, strokeOpacity: 1, offset: .25}, {strokeWidth: w0 * 2.6, strokeOpacity: 1, offset: .75}, {strokeWidth: w0, strokeOpacity: .8}], {duration: 2400, delay: 150, easing: 'ease-in-out', id: 'soft'});
-    const dn = row.selectAll('g.swdot').nodes(), dx = dn.map(n => +n.getAttribute('data-x')), a0 = Math.min(...dx), a1 = Math.max(a0 + 1, ...dx);
-    dn.forEach((n, j) => { const inner = n.querySelector('.swdot-in'); if (!inner) return; inner.style.transformBox = 'view-box'; inner.style.transformOrigin = '0px 0px';
-      inner.animate([{transform: 'scale(1)'}, {transform: 'scale(1.6)', offset: .4}, {transform: 'scale(1)'}], {duration: 520, delay: 250 + (dx[j] - a0) / (a1 - a0) * 900, easing: 'ease-out', id: 'soft'}); }); }); };
+        .transition().delay(k * 80).duration(260 + Math.min(220, L * .15)).ease(d3.easeCubicOut).attr('stroke-dashoffset', 0); });
+    fg.transition().delay(1700).duration(600).attr('opacity', 0); }); };   // (the lane's line and dots stay still)
   if (scroller) scroller.addEventListener('scrollend', flash, {once: true});
   el.scrollIntoView({behavior: 'smooth', block: 'center'});
-  setTimeout(flash, 900);   // fallback where scrollend is missing, or when nothing needed to scroll
+  setTimeout(flash, 550);   // fallback where scrollend is missing, or when nothing needed to scroll
 }
 
 // ---------- tooltips ----------
