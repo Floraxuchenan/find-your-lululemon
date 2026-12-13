@@ -1,10 +1,10 @@
 ﻿word,color_names_using_it,themes
 multi,251,
-heathered,173,Texture & fabric
+heathered,176,Texture & fabric
 blue,133,
-pink,76,
-green,70,
-grey,64,
+pink,77,
+green,71,
+grey,65,
 camo,48,Military & utility
 red,38,
 black,37,
@@ -13,32 +13,33 @@ dark,27,Dark & moody
 light,26,
 deep,26,Dark & moody
 white,24,
+orange,22,
 rose,22,Flowers & garden; Romantic & flirty
-orange,21,
 brown,21,
 teal,18,
 floral,17,Flowers & garden
 yellow,17,
+dust,16,Desert & earth
 mint,16,Winter & ice
 heritage,16,Retro & heritage
-dust,15,Desert & earth
 lavender,15,Flowers & garden; Calm & zen
+silver,14,Metals
+tone,14,
 365,14,
-silver,13,Metals
 grape,13,Fruit & berries
 sea,13,Ocean & water
 misty,13,Sky & weather
-tone,12,
 coal,12,Stone & concrete; Dark & moody
 mauve,11,Muted & dusty
 glow,10,Sun & fire; Shimmer & shine
 coral,10,Ocean & water; Tropical & beach
+tan,10,Desert & earth
 lilac,10,Flowers & garden; Soft & pastel
 haze,9,Sky & weather
 plum,9,Fruit & berries
+ivory,9,Soft & pastel
 lemon,9,Fruit & berries
 rock,9,Desert & earth; Stone & concrete
-tan,9,Desert & earth
 ice,9,Winter & ice
 wild,9,Animals & wildlife; Outdoors & adventure
 gold,8,Metals; Luxe & regal
@@ -47,7 +48,6 @@ gravel,8,Desert & earth; Stone & concrete
 mist,8,Sky & weather
 night,8,Night & cosmos; Dark & moody
 twill,8,Texture & fabric
-ivory,8,Soft & pastel
 leopard,8,Animals & wildlife; Animal print
 wash,8,Tie-dye & wash
 navy,8,Military & utility
@@ -55,11 +55,13 @@ indigo,8,
 magenta,8,Bold & electric
 dusty,8,Desert & earth; Muted & dusty
 highlight,8,Bold & electric; Shimmer & shine
+smoky,8,Muted & dusty; Dark & moody
 city,7,Places & travel
 breeze,7,Sky & weather
 berry,7,Fruit & berries
 mini,7,
 clay,7,Desert & earth; Stone & concrete
+forest,7,Forest & greenery
 desert,7,Desert & earth
 oasis,7,Desert & earth; Calm & zen
 olive,7,Forest & greenery; Fruit & berries; Military & utility
@@ -69,7 +71,6 @@ starlight,7,Night & cosmos
 peach,7,Fruit & berries
 blossom,7,Flowers & garden
 raspberry,7,Fruit & berries
-smoky,7,Muted & dusty; Dark & moody
 tide,7,Ocean & water; Calm & zen
 alpine,6,Winter & ice; Outdoors & adventure; Places & travel
 copper,6,Autumn & harvest; Metals
@@ -80,12 +81,12 @@ warm,6,Sun & fire
 lime,6,Fruit & berries; Bold & electric
 violet,6,Flowers & garden
 print,6,
-forest,6,Forest & greenery
 shadow,6,Dark & moody
 jade,6,Gems & jewels
 spray,6,Ocean & water
 medium,6,
 lux,6,Luxe & regal
+soft,6,Soft & pastel
 vintage,6,Retro & heritage
 dot,6,Dots & spots
 marble,6,Stone & concrete; Abstract & artsy
@@ -106,11 +107,11 @@ sage,5,Forest & greenery; Calm & zen
 core,5,
 merlot,5,Wine & drinks
 ash,5,Stone & concrete; Muted & dusty
-soft,5,Soft & pastel
 pastel,5,Soft & pastel
 meadow,5,Forest & greenery; Flowers & garden
 primal,5,Animals & wildlife; Outdoors & adventure
 pow,5,Bold & electric
+velvet,4,Luxe & regal; Texture & fabric
 chrome,4,Metals; Futuristic & digital
 arctic,4,Winter & ice
 reflective,4,Shimmer & shine
@@ -147,6 +148,7 @@ vapor,4,Sky & weather
 ink,4,Dark & moody
 midnight,4,Night & cosmos; Dark & moody
 moss,4,Forest & greenery
+onyx,4,Gems & jewels; Dark & moody
 bloom,4,Flowers & garden
 psychedelic,4,Bold & electric; Playful & festive; Abstract & artsy
 stencil,4,Abstract & artsy
@@ -155,7 +157,6 @@ chianti,3,Wine & drinks
 adobe,3,Desert & earth
 butter,3,Sweets & dessert
 amber,3,Sun & fire; Autumn & harvest; Gems & jewels
-velvet,3,Luxe & regal; Texture & fabric
 antique,3,Retro & heritage
 asphalt,3,Stone & concrete
 autumn,3,Autumn & harvest
@@ -166,6 +167,7 @@ lagoon,3,Ocean & water; Tropical & beach
 quartz,3,Gems & jewels
 tropics,3,Tropical & beach
 willow,3,Forest & greenery
+rumble,3,Sky & weather
 brier,3,Forest & greenery
 bronze,3,Metals
 cast,3,
@@ -183,6 +185,7 @@ contour,3,
 crunch,3,Texture & fabric
 dream,3,Soft & pastel; Dreamy & magical
 cassis,3,Fruit & berries; Wine & drinks
+cypress,3,Forest & greenery
 dazed,3,Dreamy & magical
 deco,3,Retro & heritage; Luxe & regal
 ruby,3,Gems & jewels
@@ -200,6 +203,7 @@ pace,3,Sport & active
 very,3,
 vista,3,Sky & weather; Outdoors & adventure
 iron,3,Metals
+punch,3,Tropical & beach; Wine & drinks; Playful & festive
 smoke,3,Sky & weather; Dark & moody
 peony,3,Flowers & garden
 rhino,3,Animals & wildlife
@@ -220,7 +224,7 @@ le,3,
 tigre,3,Animals & wildlife; Animal print
 max,3,
 muse,3,Dreamy & magical
-onyx,3,Gems & jewels; Dark & moody
+moonlit,3,Night & cosmos
 paint,3,
 sonic,3,Futuristic & digital
 water,3,Ocean & water
@@ -259,7 +263,6 @@ bone,2,Muted & dusty
 bordeaux,2,Wine & drinks
 drama,2,Bold & electric
 tea,2,"Coffee, tea & spice"
-rumble,2,Sky & weather
 soda,2,Sweets & dessert; Wine & drinks
 swan,2,Ocean & water; Animals & wildlife
 burnt,2,Autumn & harvest
@@ -285,7 +288,6 @@ crispin,2,
 crest,2,Outdoors & adventure
 pipe,2,
 citrus,2,Tropical & beach; Fruit & berries
-cypress,2,Forest & greenery
 daisy,2,Flowers & garden
 date,2,
 delicate,2,Soft & pastel
@@ -311,6 +313,8 @@ flux,2,
 finch,2,Animals & wildlife
 burst,2,
 florid,2,Flowers & garden
+flamingo,2,Tropical & beach; Animals & wildlife
+fun,2,Playful & festive
 faint,2,Soft & pastel
 foam,2,Ocean & water
 future,2,Futuristic & digital
@@ -325,7 +329,6 @@ galactic,2,Night & cosmos; Futuristic & digital
 spice,2,"Coffee, tea & spice"
 glaze,2,Shimmer & shine
 fern,2,Forest & greenery
-punch,2,Tropical & beach; Wine & drinks; Playful & festive
 thistle,2,Forest & greenery
 jasper,2,Gems & jewels
 gator,2,Animals & wildlife
@@ -390,7 +393,6 @@ meadowsweet,2,Forest & greenery
 mirrorify,2,Shimmer & shine
 mellow,2,Soft & pastel; Calm & zen
 melon,2,Tropical & beach; Fruit & berries
-moonlit,2,Night & cosmos
 shell,2,Ocean & water; Tropical & beach
 natural,2,Desert & earth; Muted & dusty
 nocturnal,2,Night & cosmos
@@ -424,11 +426,15 @@ sour,2,
 salt,2,Ocean & water
 speed,2,Sport & active
 bluebell,2,Flowers & garden
+sapphire,2,Gems & jewels
+sprint,2,Sport & active
 thermal,2,Texture & fabric
 trench,2,Outdoors & adventure; Military & utility
 transverse,2,Stripes & lines
+uptown,2,Places & travel
 variegated,2,Abstract & artsy
 thing,2,
+pinecone,2,
 8042,1,
 c,1,
 pantone,1,
@@ -821,6 +827,7 @@ rosewood,1,Forest & greenery
 dye,1,Tie-dye & wash
 radial,1,Geometric
 tie,1,Tie-dye & wash
+crumble,1,Sweets & dessert
 river,1,Ocean & water
 riverside,1,Ocean & water
 royal,1,Luxe & regal
@@ -838,6 +845,7 @@ focus,1,
 splatter,1,Dots & spots; Abstract & artsy
 stony,1,Desert & earth; Stone & concrete
 shale,1,Stone & concrete
+shallot,1,
 shark,1,Ocean & water; Animals & wildlife
 singapore,1,Places & travel
 sky,1,Sky & weather
@@ -877,6 +885,7 @@ tempest,1,Sky & weather
 tofino,1,Ocean & water; Places & travel
 thunder,1,Sky & weather
 terrazzo,1,Stone & concrete; Geometric
+toasted,1,"Autumn & harvest; Coffee, tea & spice"
 toothpaste,1,
 topography,1,Desert & earth
 taupetastic,1,
@@ -916,8 +925,6 @@ seafoam,1,
 taffy,1,Sweets & dessert
 perfect,1,
 trail,1,
-uptown,1,Places & travel
-pinecone,1,
 oceanic,1,Ocean & water
 twig,1,Forest & greenery
 starburst,1,Night & cosmos; Bold & electric
