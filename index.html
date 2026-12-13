@@ -76,7 +76,7 @@
   #sources b { width:100%; color:#6b665f; font-size:11px; text-transform:uppercase; letter-spacing:.08em; margin-bottom:2px; }
   #sources a { color:inherit; }
   /* ring timeline: a full-screen popup on the same paper */
-  #sweepchip { position:fixed; z-index:60; font:inherit; font-weight:600; font-size:calc(12px * var(--ui, 1)); padding:4px 12px; border:1px solid #262626; border-radius:14px; background:#faf9f6; color:#262626; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.15); }
+  #sweepchip { position:absolute; z-index:60; white-space:nowrap; font:inherit; font-weight:600; font-size:calc(12px * var(--ui, 1)); padding:4px 12px; border:1px solid #262626; border-radius:14px; background:#faf9f6; color:#262626; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.15); }
   #sweepchip:hover { background:#262626; color:#faf9f6; }
   #chart svg .slice { user-select:none; -webkit-user-select:none; }
   #ringpop { position:fixed; inset:0; z-index:40; display:none; background:#faf9f6; overflow:auto; font-weight:600; }
@@ -2849,9 +2849,10 @@ function showSweepChip(x, y, added) {
   b.textContent = `Unpick the ${added.size} dragged color${added.size > 1 ? 's' : ''} \u00d7`;
   b.addEventListener('pointerdown', e => e.stopPropagation());
   b.addEventListener('click', () => { added.forEach(c => state.colors.delete(c)); hideSweepChip(); styleAll(); updatePanel(); });
-  document.body.appendChild(b); sweepChip = b;
-  const r = b.getBoundingClientRect();
-  b.style.left = Math.max(8, Math.min(innerWidth - r.width - 8, x + 14)) + 'px'; b.style.top = Math.max(8, Math.min(innerHeight - r.height - 8, y + 14)) + 'px';
+  const host = document.getElementById('palette');   // inside the Word view's section, so it scrolls away with the Word view instead of floating over the timeline
+  host.appendChild(b); sweepChip = b;
+  const r = b.getBoundingClientRect(), h = host.getBoundingClientRect();
+  b.style.left = (Math.max(8, Math.min(innerWidth - r.width - 8, x + 14)) - h.left) + 'px'; b.style.top = (Math.max(8, Math.min(innerHeight - r.height - 8, y + 14)) - h.top) + 'px';
 }
 addEventListener('pointerdown', e => {   // a press with no color under it, but on the ring's edge or in a gap of the ring, starts a sweep too
   if (sweep || e.button !== 0 || stageView !== 'words' || !gHit || !e.target.closest('#chart') || e.target.closest('.slice, g.word')) return;
