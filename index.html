@@ -12,6 +12,7 @@
 <script src="js/products.js"></script>
 <script src="js/shop.js"></script>
 <style>
+  html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }   /* iPhone: never enlarge text on its own */
   :root { --bg:#f5f3ef; --ink:#262626; --muted:#77736c; --line:#ddd8cf; }
   * { box-sizing: border-box; }
   html, body { margin:0; height:100%; background:var(--bg); color:var(--ink);
@@ -725,6 +726,7 @@
     #palette:not(.words) #chart { display:none; }
     #palette .pal-under { position:static; width:auto; height:44px; padding:0 8px; gap:12px; }
     #palette .pal-under #pal-lv { width:180px; }
+    #lines-btn::after { left:auto; right:0; transform:translate(0, 4px); } #lines-btn:hover::after { transform:none; }   /* its hidden tip opens leftward: hanging past the right edge it made Safari widen the page */
     #palette #sheet, #palette #wsheet { position:absolute; top:auto; left:0; right:0; bottom:0; z-index:20; zoom:1; width:100% !important;
       height:calc(100% - 136px - var(--c)) !important; min-height:164px; max-height:none !important; flex-direction:column; align-items:stretch;
       background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='18' viewBox='0 0 700 18' preserveAspectRatio='none'%3E%3Cpath d='M0 10.2 L4 10.2 C11 9.8 33 7.5 48 7.6 C63 7.7 80 10.9 93 10.9 C106 10.8 112 7.5 127 7.4 C143 7.2 170 9.9 184 9.9 C199 9.8 205 6.6 215 6.9 C225 7.3 231 12.1 244 12.0 C258 12.0 283 7.0 296 6.7 C309 6.4 314 10.3 324 10.4 C335 10.4 345 7.1 359 7.2 C372 7.3 388 11.0 403 11.0 C419 11.0 434 7.1 450 7.0 C466 6.9 483 10.5 502 10.5 C521 10.4 547 6.8 566 6.7 C586 6.7 605 9.9 620 10.2 C635 10.4 646 8.6 658 8.2 C671 7.9 690 8.2 696 8.2 L700 8.2 V18 H0 Z' fill='%23faf9f6'/%3E%3Cg fill='none' stroke='%23262626' stroke-linecap='round'%3E%3Cpath d='M4 10.2 C11 9.8 33 7.5 48 7.6 C63 7.7 80 10.9 93 10.9 C106 10.8 112 7.5 127 7.4 C143 7.2 170 9.9 184 9.9 C199 9.8 205 6.6 215 6.9 C225 7.3 231 12.1 244 12.0 C258 12.0 283 7.0 296 6.7 C309 6.4 314 10.3 324 10.4 C335 10.4 345 7.1 359 7.2 C372 7.3 388 11.0 403 11.0 C419 11.0 434 7.1 450 7.0 C466 6.9 483 10.5 502 10.5 C521 10.4 547 6.8 566 6.7 C586 6.7 605 9.9 620 10.2 C635 10.4 646 8.6 658 8.2 C671 7.9 690 8.2 696 8.2' stroke-width='1.9' vector-effect='non-scaling-stroke'/%3E%3C/g%3E%3C/svg%3E") center top / calc(100% - 56px) 18px no-repeat, linear-gradient(#faf9f6,#faf9f6) left bottom / 29px calc(100% - 10px) no-repeat, linear-gradient(#faf9f6,#faf9f6) right bottom / 29px calc(100% - 8px) no-repeat, linear-gradient(#faf9f6,#faf9f6) left bottom / 100% calc(100% - 17px) no-repeat;   /* fill starts at the ink line, so nothing is cut off above it */ border:0; border-radius:0; box-shadow:none; padding:0 14px 8px; transition:height .2s; }
@@ -743,7 +745,7 @@
     .tl-top b { font-size:36px; }
   }
   @media (max-width:700px), (max-width:900px) and (min-height:500px), (max-aspect-ratio:6/5) { #palette .to-top { top:auto; bottom:34px; right:14px; } #palette .to-top button { background:#faf9f6; padding:4px 8px; } }
-  @media (hover:none) { #tip { display:none !important; } }
+  @media (hover:none) { #tip { display:none !important; } .pal-ico::after, #lines-btn::after { display:none; } }   /* no hover tips on touch screens */
   @media (max-width:700px), (max-width:900px) and (min-height:500px), (max-aspect-ratio:6/5) {   /* mood themes: packed rows, names never wrap */
     #palette #themes .grp-chips { display:flex; flex-wrap:wrap; gap:8px 16px; }
     #palette #themes .grp-chips .tchip { white-space:nowrap; }
