@@ -139,10 +139,15 @@
   .pal-find .tl-search input { font:inherit; font-size:12px; font-weight:600; color:#262626; width:160px; box-sizing:border-box; border:0; border-bottom:1.5px solid #cfc9bf; border-radius:0; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6.8 2.4 C9.4 2.3 11.3 4.3 11.2 6.8 C11.1 9.3 9.2 11.1 6.7 11 C4.3 10.9 2.4 9 2.5 6.6 C2.6 4.3 4.4 2.5 7.2 2.6 M10.1 10.1 L13.6 13.7' fill='none' stroke='%23262626' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") left 1px center/12px no-repeat; padding:3px 2px 4px 18px; outline:none; transition:border-color .15s, width .25s; }
   .pal-find .tl-search input:focus { border-bottom-color:#262626; width:200px; }
   .pal-find .tl-search input::placeholder { color:#b7b1a7; }
-  .tl-pops .tl-search { position:relative; top:-3px; }
+  .tl-pops .tl-search { position:relative; top:0; }
   .tl-pops .tl-search input { font:inherit; font-size:11.5px; font-weight:600; color:#262626; width:150px; box-sizing:border-box; border:0; border-bottom:1.5px solid #cfc9bf; border-radius:0; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6.8 2.4 C9.4 2.3 11.3 4.3 11.2 6.8 C11.1 9.3 9.2 11.1 6.7 11 C4.3 10.9 2.4 9 2.5 6.6 C2.6 4.3 4.4 2.5 7.2 2.6 M10.1 10.1 L13.6 13.7' fill='none' stroke='%23262626' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") left 1px center/12px no-repeat; padding:2px 2px 3px 18px; outline:none; transition:border-color .15s, width .25s; }
   .tl-pops .tl-search input:focus { border-bottom-color:#262626; width:190px; }
   .tl-pops .tl-search input::placeholder { color:#b7b1a7; }
+  #swim > .sw-note.blink { animation:noteBlink 2.4s ease-in-out 1s infinite; }
+  @keyframes noteBlink { 0%,100% { color:#9a948b; } 50% { color:#d6d0c6; } }   /* (color, not opacity: its fade-in stays its own) */
+  .tl-pops .tl-search input { transition:width .22s cubic-bezier(.3,.7,.2,1), border-color .2s; }
+  .tl-pops .tl-search input:not(:focus):placeholder-shown { width:22px; border-bottom-color:transparent; cursor:pointer; }   /* just the magnifier until clicked */
+  .tl-pops .tl-search input:not(:focus):placeholder-shown::placeholder { color:transparent; }
   .tl-pops .tl-sugg { left:auto; right:0; }
   .tl-pops .tl-sugg.show { display:block; }
   .tl-pops .tl-sugg .it { display:flex; align-items:center; gap:8px; padding:5px 7px; border-radius:7px; cursor:pointer; white-space:nowrap; color:#5f5a54; }
@@ -150,9 +155,14 @@
   .tl-pops .tl-sugg .sw { width:12px; height:12px; border-radius:50%; flex:none; box-shadow:inset 0 0 0 1px rgba(0,0,0,.12); }
   .tl-pops .tl-sugg .sel { margin-left:auto; color:#262626; } .tl-pops .tl-sugg .all { color:#262626; border-bottom:1px dashed #d8d1c4; border-radius:7px 7px 0 0; margin-bottom:3px; } .tl-pops .tl-sugg .none { padding:5px 7px; color:#9a948b; }
   .tl-pops .tl-sugg .shelfmark { margin-left:0; }
-  .tl-pops .tl-clear, .tl-pops .tl-yearb { padding-left:14px; border-left:1px solid #d3cdc3; border-radius:0; }
-  .tl-pops .tl-yearb { box-sizing:border-box; min-width:56px; }
-  .tl-pops .tl-yearb.has { background-size:calc(100% - 14px) 6px; background-position:14px bottom; }   /* the underline under the year only, not the gap after the divider */
+  .tl-pops .tl-clear, .tl-pops .tl-yearb { padding-left:10px; border-left:1px solid #d3cdc3; border-radius:0; }
+  .tl-pops .tl-yearb { margin-left:-8px; }   /* Year and Clear sit closer together */
+  .tl-pops .tl-clear { margin-left:-8px; }
+  .tl-pops .tl-clear.undo { border-left-color:transparent; }
+  .tl-pops .tl-yearb { box-sizing:border-box; }
+  .tl-pops .gone { opacity:0; pointer-events:none; transition:opacity .2s; }
+  .tl-pops .tl-search, .tl-pops .tl-yearb { transition:opacity .25s; }
+  .tl-pops .tl-yearb.has { background-size:calc(100% - 10px) 6px; background-position:10px bottom; }   /* the underline under the year only, not the gap after the divider */
   .tl-pops .tl-clear, #swim .sw-head > button.sw-year { box-sizing:border-box; min-width:56px; text-align:left; justify-content:flex-start; }   /* same width, so the divider lines before Clear and Year line up */
   .tl-pops .tl-clear.idle { color:#cfc9bf; cursor:default; }   /* nothing to clear: stays, just faded */
   .tl-pops .tl-clear.idle:hover { color:#cfc9bf; }
@@ -714,12 +724,16 @@
   @media (max-width:700px), (max-width:900px) and (min-height:500px), (max-aspect-ratio:6/5) { .phone-close { display:block; position:fixed; top:12px; right:14px; z-index:50; border:0; background:#faf9f6; font:inherit; font-size:14px; font-weight:600; padding:8px 12px; cursor:pointer; } }
   /* ===== phone: circle on top, list in a bottom sheet ===== */
   @media (max-width:700px), (max-width:900px) and (min-height:500px), (max-aspect-ratio:6/5) {
-    #palette { --c:max(260px, min(100vw, 100vh - 350px)); height:100vh; height:100dvh; min-height:560px; padding:92px 0 0; justify-content:flex-start; gap:0; overflow:hidden; }
+    #palette { --c:max(250px, min(100vw, max(92vw, 340px), 100vh - 380px)); height:100vh; height:100dvh; min-height:560px; padding:92px 0 0; justify-content:flex-start; gap:0; overflow:hidden; }
     .pal-title { top:14px; left:16px; } .pal-title.script b { font-size:34px; } .pal-title b { font-size:24px; }
     #palette > .page-link.to-tl { top:20px; right:16px; bottom:auto; }   /* top right: the bottom sheet would cover it */
     .view-tg { top:62px; left:16px; }
     .pal-find { top:62px; left:auto; right:16px; z-index:12; }   /* beside Wheel | Word, clear of the circle */
-    .pal-find .tl-search input, .pal-find .tl-search input:focus { width:min(160px, 100vw - 200px); }
+    .pal-find .tl-search input, .pal-find .tl-search input:focus { width:min(128px, 100vw - 220px); font-size:11px; }   /* a smaller search box */
+    .shi { font-size:12px; }   /* list names a touch smaller */
+    #main { scroll-snap-type:none; overflow-anchor:none; }   /* phone: no snapping (a tap that re-laid out the page made it snap down to the timeline) */
+    #palette { touch-action:none; }   /* dragging anywhere on the wheel page never scrolls the page down to the timeline (use "Timeline ↓") */
+    #sh-body, #ws-body { touch-action:pan-y; overscroll-behavior:contain; }   /* the list scrolls, and stops at its ends instead of carrying the page along */
     .pal-find .tl-sugg { left:auto; right:0; }
     .pal-mid { display:block !important; flex:none !important; width:100%; }
     #palette #palmap, #palette #chart { width:var(--c) !important; height:var(--c) !important; flex:none; margin:0 auto; }
@@ -730,7 +744,11 @@
     #palette #sheet, #palette #wsheet { position:absolute; top:auto; left:0; right:0; bottom:0; z-index:20; zoom:1; width:100% !important;
       height:calc(100% - 136px - var(--c)) !important; min-height:164px; max-height:none !important; flex-direction:column; align-items:stretch;
       background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='18' viewBox='0 0 700 18' preserveAspectRatio='none'%3E%3Cpath d='M0 10.2 L4 10.2 C11 9.8 33 7.5 48 7.6 C63 7.7 80 10.9 93 10.9 C106 10.8 112 7.5 127 7.4 C143 7.2 170 9.9 184 9.9 C199 9.8 205 6.6 215 6.9 C225 7.3 231 12.1 244 12.0 C258 12.0 283 7.0 296 6.7 C309 6.4 314 10.3 324 10.4 C335 10.4 345 7.1 359 7.2 C372 7.3 388 11.0 403 11.0 C419 11.0 434 7.1 450 7.0 C466 6.9 483 10.5 502 10.5 C521 10.4 547 6.8 566 6.7 C586 6.7 605 9.9 620 10.2 C635 10.4 646 8.6 658 8.2 C671 7.9 690 8.2 696 8.2 L700 8.2 V18 H0 Z' fill='%23faf9f6'/%3E%3Cg fill='none' stroke='%23262626' stroke-linecap='round'%3E%3Cpath d='M4 10.2 C11 9.8 33 7.5 48 7.6 C63 7.7 80 10.9 93 10.9 C106 10.8 112 7.5 127 7.4 C143 7.2 170 9.9 184 9.9 C199 9.8 205 6.6 215 6.9 C225 7.3 231 12.1 244 12.0 C258 12.0 283 7.0 296 6.7 C309 6.4 314 10.3 324 10.4 C335 10.4 345 7.1 359 7.2 C372 7.3 388 11.0 403 11.0 C419 11.0 434 7.1 450 7.0 C466 6.9 483 10.5 502 10.5 C521 10.4 547 6.8 566 6.7 C586 6.7 605 9.9 620 10.2 C635 10.4 646 8.6 658 8.2 C671 7.9 690 8.2 696 8.2' stroke-width='1.9' vector-effect='non-scaling-stroke'/%3E%3C/g%3E%3C/svg%3E") center top / calc(100% - 56px) 18px no-repeat, linear-gradient(#faf9f6,#faf9f6) left bottom / 29px calc(100% - 10px) no-repeat, linear-gradient(#faf9f6,#faf9f6) right bottom / 29px calc(100% - 8px) no-repeat, linear-gradient(#faf9f6,#faf9f6) left bottom / 100% calc(100% - 17px) no-repeat;   /* fill starts at the ink line, so nothing is cut off above it */ border:0; border-radius:0; box-shadow:none; padding:0 14px 8px; transition:height .2s; }
-    #palette.tall #sheet, #palette.tall #wsheet { height:84% !important; }
+    #palette.tall #sheet, #palette.tall #wsheet { height:calc(100% - 104px - var(--c) * .5) !important; }   /* pushed up: not so high, and the circle shrinks to half above it so it stays in view */
+    #palette #palmap, #palette #chart { transition:transform .38s cubic-bezier(.3,.7,.2,1); transform-origin:50% 0; }
+    #palette.tall #palmap, #palette.tall #chart { transform:scale(.5); }
+    #palette.mini #sheet, #palette.mini #wsheet { height:78px !important; min-height:0; }   /* tucked down: only its title row peeks up */
+    #palette #sheet, #palette #wsheet { transition:height .38s cubic-bezier(.3,.7,.2,1); }
     .sh-in, .ws-in { flex:1; min-height:0; max-height:100%; }
     .grab { display:block; flex:none; width:100%; height:22px; border:0; background:none; padding:0; cursor:pointer; }
     .grab::after { content:''; display:block; width:38px; height:4px; margin:12px auto 0; border-radius:2px; background:#cfcac2; }
@@ -756,17 +774,19 @@
   .w-ctl input[type=range]::-webkit-slider-thumb { background-color:transparent !important; box-shadow:none !important; border-radius:0 !important; }
   @media (max-width:700px), (max-width:900px) and (min-height:500px), (max-aspect-ratio:6/5) {
     /* size the circle from the VISIBLE height (as the script does); 100vh on a phone includes the area behind the browser bars */
-    @supports (height:100dvh) { #palette { --c:max(260px, min(100vw, 100dvh - 350px)); } }
+    @supports (height:100dvh) { #palette { --c:max(250px, min(100vw, max(92vw, 340px), 100dvh - 380px)); } }
     #palette #chart { touch-action:none; }   /* a drag along the ring is a color sweep, not a page gesture */
   }
   @media (max-width:700px), (max-width:900px) and (min-height:500px), (max-aspect-ratio:6/5) {
     /* timeline on a phone: no family chips (colors are picked on the Wheel or Word page); search + Clear fill one row */
-    #timeline .tl-legend .fchip, #timeline .tl-pops .tl-clear, #timeline .tl-pops .tl-yearb, #swim .sw-head > button.sw-clear { display:none; }   /* picking and clearing happen on the Wheel or Word page */
+    #swim .sw-head > button.sw-clear { display:none; }
+    #timeline .tl-legend .fchip { font-size:0; gap:0; margin-right:9px; }   /* phone: just the colored dots in one tidy row (names in the tooltip) */
+    #timeline .tl-legend .fchip .fdot { width:17px; height:17px; }   /* picking and clearing happen on the Wheel or Word page */
     #timeline .tl-legend { margin:4px 0 0; }
-    #timeline .tl-pops { margin-left:0; width:100%; gap:14px; }
-    #timeline .tl-pops .tl-search { flex:1; min-width:0; }
-    #timeline .tl-pops .tl-search input, #timeline .tl-pops .tl-search input:focus { width:100%; font-size:13px; }
-    #timeline .tl-pops .tl-sugg { left:0; right:auto; min-width:0; width:100%; box-sizing:border-box; }
+    #timeline .tl-pops { margin-left:auto; gap:14px; }   /* find, Year, Clear: one row at the top right, as on a computer */
+    #timeline .tl-pops .tl-search input { font-size:13px; }
+    #timeline .tl-pops .tl-search input:focus, #timeline .tl-pops .tl-search input:not(:placeholder-shown) { width:min(170px, 100vw - 190px); }
+    #timeline .tl-pops .tl-sugg { left:auto; right:0; min-width:220px; }
     #timeline .tl-pops .tl-pb { font-size:13px; }
     #swim .sw-head { gap:6px 0; margin-top:-6px; }
     #swim .sw-head b { flex-basis:100%; }   /* the count on its own line; sort, Comebacks Only and Year share the next */
@@ -835,7 +855,7 @@
 const STOP = new Set(['of','the','a','an','and','in','on']);
 const isPhone = () => matchMedia('(max-width:700px), (max-width:900px) and (min-height:500px), (max-aspect-ratio:6/5)').matches;
 // side of the square that holds the circle in the stacked layout (same formula as --c in the CSS)
-const stackSide = () => Math.max(260, Math.min(innerWidth, innerHeight - 350));
+const stackSide = () => Math.max(250, Math.min(innerWidth, Math.max(innerWidth * .92, 340), innerHeight - 380));   // (a touch smaller than the screen's width; a narrow screen like a fold's cover keeps it near full width)
 const PAD = () => isPhone() ? 24 : 48;
 function wordsOf(name) {
   const t = name.toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]/g, ' ');
@@ -1584,7 +1604,10 @@ function trendIcon(cols) {   // three hand-drawn rings, inside out, in up to thr
 }
 function syncTrendBtn() {   // the "Monthly rings" buttons (timeline and Words panel): shown with anything selected or pinned; their rings take the picked colors
   const on = !!(trendSet() || state.fams.size);
-  d3.select('.tl-trend').style('display', on ? null : 'none');
+  { const tb = d3.select('.tl-trend'), wait = (clearEverything.wordsAt || 0) - performance.now();
+    if (on) tb.interrupt().style('display', null).style('opacity', null);
+    else if (wait > 0 && tb.style('display') !== 'none') tb.interrupt().transition().delay(wait).duration(250).style('opacity', 0).on('end', () => tb.style('display', 'none').style('opacity', null));   // after a Clear: goes with the words, after the lanes
+    else if (!tb.node() || !tb.node().__transition) tb.style('display', 'none'); }
   if (!on) return;
   const series = seriesInScope(), cols = [];
   series.forEach(sr => { if (sr.key >= 0) cols.push(sr.color); });
@@ -1617,7 +1640,7 @@ function renderTimeline() {   // header (title + family chips) and the two panes
   top.append('span').attr('class', 'tl-trend').append('button').attr('type', 'button').attr('class', 'rp-open').attr('title', 'Monthly listings as one ring per year').text('See the trend').on('click', openRingPop);
   syncTrendBtn();
   head.append('div').attr('class', 'tl-legend').selectAll('span').data(FAMILIES.filter(f => f.n > 0)).join('span')
-    .attr('class', 'fchip').attr('data-f', f => f.i).html(f => `<svg class="fdot" viewBox="-8 -8 16 16" width="13" height="13"><path d="${sketchLoop(5, f.i + 3, f.i, 0)}" fill="${f.color}"/><path class="fring" d="${sketchLoop(6.8, f.i + 9, f.i * .5, .45)}" fill="none" stroke="#262626" stroke-width="1.2" stroke-linecap="round"/></svg>${f.name}`)
+    .attr('class', 'fchip').attr('data-f', f => f.i).attr('aria-label', f => f.name).html(f => `<svg class="fdot" viewBox="-8 -8 16 16" width="13" height="13"><path d="${sketchLoop(5, f.i + 3, f.i, 0)}" fill="${f.color}"/><path class="fring" d="${sketchLoop(6.8, f.i + 9, f.i * .5, .45)}" fill="none" stroke="#262626" stroke-width="1.2" stroke-linecap="round"/></svg>${f.name}`)
     .attr('title', f => `${f.n} colors on the ring. Click to show this family's timeline.`)
     .on('click', (e, f) => { if (e.detail < 2) toggleFam(f.i, true); })
     .on('mouseenter', (e, f) => { if (touchInput) return; state.hoverFam = f.i; styleAll(); })
@@ -1628,15 +1651,20 @@ function renderTimeline() {   // header (title + family chips) and the two panes
   drawTimeline();
 }
 // more ways to pick, at the right end of the family row: a name search, and "Year" opens a small pop-up
+function goToSection(el) {   // scroll just the page's own scroller to a section (scrollIntoView also nudged outer layers, and the page then jumped back on the next tap)
+  const m = document.getElementById('main');
+  if (m && m.scrollHeight > m.clientHeight + 2) m.scrollTo({top: el.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop, behavior: 'smooth'});
+  else el.scrollIntoView({behavior: 'smooth', block: 'start'});
+}
 function addPageLinks() {   // small hand-written signposts between the two pages
   const arrow = down => `<svg viewBox="0 0 12 16" width="10" height="13" aria-hidden="true"><path d="${down ? 'M6.2 1.5 C6 5.5 6.3 9.5 6 14.2 M2.2 10.4 C3.6 11.6 4.9 12.9 6 14.3 C7.2 12.9 8.4 11.5 9.9 10.3' : 'M6 14.5 C6.2 10.5 5.9 6.5 6.2 1.8 M2.1 5.6 C3.5 4.4 4.8 3.1 6.1 1.7 C7.2 3.1 8.5 4.5 9.9 5.7'}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const pal = document.getElementById('palette');
   if (pal && !pal.querySelector('.page-link')) { const a = document.createElement('button'); a.type = 'button'; a.className = 'page-link to-tl'; a.innerHTML = 'Timeline ' + arrow(true);
-    a.title = 'See when the colors were listed'; a.onclick = () => document.getElementById('timeline').scrollIntoView({behavior: 'smooth', block: 'start'}); pal.appendChild(a); }
+    a.title = 'See when the colors were listed'; a.onclick = () => goToSection(document.getElementById('timeline')); pal.appendChild(a); }
   const top = document.querySelector('#timeline .tl-top');
   if (top && !top.querySelector('.page-link')) { const b = document.createElement('button'); b.type = 'button'; b.className = 'page-link to-pal';
     b.innerHTML = arrow(false) + ' <span>' + (stageView === 'words' ? 'Word' : 'Wheel') + '</span>';
-    b.title = 'Back up to the color wheel / word ring'; b.onclick = () => pal.scrollIntoView({behavior: 'smooth', block: 'start'}); top.appendChild(b); }
+    b.title = 'Back up to the color wheel / word ring'; b.onclick = () => goToSection(pal); top.appendChild(b); }
 }
 function renderTlTools(head) {
   const legend = head.select('.tl-legend'), bar = legend.append('span').attr('class', 'tl-pops');
@@ -1660,6 +1688,8 @@ function renderTlTools(head) {
   const tlInp = colorSearch(bar, {pool: () => findOnly() ? d3.selectAll('#swim .swrow').data().map(d => d.s) : ringOrder, findOnly, keepOpen: () => !findOnly(),
     onPick: s => { if (findOnly()) { jumpToLane(s); return; } const add = !state.colors.has(s), had = !d3.select('#swim .swrow').empty(); toggleColor(s); syncTlPops(); if (add && had) setTimeout(() => jumpToLane(s), 300); },
     onAll: list => { list.forEach(s => state.colors.add(s)); styleAll(); updatePanel(); syncTlPops(); }});
+  bar.append('button').attr('type', 'button').attr('class', 'tl-pb tl-yearb').attr('title', 'Zoom into one year').on('click', e => renderTlTools.openYear(e.currentTarget));   // search, Year, Clear: one row above the sort buttons
+  clearBtn(bar).classed('tl-pb', true).classed('sw-clear', false);
   // Year: only the colors listed that year, zoomed into it (works on its own too)
   if (findOnly()) tlInp.attr('placeholder', 'Find in timeline…').attr('aria-label', 'Find a color in the timeline');
   renderTlTools.openYear = btn => open('year', btn, p => {   // "All years" is its own button; the slider only picks a year
@@ -1763,9 +1793,9 @@ function fireworks(x0, y0, who = 'megan') {   // Megan's egg: giant fireworks ov
   const pal = (EGGS[who] || EGGS.megan)[1].filter(c => d3.hcl(c).l > 30), pick = () => pal[Math.floor(Math.random() * pal.length)];
   const rockets = [], sparks = [], t0 = performance.now(), R0 = Math.min(W, H);
   const launch = (x, y, power, delay) => rockets.push({x: W / 2 + (x - W / 2) * .15, y: H + 10, tx: x, ty: y, power, at: t0 + delay, trail: []});
-  const burst = (x, y, power) => { const n = Math.round(160 * power), sp = R0 * .0095 * Math.sqrt(power), c1 = pick(), c2 = pick();
+  const burst = (x, y, power) => { const n = Math.round(160 * power), sp = R0 * .0095 * Math.sqrt(power), c1 = pick(), c2 = pick(), hue0 = Math.random() * 360;   // (Megan: every burst is a full rainbow round its circle)
     for (let k = 0; k < n; k++) { const a = Math.random() * Math.PI * 2, u = Math.acos(2 * Math.random() - 1), v = sp * (.55 + .45 * Math.sin(u)) * (.92 + Math.random() * .16);   // a sphere seen from the side
-      sparks.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: Math.random() < .5 ? c1 : c2, life: 1, dec: .009 + Math.random() * .005, tw: Math.random() < .35, px: x, py: y}); }
+      sparks.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: who === 'megan' ? d3.hsl((a * 180 / Math.PI + hue0) % 360, 1, .62).formatHex() : Math.random() < .5 ? c1 : c2, life: 1, dec: .009 + Math.random() * .005, tw: Math.random() < .35, px: x, py: y}); }
     for (let k = 0; k < n * .3; k++) { const a = Math.random() * Math.PI * 2, v = sp * Math.random() * .5;   // a soft glittering core
       sparks.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: '#fff6d5', life: .8, dec: .018 + Math.random() * .012, tw: true, px: x, py: y}); }
     flash = {x, y, r: R0 * .35 * Math.sqrt(power), a: .18}; };
@@ -1790,11 +1820,14 @@ function clearEverything() {   // the timeline's Clear: everything picked anywhe
   clearEverything.undo = {selected: new Set(state.selected), colors: new Set(state.colors), themes: new Set(state.themes), fams: new Set(state.fams),   // kept, so the same button can bring it all back
     swYear: state.swYear, swZoom: state.swZoom, swMarked: new Set(state.swMarked), crave: state.pal.crave};
   clearEverything.busy = true;
+  { const n = d3.selectAll('#swim .swrow').filter(function () { const r = this.getBoundingClientRect(); return r.bottom > -20 && r.top < innerHeight + 20; }).size();
+    clearEverything.wordsAt = performance.now() + 200 + Math.min(420, n * 18); }   // when the last lane has slid off: only then do the words above go
   state.swYear = null; state.swZoom = null; state.swMarked.clear();
+  state.selected.clear(); state.colors.clear(); state.themes.clear(); state.fams.clear();   // everything at once, before any redraw: all the lanes go together (none slide out early)
   if (state.pal.crave) { state.pal.home = false; clearPal('pcrave'); }
   const c = document.getElementById('clear'); if (c) c.click(); else { state.selected.clear(); state.colors.clear(); state.themes.clear(); state.fams.clear(); styleAll(); updatePanel(); }
   d3.selectAll('.tl-pop').classed('show', false); d3.selectAll('.tl-pops button').classed('open', false);
-  state.selected.clear(); state.colors.clear(); state.themes.clear(); state.fams.clear(); if (stageView === 'words' && c) updatePanel();   // let go of every pick now (Word view's Clear only lets go after its lines rub out, and that can be cut short)
+  if (stageView === 'words' && c) updatePanel();   // let go of every pick now (Word view's Clear only lets go after its lines rub out, and that can be cut short)
   const settle = () => { clearEverything.t = 0; clearEverything.busy = false; if (stageView === 'words') { styleAll(); updatePanel(); } syncTlPops(); };   // and make sure the words look unpicked in the end
   clearTimeout(clearEverything.t); if (stageView === 'words' && c) clearEverything.t = setTimeout(settle, 1400); else settle();
 }
@@ -1846,11 +1879,23 @@ function syncTlPops() {   // each Clear button shows only when it has something 
   const any = state.themes.size || state.colors.size || state.fams.size || state.selected.size || state.swYear != null || (state.pal.crave && stageView !== 'words');   // (a wheel pick counts too)
   if (any && !clearEverything.busy) clearEverything.undo = null;   // something new picked: Undo has nothing to go back to any more
   const und = !any && !!clearEverything.undo;
-  d3.selectAll('.tl-clear').each(function () { if (und && !this.__und) this.animate([{opacity: 0, transform: 'translateX(6px)'}, {opacity: 1, transform: 'none'}], {duration: 320, delay: 120, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'backwards', id: 'soft'}); this.__und = und; })   // Undo slides in
-    .classed('off', false).classed('idle', !any && !und).classed('undo', und)   // never disappears: Clear, then Undo right after a Clear
-    .html(und ? '<svg viewBox="0 0 14 12" width="13" height="11" aria-hidden="true"><path d="M4.6 2.2 L1.6 5 L4.7 7.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M1.9 5.1 C6 4.6 9.8 4.4 11.6 6.6 C12.9 8.3 12.3 10.2 10.6 10.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Undo' : 'Clear')
-    .attr('title', und ? 'Bring back what was cleared' : 'Unpick everything');
-  d3.selectAll('#swim .sw-year').classed('on', state.swYear != null).html(`${state.swYear != null ? state.swYear : state.swZoom != null ? state.swZoom : 'Year'} <i>▾</i>`);
+  d3.selectAll('.tl-pops .tl-search, .tl-pops .tl-yearb').style('transition-delay', !any ? Math.max(0, (clearEverything.wordsAt || 0) - performance.now()) + 'ms' : null).classed('gone', !any);   // (after a Clear they go with the header words, after the lanes)   // nothing in the timeline: no search, no Year (just Undo after a Clear)
+  const ARROW = '<svg class="ud-ar" viewBox="0 0 14 12" width="13" height="11" aria-hidden="true"><path d="M4.6 2.2 L1.6 5 L4.7 7.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M1.9 5.1 C6 4.6 9.8 4.4 11.6 6.6 C12.9 8.3 12.3 10.2 10.6 10.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+  d3.selectAll('.tl-clear').classed('off', false).classed('idle', !any && !und).classed('undo', und)   // never disappears: Clear, then Undo right after a Clear
+    .attr('title', und ? 'Bring back what was cleared' : 'Unpick everything')
+    .each(function () { if (this.__und === und && this.childNodes.length) return; const was = this.__und; this.__und = und;
+      if (!und) { const ar = was === true && this.querySelector('.ud-ar'), t = this.querySelector('.ud-t');
+        if (!ar || !t) { this.textContent = 'Clear'; return; }
+        const btn = this;   // back to Clear: the word turns first, then the little arrow slides away to the right
+        t.animate([{opacity: 1}, {opacity: 0}], {duration: 120, fill: 'forwards'}).onfinish = () => { if (btn.__und) return; t.textContent = 'Clear'; t.getAnimations().forEach(a => a.cancel()); t.animate([{opacity: 0, transform: 'translateY(3px)'}, {opacity: 1, transform: 'none'}], {duration: 200, easing: 'ease-out'});
+          ar.animate([{transform: 'none', opacity: 1, marginRight: '0px'}, {transform: 'translateX(26px)', opacity: 0, marginRight: '-17px'}], {duration: 300, delay: 120, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards'}).onfinish = () => { if (!btn.__und) btn.textContent = 'Clear'; }; };
+        return; }
+      this.innerHTML = ARROW + '<span class="ud-t">Clear</span>';
+      if (was !== false) { this.querySelector('.ud-t').textContent = 'Undo'; return; }   // (first drawing: no animation)
+      const ar = this.querySelector('.ud-ar'), t = this.querySelector('.ud-t');   // the little arrow slides in from the right, then the word turns into Undo
+      ar.animate([{transform: 'translateX(26px)', opacity: 0, marginRight: '-17px'}, {transform: 'none', opacity: 1, marginRight: '0px'}], {duration: 320, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'backwards'});
+      t.animate([{opacity: 1}, {opacity: 0}], {duration: 120, delay: 260, fill: 'forwards'}).onfinish = () => { t.textContent = 'Undo'; t.getAnimations().forEach(a => a.cancel()); t.animate([{opacity: 0, transform: 'translateY(3px)'}, {opacity: 1, transform: 'none'}], {duration: 200, easing: 'ease-out'}); }; });
+  d3.selectAll('#swim .sw-year, .tl-pops .tl-yearb').classed('on', state.swYear != null).classed('has', state.swYear != null).html(`${state.swYear != null ? state.swYear : state.swZoom != null ? state.swZoom : 'Year'} <i>▾</i>`);
   d3.select('#clear').classed('off', !(state.selected.size || state.themes.size || state.colors.size || state.fams.size));   // the Words panel's Clear: its own picks only
 }
 function miniHistory(s) {   // a tiny bar per year: how much it was listed (the preview of its lane)
@@ -1880,14 +1925,14 @@ function drawTimeline() {
     return [...swEl.node().children].filter(c => c.classList.contains('sw-head') || c.tagName === 'svg').map(c => { const r = c.getBoundingClientRect(); c.querySelectorAll('.tl-clear').forEach(b => { b.classList.remove('tl-clear', 'undo', 'idle'); b.textContent = 'Clear'; });   // frozen as it was clicked: later Clear/Undo updates leave this copy alone
       return {c, x: r.left - sr.left, y: r.top - sr.top, w: r.width, rr: sr.right - r.right}; }); })();
   ringEl.selectAll('*').remove(); if (!ringOnly) swEl.selectChildren(':not(.sw-fadebox)').remove(); tip.style('display', 'none');   // (a header still fading out after Clear is left to finish)
-  if (leaving && !drawTimeline.quiet) setTimeout(() => lanesOut(leaving), 0);
+  if (leaving && !drawTimeline.quiet) setTimeout(() => { if (!leaving.done) lanesOut(leaving); }, 0);
   const series = seriesInScope().map(sr => {
     const C = {}, SM = {}; RT_YEARS.forEach(y => { C[y] = Array(12).fill(0); SM[y] = Array.from({length: 12}, () => [0, 0, 0]); });
     sr.list.forEach(s => { const a = MONTHLY[s.i]; if (!a) return; for (let k = 0; k < a.length; k += 2) { const y = mYear(a[k]); if (!C[y]) continue; const m = mMon(a[k]), c = a[k + 1]; C[y][m] += c; const t = SM[y][m]; t[0] += s.lab.l * c; t[1] += s.lab.a * c; t[2] += s.lab.b * c; } });
     return {...sr, C, SM}; });
   d3.select('#tl-note').text('');
   const K = Math.max(1, Math.min(2, Math.min(innerWidth - 80, innerHeight - 140) / 640)); ringEl.node().parentNode.style.setProperty('--rk', K.toFixed(3));
-  const S = Math.max(320, Math.min(innerWidth - 40, innerHeight - 20 - 82 * K, 1800)); ringEl.style('width', S + 'px').style('height', S + 'px');
+  const PH = isPhone(), S = PH ? Math.max(300, Math.min(innerWidth - 12, innerHeight - 20 - 82 * K)) : Math.max(320, Math.min(innerWidth - 40, innerHeight - 20 - 82 * K, 1800));   // phone: the rings use nearly the full width ringEl.style('width', S + 'px').style('height', S + 'px');
   d3.select('#tl-title').text(series.length ? series.map(s => s.name).join(' + ') : 'Monthly listings by year');
   const svg = ringEl.append('svg').attr('width', S).attr('height', S);
   if (!series.length) {
@@ -1895,26 +1940,28 @@ function drawTimeline() {
     if (oldHead.length) {   // Clear: the count, the sort buttons and the years fade up and out while the lanes slide away
       swEl.style('position', 'relative'); const box = swEl.append('div').attr('class', 'sw-fadebox').style('position', 'absolute').style('inset', '0 0 auto 0').style('pointer-events', 'none').node();
       oldHead.forEach(({c, x, y, rr}) => { c.style.position = 'absolute'; c.style.left = x + 'px'; c.style.right = rr + 'px'; c.style.top = y + 'px'; c.style.width = 'auto'; c.style.margin = '0'; c.querySelectorAll('.tl-clear').forEach(b => b.classList.remove('tl-clear')); box.appendChild(c); });   // (its Clear stays a plain fading copy)
-      oldHead.forEach(({c}, k) => c.animate([{opacity: 1}, {opacity: 0}], {duration: 380, delay: 150 + k * 80, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards', id: 'soft'}));   // goes with the last lanes
-      setTimeout(() => box.remove(), 150 + oldHead.length * 80 + 400); }
-    const eh = swEl.append('div').attr('class', 'sw-head sw-head-empty'); if (clearEverything.undo) { clearBtn(eh); syncTlPops(); } else eh.remove();   // only right after a Clear (as Undo): an untouched, empty timeline shows no Clear   // Clear never goes away: here it waits (faded), or offers Undo   // Clear never goes away: here it waits (faded), or offers Undo
-    const note = swEl.append('div').attr('class', 'sw-note').style('margin-top', '10px').text(isPhone() ? 'Pick colors on the Wheel or Word page to see their timeline.' : 'Pick something...');
-    if (leaving) drawTimeline.noteAt = performance.now() + 220 + Math.min(380, leaving.length * 14);   // after the lanes have slid away
+      const after = Math.max(0, (clearEverything.wordsAt || 0) - performance.now()) || 200 + Math.min(420, leaving.length * 18);   // the words go only after the colors
+      oldHead.forEach(({c}, k) => c.animate([{opacity: 1}, {opacity: 0}], {duration: 260, delay: after, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards', id: 'soft'}));   // goes with the last lanes
+      setTimeout(() => box.remove(), after + 300); }
+    const note = swEl.append('div').attr('class', 'sw-note').style('margin-top', '10px').text('Pick something...').classed('blink', true);   // the same few words everywhere, gently blinking
+    if (leaving && !leaving.done && !drawTimeline.quiet) { leaving.done = true; lanesOut(leaving); }   // Clear: the copies take over in this same frame (a frame later, the lanes blinked out first)
+    if (leaving && leaving.length) drawTimeline.noteAt = performance.now() + 460 + Math.min(420, leaving.length * 18);   // after the lanes, then the words, have gone
+    syncTlPops();
     const wait = (drawTimeline.noteAt || 0) - performance.now();
-    if (wait > 0) eh.node().animate([{opacity: 0, transform: 'translateX(8px)'}, {opacity: 1, transform: 'none'}], {duration: 360, delay: wait, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'backwards', id: 'soft'});   // Undo comes in once the old header has gone
-    if (wait > 0) note.node().animate([{opacity: 0}, {opacity: 1}], {duration: 360, delay: wait, easing: 'ease-out', fill: 'backwards', id: 'soft'});
+    if (wait > -360) note.node().animate([{opacity: 0}, {opacity: 1}], {duration: 360, delay: wait,   // (a redraw mid-fade carries on where it was, instead of starting over: no flicker)
+      easing: 'ease-out', fill: 'backwards', id: 'soft'});
     return;
   }
   // ---- ring (drawn only while the Monthly Rings window is open: opening it redraws)
   ringBlock: { if (!document.getElementById('ringpop') || !document.getElementById('ringpop').classList.contains('show')) break ringBlock;
-  const nY = RT_YEARS.length, n = nY, R = S / 2 - 54 * K, r0 = S * .07, AMPF = 1.1, sp = (R - r0) / (n - 1 + AMPF), amp = sp * AMPF, base = yi => r0 + yi * sp, ang = m => (m + .5) / 12 * 2 * Math.PI;
+  const nY = RT_YEARS.length, n = nY, R = S / 2 - (isPhone() ? 30 : 54) * K, r0 = S * .07, AMPF = 1.1, sp = (R - r0) / (n - 1 + AMPF), amp = sp * AMPF, base = yi => r0 + yi * sp, ang = m => (m + .5) / 12 * 2 * Math.PI;
   const g = svg.append('g').attr('transform', `translate(${S / 2},${S / 2})`), rOut = base(n - 1) + amp + 3;
   d3.range(12).forEach(m => { const a = m / 12 * 2 * Math.PI; g.append('path').attr('d', wobbleLine(Math.sin(a) * (r0 - 4), -Math.cos(a) * (r0 - 4), Math.sin(a) * rOut, -Math.cos(a) * rOut, m + 3, 1.2)).attr('fill', 'none').attr('stroke', '#e3ded4').attr('stroke-linecap', 'round'); });   // hand-drawn month spokes, drawn out from the middle one after another
-  d3.range(12).forEach(m => g.append('text').attr('class', 'rt-mlab').attr('data-m', m).attr('x', Math.sin(ang(m)) * (rOut + 3 * K)).attr('y', -Math.cos(ang(m)) * (rOut + 3 * K)).attr('text-anchor', 'middle').attr('dy', '.33em').attr('font-size', 9 * K).attr('fill', '#888').text(MN[m]));
+  d3.range(12).forEach(m => g.append('text').attr('class', 'rt-mlab').attr('data-m', m).attr('x', Math.sin(ang(m)) * (rOut + 3 * K)).attr('y', -Math.cos(ang(m)) * (rOut + 3 * K)).attr('text-anchor', 'middle').attr('dy', '.33em').attr('font-size', (isPhone() ? 7 : 9) * K).attr('fill', '#888').text(MN[m]));
   [0, 3, 6, 9].forEach((m, q) => { const a = m / 12 * 2 * Math.PI, r1 = rOut + 34 * K;   // quarters: a longer, bolder hand-drawn line from the middle to the outside, and a small heading
     g.append('path').attr('d', wobbleLine(Math.sin(a) * (r0 - 10), -Math.cos(a) * (r0 - 10), Math.sin(a) * r1, -Math.cos(a) * r1, q + 17, 1.6)).attr('fill', 'none').attr('stroke', '#b9b1a4').attr('stroke-width', 1.8).attr('stroke-linecap', 'round').style('pointer-events', 'none');
-    const am = (m + 1.5) / 12 * 2 * Math.PI, rq = rOut + 46 * K;
-    g.append('text').attr('class', 'rt-q').attr('x', Math.sin(am) * rq).attr('y', -Math.cos(am) * rq).attr('text-anchor', 'middle').attr('dy', '.35em').attr('font-size', 15 * K).attr('fill', '#6b665f').text('Q' + (q + 1)); });
+    const am = (m + 1.5) / 12 * 2 * Math.PI, rq = rOut + (isPhone() ? 17 : 46) * K;
+    g.append('text').attr('class', 'rt-q').attr('x', Math.sin(am) * rq).attr('y', -Math.cos(am) * rq).attr('text-anchor', 'middle').attr('dy', '.35em').attr('font-size', (isPhone() ? 10 : 15) * K).attr('fill', '#6b665f').text('Q' + (q + 1)); });
   // (no baseline circles under each year: only the outward strokes and their inked edge)   // hand-drawn year rings
   const RTI = {};   // per year: what the hover needs (its series, their monthly radii and colors)
   RT_YEARS.forEach((y, yi) => {
@@ -1957,7 +2004,7 @@ function drawTimeline() {
       if (y == null) tip.style('display', 'none'); else rtTip(e, y, m); })
     .on('mouseleave', () => { svg.node().__hk = ''; rtFocus(null); rtCell(null); tip.style('display', 'none'); });
   if (drawTimeline.rtPin != null) requestAnimationFrame(() => rtFocus(null));
-  RT_YEARS.forEach((y, yi) => { if (sp >= 10 * K || yi % 2 === 0 || yi === nY - 1) g.append('text').attr('class', 'rt-ylab').attr('data-y', y).attr('x', 2).attr('y', -base(yi) + 3.5 * K).attr('font-size', 10.5 * K).attr('fill', '#6b665f').attr('paint-order', 'stroke').attr('stroke', '#faf9f6').attr('stroke-width', 2.6 * K).text(y).style('pointer-events', 'none'); });   // handwritten year labels, each as its ring starts
+  RT_YEARS.forEach((y, yi) => { if (sp >= 10 * K || yi % 2 === 0 || yi === nY - 1) g.append('text').attr('class', 'rt-ylab').attr('data-y', y).attr('x', 2).attr('y', -base(yi) + 3.5 * K).attr('font-size', (isPhone() ? 7.5 : 10.5) * K).attr('fill', '#6b665f').attr('paint-order', 'stroke').attr('stroke', '#faf9f6').attr('stroke-width', 2.6 * K).text(y).style('pointer-events', 'none'); });   // handwritten year labels, each as its ring starts
   }
   // ---- comeback swimlane: every color of the selection, one row each, sorted by first appearance
   const m0 = trendSet(), Y = state.swYear, scope = ringOrder.filter(s => inScope(m0, s));   // (a picked year zooms in and fades the lanes with nothing that year; none are removed)
@@ -1986,11 +2033,10 @@ function drawTimeline() {
     .on('click', () => { drawTimeline.zoomFrom = d3.select('#swscroll svg').empty() ? null : drawTimeline.lastX; state.swZoom = null; state.swYear = null; drawTimeline(); syncTlPops(); });
   head.append('button').attr('class', state.swMode === 'back' ? 'on' : null).attr('title', 'Click to show only colors with a comeback; click again to show all')
     .text('Comebacks Only').on('click', () => { state.swMode = state.swMode === 'back' ? 'all' : 'back'; drawTimeline.anim = true; drawTimeline(); });
-  head.append('button').attr('type', 'button').attr('class', 'sw-year').attr('title', 'Zoom into one year').on('click', e => renderTlTools.openYear(e.currentTarget));   // the view settings end with Year, then Clear
-  clearBtn(head);
+  if (false) head.append('button').attr('type', 'button').attr('class', 'sw-year').attr('title', 'Zoom into one year').on('click', e => renderTlTools.openYear(e.currentTarget));   // (on a phone Year sits here; elsewhere it's in the tools row above)
   // the label column is as wide as the longest name needs (no more), and the time axis starts at the year of the earliest listing shown
-  const W = Math.max(260, swEl.node().clientWidth - 6), FF = getComputedStyle(swEl.node()).fontFamily, measL = n => { measureCtx.font = `13.5px ${FF}`; return measureCtx.measureText(n).width; };   // measured in the font the names are drawn in
-  const GUT = 31;   // room kept at the left edge for the pushpin and the in-stores dot, so neither ever touches a name
+  const W = Math.max(260, swEl.node().clientWidth - 6), FF = getComputedStyle(swEl.node()).fontFamily, measL = n => { measureCtx.font = `${isPhone() ? 11.5 : 13.5}px ${FF}`; return measureCtx.measureText(n).width; };   // measured in the font the names are drawn in
+  const GUT = isPhone() ? 20 : 31;   // room kept at the left edge for the pushpin and the in-stores dot, so neither ever touches a name
   const lw = Math.min(W * .3, Math.max(90, (d3.max(allRows, r => measL(r.s.name)) || 60) + GUT + 13)), rw = 24, rh = 22, rh2 = 38;
   const first = d3.min(allRows, r => r.ms[0]), last = d3.max(allRows, r => r.ms.at(-1));
   const tm0 = first === undefined ? 0 : Math.max(0, first - mMon(first)), tm1 = last === undefined ? NMONTHS : Math.min(NMONTHS, last + 1);   // from January of the first year with data to the last listed month
@@ -2003,7 +2049,7 @@ function drawTimeline() {
   swEl.classed('zoomed', zY != null);
   const x24a = Math.max(lw, x(d3.range(NMONTHS).find(i => mYear(i) === 2024))), x24b = Math.min(W - rw, x(d3.range(NMONTHS).filter(i => mYear(i) === 2024).at(-1) + 1));
   // full names: one line if it fits, otherwise two lines on a taller row (never truncated)
-  const LFS = 13.5, labW = lw - 11 - GUT, meas = (s, f) => { measureCtx.font = `${f}px ${FF}`; return measureCtx.measureText(s).width; };
+  const LFS = isPhone() ? 11.5 : 13.5, labW = lw - 11 - GUT, meas = (s, f) => { measureCtx.font = `${f}px ${FF}`; return measureCtx.measureText(s).width; };
   let yAcc = 0, pr = null;
   rows.forEach(r => {
     const nm = r.s.name; r.fs = LFS; r.lines = [nm];
@@ -2021,11 +2067,11 @@ function drawTimeline() {
   const swH = yAcc;
   const ax = swEl.append('svg').attr('width', W).attr('height', 20);
   const ys = panOn ? 1 : Math.max(1, Math.round((mYear(tm1 - 1) - mYear(tm0)) / 7)), yearTicks = d3.range(mYear(tm0), mYear(Math.max(tm0, tm1 - 1)) + 1, ys);   // about 7 year labels, whatever the span
-  if (zY != null) MN.forEach((mn, k) => ax.append('text').attr('x', x(z0 + k + .5)).attr('y', 14).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', k ? '#888' : '#262626').attr('font-weight', k ? null : 700).text(isPhone() ? mn[0] : k ? mn : `${mn} ${zY}`));
+  if (zY != null) MN.forEach((mn, k) => ax.append('text').attr('x', x(z0 + k + .5)).attr('y', 14).attr('text-anchor', 'middle').attr('font-size', isPhone() ? 9.5 : 11).attr('fill', k ? '#888' : '#262626').attr('font-weight', k ? null : 700).text(isPhone() ? mn : k ? mn : `${mn} ${zY}`));
   else for (const y of yearTicks) { const i = (y - MONTH0[0]) * 12 - (MONTH0[1] - 1); if (i >= tm0 && i <= tm1) ax.append('text').attr('x', x(i)).attr('y', 14).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', '#888').text(y); }
   const sc = swEl.append('div').attr('id', 'swscroll'), sv = sc.append('svg').attr('width', W).attr('height', Math.max(1, swH) + 20);
   // zoomed into one year: a click anywhere empty on the chart (not a dot, a pin or a button) goes back to all years
-  swEl.classed('zoomed', state.swZoom != null).on('click', e => { if (state.swZoom == null || isPhone() || e.target.closest('.swdot, .sw-pin, button, a, input, label')) return;   // (not on a phone: a stray tap shouldn't leave the year)
+  swEl.classed('zoomed', state.swZoom != null).on('click', e => { if (state.swZoom == null || e.target.closest('.swdot, .sw-pin, button, a, input, label')) return;   // (phones too)
     tip.style('display', 'none'); drawTimeline.zoomFrom = d3.select('#swscroll svg').empty() ? null : drawTimeline.lastX; state.swZoom = null; state.swYear = null; drawTimeline(); syncTlPops(); });
   // (the grey band over 2024 is off for now: we may still find complete 2024 data)
   if (zY != null) d3.range(13).forEach(k => sv.append('line').attr('class', 'swgrid').attr('x1', x(z0 + k)).attr('x2', x(z0 + k)).attr('y1', 0).attr('y2', swH + 20).attr('stroke', '#eee'));
@@ -2061,7 +2107,7 @@ function drawTimeline() {
   sv.selectAll('line.swpinsep').data(rows.filter(d => d.firstRest)).join('line').attr('class', 'swpinsep').attr('x1', 0).attr('x2', W).attr('y1', d => d.y + 10 - 5).attr('y2', d => d.y + 10 - 5).attr('stroke', '#d3cdc3').attr('stroke-dasharray', '3 3');
   rg.filter(d => d.s.shelf).append('circle').attr('class', 'shelfdot')   // in stores now: a green dot in front of the name
     .attr('cx', function (d) { const ts = [...this.parentNode.querySelectorAll('text tspan')]; let w = 0;
-      ts.forEach(t => { w = Math.max(w, measL(t.textContent) * d.fs / 13.5); });   // canvas text measuring: no layout pass per row
+      ts.forEach(t => { w = Math.max(w, measL(t.textContent) * d.fs / (isPhone() ? 11.5 : 13.5)); });   // canvas text measuring: no layout pass per row
       return lw - 11 - w - 7; })
     .attr('cy', d => d.h / 2 - 1).attr('r', 2.6)
     .append('title').text('In stores now');
@@ -2179,8 +2225,8 @@ function lanesOut(snap) {
   if (lanesSnapshot.clip) lay.appendChild(lanesSnapshot.clip.cloneNode(true));
   gone.sort((a, b) => b.r.top - a.r.top).forEach((o, k) => { const c = o.node; lay.appendChild(c);
     const ty = (c.getAttribute('transform') || '').match(/,([-\d.]+)/), y = ty ? +ty[1] : 0;   // bottom row first, one after another, each slides quickly off to the left
-    c.animate([{transform: `translate(0px,${y}px)`, opacity: 1}, {transform: `translate(-90px,${y}px)`, opacity: 0}], {duration: 200, delay: Math.min(380, k * 14), easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards', id: 'soft'}); });
-  setTimeout(() => lay.remove(), 220 + Math.min(380, gone.length * 14) + 60);
+    c.animate([{transform: `translate(0px,${y}px)`, opacity: 1}, {transform: `translate(-90px,${y}px)`, opacity: 0}], {duration: 220, delay: Math.min(420, k * 18), easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards', id: 'soft'}); });   // Clear: from the bottom up, one after another, each slides off to the left
+  setTimeout(() => lay.remove(), 260 + Math.min(420, gone.length * 18));
 }
 // lanes coming in: row by row, the name fades up, its line is drawn left to right and each dot pops as the pen reaches it.
 // If the timeline isn't on screen yet, this waits until you scroll down to it.
@@ -2347,6 +2393,7 @@ function palChanged() {
   heavyT = requestAnimationFrame(() => setTimeout(() => { styleAll(); updatePanel(); }, 0));
 }
 function clearPal(kind) {
+  document.getElementById('palette').classList.remove('tall', 'mini');   // (phone) a cleared pick: the circle comes back to full size
   const P = state.pal;
   if ((kind === 'all' || kind === 'pcrave') && P.crave && stageView === 'wheel' && !clearPal.busy && !clearPal.skip) {   // the lululemon dots and their lines pull back into the pick first, then the pick erases along its strokes
     const sv = document.querySelector('#palmap svg'), dots = sv ? [...sv.querySelectorAll('.pdot')] : [];
@@ -3040,7 +3087,7 @@ function renderSheet() {
 // after the first pick the list takes the right side of the palette and the wheel moves to the left, once (FLIP glide);
 // later picks only update the list. It goes back to the centered wheel only when everything is cleared
 let splitAnimUntil = 0;
-function sheetToggle(open) { if (isPhone()) { const p = document.getElementById('palette'); if (p.classList.contains('split') === open) return; if (open) renderSheet(); p.classList.toggle('split', open); renderPalette(); return; }
+function sheetToggle(open) { if (isPhone()) { const p = document.getElementById('palette'); if (!open) p.classList.remove('tall', 'mini'); if (p.classList.contains('split') === open) return; if (open) renderSheet(); p.classList.toggle('split', open); renderPalette(); return; }
   const pal = document.getElementById('palette'), sh = document.getElementById('sheet'), map = document.getElementById('palmap');
   if (pal.classList.contains('split') === open) return;
   const c0 = map.querySelector('svg circle'), b0 = c0 && c0.getBoundingClientRect();
@@ -3255,7 +3302,11 @@ function bind() {
   d3.selectAll('.view-tg button').on('click', function () { setView(this.dataset.v); });
   document.getElementById('ringpop').addEventListener('click', e => { if (!e.target.closest('#ringtl svg')) closeRingPop(); });
   sync(); updatePanel();
-  let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(render, 150); });
+  let t, winW = innerWidth, winH = innerHeight;
+  addEventListener('resize', () => { clearTimeout(t); t = setTimeout(function again() {
+    if (innerWidth === winW && (Math.abs(innerHeight - winH) < 90 || (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName)))) return;   // the address bar, or the phone keyboard opening for a search: not worth redrawing (a redraw closed the search)   // a phone's address bar sliding in or out: not worth redrawing (it would cut the intro short)
+    if (typeof introDraw === 'function' && introDraw.until && performance.now() < introDraw.until) { t = setTimeout(again, introDraw.until - performance.now() + 30); return; }   // never in the middle of the intro drawing
+    winW = innerWidth; winH = innerHeight; render(); }, 150); });
   const main = document.getElementById('main');
   const touch = () => { if (!sideTouched) { sideTouched = true; updateSide(); } };
   main.addEventListener('pointerdown', touch); main.addEventListener('wheel', touch, {passive: true}); addEventListener('keydown', touch);
@@ -3522,7 +3573,7 @@ function setView(v) {
   if (v === stageView || viewBusy) return;
   viewBusy = true; closePop(); tip.style('display', 'none');
   const pal = document.getElementById('palette'), toWords = v === 'words';
-  pal.classList.remove('tall');
+  pal.classList.remove('tall', 'mini');
   const outP = toWords ? document.getElementById('sheet') : document.getElementById('wsheet'), inP = toWords ? document.getElementById('wsheet') : document.getElementById('sheet');
   d3.selectAll('.view-tg button').classed('on', function () { return this.dataset.v === v; });
   d3.select('.page-link.to-pal span').text(v === 'words' ? 'Word' : 'Wheel');
@@ -3699,9 +3750,28 @@ function setMode(m) {
 }
 state.pal.pins = []; try { localStorage.removeItem(PIN_KEY); } catch (e) {}   // pins last for this visit only: a reload starts unpinned
 if (document.fonts) document.fonts.load('50px PrettyInside').then(f => { if (f.length) { document.querySelector('.pal-title').classList.add('script'); if (typeof renderPalette === 'function') renderPalette(); } }).catch(() => {});
-if (innerWidth <= 500) { state.min = 15; const m = document.getElementById('min'); m.value = 15; }
+// (phones start at 5 names too, like everywhere else)
 document.querySelectorAll('#sheet, #wsheet').forEach(el => { const b = document.createElement('button'); b.type = 'button'; b.className = 'grab'; b.setAttribute('aria-label', 'Expand or shrink the list');
-  b.onclick = () => document.getElementById('palette').classList.toggle('tall'); el.prepend(b); });
+  el.prepend(b);
+  let y0 = null, moved = false;   // the grip (and the sheet's title row): swipe up to raise the list, down to lower it; a tap still toggles
+  let pid = null; addEventListener('pointerup', () => { y0 = null; }, true); addEventListener('pointercancel', () => { y0 = null; }, true);
+  const start = e => { y0 = e.clientY; pid = e.pointerId; moved = false; }, move = e => { if (y0 == null || e.pointerId !== pid) return; const dy = e.clientY - y0; if (Math.abs(dy) > 22) { moved = true; sheetStep(dy < 0 ? 1 : -1); y0 = null; } };
+  [b, el.querySelector('.sh-head, .ws-head') || b].forEach(h => { h.style.touchAction = 'none'; h.addEventListener('pointerdown', start); h.addEventListener('pointermove', move); h.addEventListener('pointerup', () => { y0 = null; }); });
+  b.onclick = () => { if (moved) { moved = false; return; } const p = document.getElementById('palette'); if (p.classList.contains('mini')) sheetStep(1); else p.classList.toggle('tall'); }; });
+function sheetStep(d) {   // phone list: mini (title row only) ↔ normal ↔ tall
+  const p = document.getElementById('palette'), lv = p.classList.contains('tall') ? 2 : p.classList.contains('mini') ? 0 : 1, nv = Math.max(0, Math.min(2, lv + d));
+  p.classList.toggle('tall', nv === 2); p.classList.toggle('mini', nv === 0);
+}
+document.getElementById('palette').addEventListener('pointerdown', e => {   // phone: with the list raised, a tap anywhere above it just brings the circle back to full size
+  const p = document.getElementById('palette'), t = e.target; if (!isPhone() || !p.classList.contains('split') && !p.classList.contains('words')) return;
+  if (t.closest('.grab')) return;   // (the grip handles its own taps and swipes)
+  const inList = t.closest('#sheet, #wsheet');
+  if (inList) { if (p.classList.contains('mini') && !t.closest('button:not(.grab), input, a')) { sheetStep(1); e.preventDefault(); e.stopPropagation(); } return; }   // (a raised list stays raised while you use it)
+  if (t.closest('.pal-find, .view-tg, .page-link, .pal-title, .pal-under')) return;
+  if (!p.classList.contains('tall')) { const pm = document.querySelector('#palmap svg') || document.querySelector('#chart svg'); if (pm && t.closest('#palmap svg, #chart svg')) { const r = pm.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2); if (Math.hypot(dx, dy) < r.width * .47) return; }   // (a tap on the circle itself is a pick)
+    if (p.classList.contains('mini')) return; sheetStep(-1); e.preventDefault(); e.stopPropagation(); p.addEventListener('click', ev => { ev.stopPropagation(); ev.preventDefault(); }, {capture: true, once: true}); return; }   // anywhere else empty: the list tucks down
+  if (!t.closest('#palmap, #chart')) return;   // raised: only a tap on the small circle itself brings it back to full size (not any stray tap)
+  sheetStep(-1); e.preventDefault(); e.stopPropagation(); p.addEventListener('click', ev => { ev.stopPropagation(); ev.preventDefault(); }, {capture: true, once: true}); }, true);
 [['cmp', closeCompare], ['ringpop', closeRingPop]].forEach(([id, close]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'phone-close'; b.textContent = 'Close';
   b.onclick = e => { e.stopPropagation(); close(); }; document.getElementById(id).appendChild(b); });
 // stacked layout, Word view: the first time a word or theme is picked, pull the panel up and scroll to the matching colors
@@ -3710,7 +3780,6 @@ function showMatchesOnce() {
   if (showMatchesOnce.done || !isPhone() || stageView !== 'words' || !any()) return;
   showMatchesOnce.done = true;
   setTimeout(() => { if (stageView !== 'words' || !any()) return;
-    document.getElementById('palette').classList.add('tall');
     setTimeout(() => { const body = document.getElementById('ws-body'), sel = body.querySelector('.ws-sel');
       body.scrollTo({top: body.scrollTop + sel.getBoundingClientRect().top - body.getBoundingClientRect().top - 4, behavior: 'smooth'}); }, 260); }, 600);   // a short beat first, so the pick is seen lighting up
 }
