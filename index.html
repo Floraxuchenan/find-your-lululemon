@@ -1277,16 +1277,16 @@ function toggleAssoc() {
   if (state.assoc) assocBurst();
   clearTimeout(toggleAssoc.t); toggleAssoc.t = setTimeout(() => {
     const key = l => l.node.word + '|' + l.slice.i, words = stageView === 'words' && gLines, old = new Map();
-    if (words) gLines.selectAll('path').each(function (l) { if (this.__on) old.set(key(l), {el: this.cloneNode(true), word: l.node.word}); });
+    if (words) gLines.selectAll('path').filter(l => l).each(function (l) { if (this.__on) old.set(key(l), {el: this.cloneNode(true), word: l.node.word}); });
     const had = new Set(d3.selectAll('#chart g.word').data().map(n => n.word));
     reflowWords.keepLines = true; reflowWords(); reflowWords.keepLines = false; updatePanel();
     if (!words || !gLines) return;
     const now = new Set(); let eraseMs = 0;
-    gLines.selectAll('path').each(function (l) { if (this.__on) now.add(key(l)); });
+    gLines.selectAll('path').filter(l => l).each(function (l) { if (this.__on) now.add(key(l)); });
     old.forEach((o, k) => { if (now.has(k)) return; const p = gLines.node().appendChild(o.el); let len = 0; try { len = p.getTotalLength(); } catch (e) {} if (!len) { p.remove(); return; }
       const dur = 260 + Math.min(360, len * .7); eraseMs = Math.max(eraseMs, dur);   // rubbed back into its word
       p.animate([{strokeDasharray: `${len} ${len}`, strokeDashoffset: 0}, {strokeDasharray: `${len} ${len}`, strokeDashoffset: len}], {duration: dur, easing: 'cubic-bezier(.5,0,.7,.4)', fill: 'forwards'}).finished.then(() => p.remove()).catch(() => p.remove()); });
-    gLines.selectAll('path').each(function (l) { if (!this.__on) return; this.getAnimations().forEach(a => a.cancel()); if (old.has(key(l))) return;   // unchanged lines just stay
+    gLines.selectAll('path').filter(l => l).each(function (l) { if (!this.__on) return; this.getAnimations().forEach(a => a.cancel()); if (old.has(key(l))) return;   // unchanged lines just stay
       let len = 0; try { len = this.getTotalLength(); } catch (e) {} if (!len) return;
       const d0 = had.has(l.node.word) ? eraseMs * .9 : Math.max(eraseMs, 1300);   // a new word's lines wait for the word to land
       this.animate([{strokeDasharray: `${len} ${len}`, strokeDashoffset: len}, {strokeDasharray: `${len} ${len}`, strokeDashoffset: 0}], {duration: 300 + Math.min(420, len * .9), delay: d0, easing: 'cubic-bezier(.3,.6,.3,1)', fill: 'backwards'}); });
@@ -1380,7 +1380,7 @@ function styleAll() {
   if (gBandInk) gBandInk.selectAll('path').attr('opacity', f => state.fams.size && !state.fams.has(f.i) ? 0.2 : 1)
     .attr('stroke-width', f => state.fams.has(f.i) || state.hoverFam === f.i ? 9 : 5);   // a picked family: the same hand-drawn stroke, just bolder
   const all = state.lineMode === 'all';
-  gLines.selectAll('path')
+  gLines.selectAll('path').filter(l => l)
     .attr('stroke-opacity', l => {
       const selV = state.colors.has(l.slice) ? 0.9 : hasSel ? (((!aw.size || aw.has(l.node.word) || famTest(l.slice)) && inScope(m, l.slice)) ? 0.75 : all ? 0.13 : 0) : all ? 0.2 : 0;   // a picked color keeps its lines as strong as on hover
       let hv = null;   // ("All": the rest of the web stays faintly visible; "Selected Only": it disappears)
@@ -1396,7 +1396,7 @@ function styleAll() {
   const hoverId = hw || hs || ht || (hf !== null ? 'f' + hf : null), byClick = hoverId === styleAll.lastHover || styleAll.clicked; styleAll.clicked = false; styleAll.lastHover = hoverId; let eraseMs = 0;
   // lines switching state, done in two steps so things don't all happen at once: first the old lines rub out, then the new ones draw in
   const turnOn = [], turnOff = [];
-  gLines.selectAll('path').each(function (l) { const on = +this.getAttribute('stroke-opacity') > .4;
+  gLines.selectAll('path').filter(l => l).each(function (l) { const on = +this.getAttribute('stroke-opacity') > .4;
     if (stageView === 'words') { if (on && !this.__on) turnOn.push([this, l]); else if (!on && this.__on) turnOff.push(this); }
     this.__on = on; if (on) { this.__op = +this.getAttribute('stroke-opacity'); this.__w = +this.getAttribute('stroke-width'); } });
   let offMs = 0;
@@ -2939,7 +2939,7 @@ addEventListener('pointerdown', e => {   // a press with no color under it, but 
   hideSweepChip(); sweep = {last: -1, moved: false, added: new Set()};
 });
 addEventListener('pointermove', e => { if (!sweep) return; const el = document.elementFromPoint(e.clientX, e.clientY), d = el && el.__data__; if (el && el.classList.contains('slice') && d && d.ca0 !== undefined) sweepTo(d); });
-addEventListener('pointerup', e => { if (!sweep) return; if (sweep.moved) { if (isPhone()) updatePanel(); sweepNoClick = true; setTimeout(() => sweepNoClick = false, 0); if (sweep.added.size) { const x = e.clientX, y = e.clientY, added = sweep.added, chip = () => showSweepChip(x, y, added); if (!autoTrend(chip)) chip(); } } sweep = null; });
+addEventListener('pointerup', e => { if (!sweep) return; if (sweep.moved) { if (isPhone()) updatePanel(); sweepNoClick = true; setTimeout(() => sweepNoClick = false, 0); if (sweep.added.size) { const x = e.clientX, y = e.clientY, added = sweep.added, chip = () => showSweepChip(x, y, added); chip(); } } sweep = null; });
 addEventListener('click', e => { if (sweepNoClick) { e.stopPropagation(); e.preventDefault(); } }, true);
 addEventListener('pointerdown', e => { if (!sweep && sweepChip && !e.target.closest('#sweepchip')) hideSweepChip(); }, true);
 addEventListener('pointerdown', e => {   // a click on empty space in the palette section tucks the list away
