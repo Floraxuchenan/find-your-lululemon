@@ -7,7 +7,7 @@ green,71,
 grey,65,
 camo,48,Military & utility
 red,38,
-black,37,
+black,36,
 purple,29,
 dark,27,Dark & moody
 light,26,
@@ -35,7 +35,6 @@ glow,10,Sun & fire; Shimmer & shine
 coral,10,Ocean & water; Tropical & beach
 tan,10,Desert & earth
 lilac,10,Flowers & garden; Soft & pastel
-haze,9,Sky & weather
 plum,9,Fruit & berries
 ivory,9,Soft & pastel
 lemon,9,Fruit & berries
@@ -43,6 +42,7 @@ rock,9,Desert & earth; Stone & concrete
 ice,9,Winter & ice
 wild,9,Animals & wildlife; Outdoors & adventure
 gold,8,Metals; Luxe & regal
+haze,8,Sky & weather
 opal,8,Gems & jewels
 gravel,8,Desert & earth; Stone & concrete
 mist,8,Sky & weather
@@ -108,8 +108,6 @@ core,5,
 merlot,5,Wine & drinks
 ash,5,Stone & concrete; Muted & dusty
 pastel,5,Soft & pastel
-meadow,5,Forest & greenery; Flowers & garden
-primal,5,Animals & wildlife; Outdoors & adventure
 pow,5,Bold & electric
 velvet,4,Luxe & regal; Texture & fabric
 chrome,4,Metals; Futuristic & digital
@@ -122,8 +120,6 @@ blaze,4,Sun & fire
 cranberry,4,Fruit & berries
 canyon,4,Desert & earth; Outdoors & adventure
 chroma,4,
-smoked,4,Dark & moody
-spruce,4,Forest & greenery
 khaki,4,Desert & earth; Military & utility
 denim,4,Texture & fabric
 heather,4,Texture & fabric
@@ -147,8 +143,10 @@ palm,4,Tropical & beach
 vapor,4,Sky & weather
 ink,4,Dark & moody
 midnight,4,Night & cosmos; Dark & moody
+meadow,4,Forest & greenery; Flowers & garden
 moss,4,Forest & greenery
 onyx,4,Gems & jewels; Dark & moody
+primal,4,Animals & wildlife; Outdoors & adventure
 bloom,4,Flowers & garden
 psychedelic,4,Bold & electric; Playful & festive; Abstract & artsy
 stencil,4,Abstract & artsy
@@ -178,7 +176,6 @@ cloud,3,Sky & weather; Soft & pastel; Calm & zen
 classic,3,Retro & heritage
 cheetah,3,Animals & wildlife; Animal print
 college,3,Retro & heritage
-clash,3,Bold & electric
 cobalt,3,Gems & jewels
 dreams,3,Soft & pastel; Dreamy & magical
 contour,3,
@@ -224,6 +221,8 @@ le,3,
 tigre,3,Animals & wildlife; Animal print
 max,3,
 muse,3,Dreamy & magical
+smoked,3,Dark & moody
+spruce,3,Forest & greenery
 moonlit,3,Night & cosmos
 paint,3,
 sonic,3,Futuristic & digital
@@ -274,8 +273,8 @@ lait,2,"Sweets & dessert; Coffee, tea & spice"
 blur,2,Dreamy & magical
 code,2,
 ceramic,2,Stone & concrete
-cinder,2,Stone & concrete
 chambray,2,Texture & fabric
+clash,2,Bold & electric
 chromatic,2,
 tint,2,
 cirrus,2,Sky & weather
@@ -510,7 +509,7 @@ cerulean,1,Ocean & water
 cedar,1,Forest & greenery
 canteen,1,Outdoors & adventure
 cement,1,Stone & concrete
-grain,1,Texture & fabric
+cinder,1,Stone & concrete
 charged,1,Bold & electric; Futuristic & digital
 chilled,1,Winter & ice
 parachute,1,Sport & active
@@ -847,7 +846,6 @@ stony,1,Desert & earth; Stone & concrete
 shale,1,Stone & concrete
 shallot,1,
 shark,1,Ocean & water; Animals & wildlife
-singapore,1,Places & travel
 sky,1,Sky & weather
 tropical,1,Tropical & beach
 sailboat,1,Ocean & water
