@@ -4,14 +4,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Find Your Lululemon</title>
+<!-- Find Your Lululemon: one self-contained page (HTML + CSS + script below). Data files are built by build_data.py; see README.md. -->
 <script src="js/d3.v7.min.js"></script>
-<script src="js/colors.js?v=shelf1"></script>
-<script src="js/themes.js"></script>
-<script src="js/associations.js"></script>
-<script src="js/monthly.js"></script>
-<script src="js/products.js"></script>
-<script src="js/shop.js"></script>
+<script src="js/colors.js?v=shelf1"></script>   <!-- COLORS: [name, hex, code, hex source, # combo names, in stores (1/0)] -->
+<script src="js/themes.js"></script>            <!-- THEMES: mood themes, [theme, group, [words]] -->
+<script src="js/associations.js"></script>      <!-- ASSOC: extra words linked to colors through phrases in their names -->
+<script src="js/monthly.js"></script>           <!-- MONTH0, NMONTHS, MONTHLY: product listings per color per month -->
+<script src="js/products.js"></script>          <!-- PRODUCTS: past products per color code (Lulu Fanatics), for the detail card -->
+<script src="js/shop.js"></script>              <!-- SHOP: current lululemon.com products per color name (Dec 3, 2026 sample) -->
 <style>
+/* ==========================================================================================
+   STYLES. Rules are grouped by part of the page and later blocks refine earlier ones
+   (so the order matters):
+     base layout and panels  ->  timeline and its tools  ->  word ring and mood chips
+     ->  color wheel (palette), detail card, compare window  ->  phone layout (@media at the end)
+   ========================================================================================== */
   html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }   /* iPhone: never enlarge text on its own */
   :root { --bg:#f5f3ef; --ink:#262626; --muted:#77736c; --line:#ddd8cf; }
   * { box-sizing: border-box; }
@@ -37,7 +44,7 @@
     background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='24'%3E%3Cpath d='M4.6 1.5 C3.4 6 5.2 9.5 3.9 13.5 S4.8 19.5 3.6 22.6' fill='none' stroke='%23bdb6ab' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
   #palette.fresh .view-tg { opacity:0; pointer-events:none; transition:none; }
   #palette.words .pal-title, #palette.words .pal-under, #palette.words .view-tg, #palette.words.fresh .pal-title, #palette.words.fresh .pal-under, #palette.words.fresh .view-tg { opacity:1; pointer-events:auto; }
-  .stage-swap { animation:stageIn .38s cubic-bezier(.3,.7,.2,1); }
+
   @keyframes stageIn { from { opacity:0; transform:scale(.97); } }
   /* words panel: same paper and type as the color list */
   #wsheet { flex:none; display:none; width:360px; max-height:100%; font-weight:600; }
@@ -60,7 +67,7 @@
   .w-ctl input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:16px; height:16px; border:0; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M8.3 2.2 C12.4 2 14.2 5 13.8 8.4 13.4 12 10.6 14 7.4 13.7 4 13.4 2 10.8 2.3 7.6 2.6 4.4 5 2.3 8.3 2.2Z' fill='%23262626'/%3E%3C/svg%3E") center / contain no-repeat; }
   .w-ctl input[type=range]::-moz-range-thumb { width:16px; height:16px; border:0; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M8.3 2.2 C12.4 2 14.2 5 13.8 8.4 13.4 12 10.6 14 7.4 13.7 4 13.4 2 10.8 2.3 7.6 2.6 4.4 5 2.3 8.3 2.2Z' fill='%23262626'/%3E%3C/svg%3E") center / contain no-repeat; }
   .w-ctl input[type=range]:focus { outline:none; }
-  h4.grp-h { display:flex; align-items:flex-end; gap:8px; }
+
   .grp-ic { width:40px; height:31px; flex:none; margin:2px 0 -2px -2px; }
   .w-ctl input[type=range]::-webkit-slider-thumb { transition:transform .2s cubic-bezier(.3,.7,.2,1); }
   .w-ctl input[type=range]:hover::-webkit-slider-thumb { animation:inkWobble .9s ease-in-out infinite; }
@@ -95,14 +102,7 @@
   .tl-trend button.rp-open, .ws-count button.rp-open { margin-left:auto; flex:none; border:0; background:none; padding:2px 6px 2px 2px; font:inherit; font-size:12px; font-weight:600; color:#262626; cursor:pointer; display:inline-flex; align-items:center; gap:6px; border-radius:20px; box-shadow:none; transition:background-color .15s, transform .15s; }
   .tl-trend button.rp-open .rp-ico, .ws-count button.rp-open .rp-ico { overflow:visible; flex:none; }
   .tl-trend button.rp-open:active, .ws-count button.rp-open:active { transform:scale(.96); }
-  /* "See the rings again here": a little hand-drawn speech bubble (no fill, the same ink as "See the trend") that pops out of its tail */
-  .trend-hint { position:absolute; top:calc(100% + 12px); right:0; z-index:6; color:#262626; font-size:12px; font-weight:600; line-height:1.3; padding:7px 12px; white-space:nowrap; pointer-events:none; transform-origin:calc(100% - 22px) -10px; animation:trendHint .26s cubic-bezier(.2,.8,.3,1) both; }
-  .trend-hint > span { position:relative; }
-  .trend-hint svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
-  .trend-hint svg path { fill:none; stroke:currentColor; stroke-width:1.4; stroke-linejoin:round; stroke-linecap:round; }
-  .tl-trend .trend-hint { left:calc(100% + 14px); right:auto; top:50%; margin-top:-15px; transform-origin:-10px 15px; }
-  @keyframes trendHint { from { opacity:0; transform:scale(.6); } to { opacity:1; transform:none; } }   /* just pops out, like a speech bubble */
-  .tl-trend button.rp-open.hinted, .ws-count button.rp-open.hinted { color:#262626; text-decoration:underline; text-underline-offset:4px; }
+
   .tl-trend button.rp-open:hover, .ws-count button.rp-open:hover { color:#262626; background:#efebe4; }
   .tl-top button { padding:1px 8px; }
   .tl-legend { display:flex; flex-wrap:wrap; gap:3px 5px; margin:6px 0 0; }
@@ -171,7 +171,7 @@
   .tl-pops .gone { opacity:0; pointer-events:none; transition:opacity .2s; }
   .tl-pops .tl-search, .tl-pops .tl-yearb { transition:opacity .25s; }
   .tl-pops .tl-yearb.has { background-size:calc(100% - 10px) 6px; background-position:10px bottom; }   /* the underline under the year only, not the gap after the divider */
-  .tl-pops .tl-clear, #swim .sw-head > button.sw-year { box-sizing:border-box; min-width:56px; text-align:left; justify-content:flex-start; }   /* same width, so the divider lines before Clear and Year line up */
+  .tl-pops .tl-clear{ box-sizing:border-box; min-width:56px; text-align:left; justify-content:flex-start; }   /* same width, so the divider lines before Clear and Year line up */
   .tl-pops .tl-clear.idle { color:#cfc9bf; cursor:default; }   /* nothing to clear: stays, just faded */
   .tl-pops .tl-clear.idle:hover { color:#cfc9bf; }
   .tl-pops .tl-clear.undo { color:#262626; gap:4px; }
@@ -182,19 +182,14 @@
   .tl-pop.show { display:block; }
   .tl-pop > svg.pp-frame { position:absolute; left:0; top:0; z-index:-1; overflow:visible; pointer-events:none; }
   .tl-pop { isolation:isolate; box-shadow:none !important; }
-  .tl-pop .pp-row { margin-bottom:10px; }
-  .tl-pop .pp-grps { display:flex; gap:18px; margin:2px 0 8px; }
+
   .tl-pb:focus, .tl-pb:focus-visible, .tl-pop button:focus, .tl-pop button:focus-visible { outline:none; }
-  .tl-pop .pp-sec { margin:8px 0 0; }
-  .tl-pop .pp-h { font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:#b7b1a7; margin-bottom:5px; }
-  .tl-pop .pp-chips { display:flex; flex-wrap:wrap; gap:7px 16px; max-width:430px; min-height:20px; }
+
   .tl-pop .tchip { font-size:11.5px; font-weight:600; color:#9a948b; cursor:pointer; padding:0 0 3px; background:none; white-space:nowrap; }
   .tl-pop .tchip small { margin-left:4px; font-size:9.5px; color:#b7b1a7; }
   .tl-pop .tchip:hover, .tl-pop .tchip.on { color:#262626; }
   .tl-pop .tchip.on:not(.tl-shelf) { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='6' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M1.5 3.6 C14 2.2 26 4.4 40 3.1 S68 2.4 82 3.7 94 2.6 98.5 3' fill='none' stroke='%23262626' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:left bottom; }
-  .tl-pop .tl-shelf { display:inline-flex; align-items:center; gap:6px; color:#6b665f; }
-  .tl-pop .tl-shelf::before { content:''; width:11px; height:11px; flex:none; background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M8.2 2.3 C11.6 2.2 13.9 4.8 13.8 8.1 C13.7 11.4 11.2 13.8 7.9 13.7 C4.6 13.6 2.2 11.2 2.3 7.9 C2.4 4.7 4.9 2.4 8.6 2.6%22 fill=%22none%22 stroke=%22%233fae6a%22 stroke-width=%221.6%22 stroke-linecap=%22round%22/%3E%3C/svg%3E") center/contain no-repeat; }
-  .tl-pop .tl-shelf.on { color:#000; } .tl-pop .tl-shelf.on::before { background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M8.2 2.3 C11.6 2.2 13.9 4.8 13.8 8.1 C13.7 11.4 11.2 13.8 7.9 13.7 C4.6 13.6 2.2 11.2 2.3 7.9 C2.4 4.7 4.9 2.4 8.6 2.6%22 fill=%22%233fae6a%22 stroke=%22%233fae6a%22 stroke-width=%221.6%22 stroke-linecap=%22round%22/%3E%3C/svg%3E"); }
+
   .tl-pop .pp-yslide { display:flex; align-items:center; gap:7px; }
   .tl-pop .pp-yslide input[type=range] { width:220px; }
   .tl-pop .pp-yval { width:34px; flex:none; font-size:13px; color:#262626; user-select:none; -webkit-user-select:none; cursor:default; }   /* just a label: no text cursor, nothing to select */
@@ -203,12 +198,7 @@
   .tl-pop .pp-yall { border:0; background:none; font:inherit; font-size:11.5px; font-weight:600; color:#9a948b; padding:0 12px 3px 0; margin-right:2px; border-right:1px solid #d3cdc3; border-radius:0; cursor:pointer; white-space:nowrap; }
   .tl-pop .pp-yall:hover, .tl-pop .pp-yall.on { color:#262626; background:none; }
   @media (max-width:700px) { .tl-pop .pp-yslide { flex-wrap:wrap; } .tl-pop .pp-yslide input[type=range] { width:100%; } }
-  .tl-pop .pp-yends { display:flex; justify-content:space-between; margin:2px 0 0 74px; width:220px; font-size:10px; color:#b7b1a7; }
-  .tl-pop .pp-years { display:grid; grid-template-columns:repeat(5, auto); gap:6px 16px; }
-  .tl-pop .pp-years button { border:0; background:none; font:inherit; font-size:12px; color:#9a948b; padding:0 0 3px; cursor:pointer; }
-  .tl-pop .pp-years button:hover, .tl-pop .pp-years button.on { color:#262626; background-color:transparent; }
-  .tl-pop .pp-years button.on { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='6' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M1.5 3.6 C14 2.2 26 4.4 40 3.1 S68 2.4 82 3.7 94 2.6 98.5 3' fill='none' stroke='%23262626' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:left bottom; }
-  .tl-pop .pp-note { margin-top:10px; font-size:10.5px; color:#b7b1a7; max-width:260px; }
+
   .tl-pop .tl-search input { font:inherit; font-size:12px; font-weight:600; color:#262626; width:100%; box-sizing:border-box; border:0; border-bottom:1.5px solid #cfc9bf; border-radius:0; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6.8 2.4 C9.4 2.3 11.3 4.3 11.2 6.8 C11.1 9.3 9.2 11.1 6.7 11 C4.3 10.9 2.4 9 2.5 6.6 C2.6 4.3 4.4 2.5 7.2 2.6 M10.1 10.1 L13.6 13.7' fill='none' stroke='%23262626' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") left 1px center/13px no-repeat; padding:3px 2px 4px 20px; outline:none; }
   .tl-pop .tl-search input:focus { border-bottom-color:#262626; }
   .fchip { font-size:11.5px; font-weight:600; padding:0; border:0; background:none; color:#9a948b; cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:5px; margin-right:10px; transition:color .15s; }
@@ -225,26 +215,23 @@
   #swim { width:100%; min-width:0; display:flex; flex-direction:column; padding-top:10px; }
   .sw-head { display:flex; align-items:center; gap:8px; font-size:12px; flex-wrap:wrap; margin:-14px 0 4px; }
   .sw-head b { font-weight:600; margin-right:auto; cursor:help; }
-  .sw-sort { display:flex; align-items:center; gap:4px; margin-right:10px; color:var(--muted); }
-  .sw-sort span { margin-right:4px; }
-  #swim .sw-head > button.sw-year { margin-left:14px; padding-left:14px; border-left:1px solid #d3cdc3; border-radius:0; }
-  #swim .sw-head > button.sw-year.on { background-size:calc(100% - 14px) 6px; background-position:14px bottom; }   /* underline under the year only */
+
+     /* underline under the year only */
   #swim .sw-head > button.tl-clear.idle, #swim .sw-head > button.tl-clear.idle:hover { color:#cfc9bf; cursor:default; }
   #swim .sw-head > button.tl-clear.undo { color:#262626; display:inline-flex; align-items:center; gap:4px; border-left-color:transparent; }   /* Undo stands alone: no divider */
   #swim { position:relative; }
-  #swim .sw-head-empty { position:absolute; right:0; top:-4px; margin:0; justify-content:flex-end; }   /* Undo floats where Clear was; "Pick something..." keeps its place */
+     /* Undo floats where Clear was; "Pick something..." keeps its place */
   #swim .sw-head > button.sw-clear { margin-left:14px; padding-left:14px; border-left:1px solid #d3cdc3; border-radius:0; box-sizing:border-box; min-width:56px; text-align:left; justify-content:flex-start; }
-  #swim .sw-sort button, #swim .sw-head > button { border:0; background:none; padding:0; font:inherit; font-size:12px; font-weight:600; color:#9a948b; cursor:pointer; margin-left:10px; }
-  #swim .sw-sort button:hover, #swim .sw-head > button:hover { color:#262626; background:none; }
-  #swim .sw-sort button.on, #swim .sw-head > button.on { color:#262626; text-decoration:none; padding-bottom:3px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='6' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M1.5 3.6 C14 2.2 26 4.4 40 3.1 S68 2.4 82 3.7 94 2.6 98.5 3' fill='none' stroke='%23262626' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:left bottom; background-size:100% 5px; transition:background-size .42s cubic-bezier(.3,.6,.3,1), color .15s, opacity .15s; animation:ulDraw .42s cubic-bezier(.3,.6,.3,1); }
+   #swim .sw-head > button { border:0; background:none; padding:0; font:inherit; font-size:12px; font-weight:600; color:#9a948b; cursor:pointer; margin-left:10px; }
+   #swim .sw-head > button:hover { color:#262626; background:none; }
+   #swim .sw-head > button.on { color:#262626; text-decoration:none; padding-bottom:3px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='6' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M1.5 3.6 C14 2.2 26 4.4 40 3.1 S68 2.4 82 3.7 94 2.6 98.5 3' fill='none' stroke='%23262626' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:left bottom; background-size:100% 5px; transition:background-size .42s cubic-bezier(.3,.6,.3,1), color .15s, opacity .15s; animation:ulDraw .42s cubic-bezier(.3,.6,.3,1); }
   .sw-note { font-size:11px; color:var(--muted); margin:0 0 3px; }
   #swim > .sw-note { padding-left:10px; }   /* "Pick something..." sits a little in */
-  #swim .sw-sel { -webkit-appearance:none; appearance:none; border:0; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'%3E%3Cpath d='M1.2 1.6 C3 3.2 4 4.6 5.1 5.6 C6.3 4.4 7.4 3 8.8 1.4' fill='none' stroke='%23262626' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 2px center / 10px 7px no-repeat;
-    font:inherit; font-size:12px; font-weight:600; color:#262626; padding:0 16px 0 0; cursor:pointer; margin-left:auto; }   /* a quiet drop-down with a hand-drawn chevron */
-  #swim .sw-sel:focus { outline:none; }
+     /* a quiet drop-down with a hand-drawn chevron */
+
   #swim .sw-head > button.sw-cyc { display:inline-flex; align-items:center; gap:5px; color:#262626; margin-left:auto; }
   #swim .sw-head > button.sw-cyc svg { flex:none; }
-  #swim .sw-head > button.sw-year i { font-style:normal; font-size:9px; }
+
   #swim .sw-head > button.sw-cyc:focus { outline:none; }
   #swscroll { overflow:visible; border-top:1px solid #e6e1d8; }
   .swrow { cursor:default; }
@@ -279,12 +266,11 @@
   .nr:hover .pinbtn, .nr.pinned .pinbtn { opacity:1; }
   .nr.pinned .pinbtn { fill:#262626; }
   .pinbtn:hover { background:none; fill:#262626; }
-  .pp-actions button { white-space:nowrap; }
+
   #pal-pin { display:inline-flex; align-items:center; gap:4px; fill:currentColor; }
   #pal-pin:disabled { opacity:.35; cursor:default; background:none; }
   #pal-pin.on { color:var(--ink); background:#ece8e1; }
-  .pp-actions .pin { display:inline-flex; align-items:center; gap:3px; margin-left:auto; fill:currentColor; }
-  .pp-actions .pin.on { background:#262626; color:#fff; border-color:#262626; }
+
   /* compare: a full-screen page on the same paper as the palette */
   #cmp { position:fixed; inset:0; z-index:40; display:none; background:#faf9f6; overflow:auto; font-weight:600; }
   #cmp.show { display:block; animation:cmpIn .42s cubic-bezier(.3,.7,.2,1); }
@@ -292,12 +278,9 @@
   @keyframes cmpIn { from { opacity:0; transform:translateY(48px); } }
   @keyframes cmpOut { to { opacity:0; transform:translateY(48px); } }
   .cmp-card { box-sizing:border-box; margin:0 auto; padding:40px 40px 40px; max-width:100%; min-height:100%; display:flex; flex-direction:column; justify-content:center; }
-  .cmp-top { display:flex; align-items:center; gap:18px; margin-bottom:26px; }
-  .cmp-back { font:inherit; font-size:12.5px; font-weight:600; color:#262626; background:none; border:1px solid #d6d0c6; border-radius:14px; padding:4px 12px; cursor:pointer; }
-  .cmp-back:hover { background:#ece8e1; }
-  .cmp-top h2 { margin:0; font-family:'ShootingStar', cursive; font-weight:400; font-size:30px; letter-spacing:.04em; line-height:1; -webkit-text-stroke:1.1px #faf9f6; }
+
   .cmp-card h2 { font-size:17px; margin:0 0 2px; font-weight:600; }
-  .cmp-card .cmp-sub { color:var(--muted); font-size:12px; margin-bottom:14px; width:0; min-width:100%; }   /* wraps to the columns' width, so the card always hugs its colors */
+     /* wraps to the columns' width, so the card always hugs its colors */
   /* every column shares the same rows (subgrid), so rows line up even when a name wraps or a color has no products */
   .cmp-grid { display:grid; column-gap:40px; row-gap:10px; grid-template-rows:repeat(11, auto); }
   .cmp-col { min-width:0; display:grid; grid-row:span 11; grid-template-rows:subgrid; font-size:13px; }
@@ -321,11 +304,7 @@
   .cmp-pbox .cmp-lab { grid-column:1 / -1; align-self:center; }
   .cmp-name { display:flex; justify-content:space-between; align-items:last baseline; gap:8px; }
   .cmp-name .un { flex:none; font-size:11px; padding:2px 8px; white-space:nowrap; }
-  .cmp-out { min-height:60px;  background:#faf8f4; border-radius:8px; padding:7px 9px; line-height:1.4; }
-  .cmp-actions { display:flex; gap:6px; align-self:end; padding-top:4px; }
-  .cmp-actions button { font-size:11px; padding:3px 8px; white-space:nowrap; }
-  .cmp-close { float:right; font-size:12px; }
-  .cmp-actions button.primary { background:#262626; color:#fff; border-color:#262626; }
+
   .sp-sec .cmpbtn { text-transform:none; letter-spacing:0; font-size:11px; padding:1px 8px; border:1px solid #262626; background:#262626; color:#fff; border-radius:10px; }
   .sp-sec .cmpbtn:hover { background:#000; }
   .pv-pulse { animation:pvPulse 1.2s ease-out infinite; transform-box:fill-box; transform-origin:center; }
@@ -393,16 +372,12 @@
   .sh-shelf input:focus, .sh-shelf input:focus-visible, .sp-foot input:focus, .sp-foot input:focus-visible { outline:none; }
   .sp-foot input { width:12px; height:12px; }
 
-  .sp-opts { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--muted); }
-  .sp-opts label { display:inline-flex; gap:5px; align-items:center; cursor:pointer; }
   #sp-near { display:flex; flex-direction:column; gap:1px; overflow-y:auto; flex:1; min-height:80px; }
   #sp-near .nr small { margin-left:6px; }
   #sp-near .nr.sel { background:#efece5; font-weight:600; box-shadow:inset 3px 0 0 #262626; }
   h1 { font-size:17px; margin:0; font-weight:600; letter-spacing:-.01em; }
   p.sub { margin:4px 0 0; color:var(--muted); font-size:12px; }
-  .ctl { display:grid; grid-template-columns:1fr auto; gap:2px 8px; align-items:center; font-size:12px; }
-  .ctl input[type=range] { grid-column:1 / 3; width:100%; margin:0 0 4px; accent-color:#555; }
-  .ctl output { color:var(--muted); font-variant-numeric:tabular-nums; }
+
   .row { display:flex; gap:8px; align-items:center; font-size:12px; flex-wrap:wrap; }
   button { font:inherit; font-size:12px; padding:3px 10px; border:1px solid #c9c3b8; background:#fff;
     border-radius:4px; cursor:pointer; color:var(--ink); }
@@ -458,24 +433,24 @@
   #themes .grp { margin-bottom:14px; }
   #themes .grp div { display:flex; flex-wrap:wrap; gap:6px 14px; }
   #themes .grp-row { display:flex; justify-content:space-between; gap:8px; align-items:flex-end; margin:4px 0 10px; }   /* the pictures spread evenly across the full width */
-  #themes .grp-btn, .tl-pop .pp-grps .grp-btn { border:0; background:none; padding:2px 2px 6px; cursor:pointer; opacity:.55; transition:opacity .15s; position:relative; }
-  #themes .grp-btn svg, .tl-pop .pp-grps .grp-btn svg { width:44px; height:34px; display:block; }
-  #themes .grp-btn:hover, #themes .grp-btn.open, .tl-pop .pp-grps .grp-btn:hover, .tl-pop .pp-grps .grp-btn.open { opacity:1; }
-  #themes .grp-btn.open, .tl-pop .pp-grps .grp-btn.open { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='6' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M3 3.6 C18 2.2 30 4.4 46 3.1 S74 2.4 97 3.4' fill='none' stroke='%23262626' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:center bottom; background-size:80% 5px; transition:background-size .42s cubic-bezier(.3,.6,.3,1), color .15s, opacity .15s; animation:ulDraw .42s cubic-bezier(.3,.6,.3,1); }
-  #themes .grp-btn.has::after, .tl-pop .pp-grps .grp-btn.has::after { content:''; position:absolute; top:-4px; right:-5px; width:13px; height:13px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10.2 2.2 C10.9 5.4 11.6 7.2 12.4 7.9 C13.6 8.6 15.6 8.7 18 9.3 C15.4 10.2 13.4 10.7 12.5 11.6 C11.6 12.6 11.1 14.8 10.1 17.8 C9.3 14.8 8.7 12.7 7.8 11.8 C6.8 10.8 4.6 10.4 2.1 9.9 C4.7 9 6.8 8.5 7.7 7.6 C8.7 6.6 9.3 4.8 10.2 2.2Z' fill='none' stroke='%23262626' stroke-width='1.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat; animation:grpStar .45s cubic-bezier(.3,1.7,.5,1); }   /* a mood in this group is picked: a little hand-drawn star */
+  #themes .grp-btn{ border:0; background:none; padding:2px 2px 6px; cursor:pointer; opacity:.55; transition:opacity .15s; position:relative; }
+  #themes .grp-btn svg{ width:44px; height:34px; display:block; }
+  #themes .grp-btn:hover, #themes .grp-btn.open{ opacity:1; }
+  #themes .grp-btn.open{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='6' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M3 3.6 C18 2.2 30 4.4 46 3.1 S74 2.4 97 3.4' fill='none' stroke='%23262626' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:center bottom; background-size:80% 5px; transition:background-size .42s cubic-bezier(.3,.6,.3,1), color .15s, opacity .15s; animation:ulDraw .42s cubic-bezier(.3,.6,.3,1); }
+  #themes .grp-btn.has::after{ content:''; position:absolute; top:-4px; right:-5px; width:13px; height:13px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10.2 2.2 C10.9 5.4 11.6 7.2 12.4 7.9 C13.6 8.6 15.6 8.7 18 9.3 C15.4 10.2 13.4 10.7 12.5 11.6 C11.6 12.6 11.1 14.8 10.1 17.8 C9.3 14.8 8.7 12.7 7.8 11.8 C6.8 10.8 4.6 10.4 2.1 9.9 C4.7 9 6.8 8.5 7.7 7.6 C8.7 6.6 9.3 4.8 10.2 2.2Z' fill='none' stroke='%23262626' stroke-width='1.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat; animation:grpStar .45s cubic-bezier(.3,1.7,.5,1); }   /* a mood in this group is picked: a little hand-drawn star */
   @keyframes grpStar { from { transform:scale(0) rotate(-40deg); } to { transform:none; } }   /* a mood in this group is picked */
-  #themes .grp-btn:focus, #themes .grp-btn:focus-visible, .tl-pop .pp-grps .grp-btn:focus, .tl-pop .pp-grps .grp-btn:focus-visible { outline:none; }
-  #themes .grp-btn svg, .tl-pop .pp-grps .grp-btn svg { overflow:visible; }
-  #themes .grp-btn .gx, .tl-pop .pp-grps .grp-btn .gx { opacity:0; transition:opacity .12s .35s; }
-  #themes .grp-btn .gx path, .tl-pop .pp-grps .grp-btn .gx path { stroke-dasharray:1 2; stroke-dashoffset:1; transition:stroke-dashoffset .45s cubic-bezier(.4,.1,.3,1); }
-  #themes .grp-btn.open .gx, .tl-pop .pp-grps .grp-btn.open .gx { opacity:1; transition-delay:0s; }
-  #themes .grp-btn.open .gx path, .tl-pop .pp-grps .grp-btn.open .gx path { stroke-dashoffset:0; }   /* an open group's icon gets extra details (birds, sprinkles, sparkles, rain…), each one drawn in like a pen stroke */
+  #themes .grp-btn:focus, #themes .grp-btn:focus-visible{ outline:none; }
+  #themes .grp-btn svg{ overflow:visible; }
+  #themes .grp-btn .gx{ opacity:0; transition:opacity .12s .35s; }
+  #themes .grp-btn .gx path{ stroke-dasharray:1 2; stroke-dashoffset:1; transition:stroke-dashoffset .45s cubic-bezier(.4,.1,.3,1); }
+  #themes .grp-btn.open .gx{ opacity:1; transition-delay:0s; }
+  #themes .grp-btn.open .gx path{ stroke-dashoffset:0; }   /* an open group's icon gets extra details (birds, sprinkles, sparkles, rain…), each one drawn in like a pen stroke */
 
   #themes .grp-chips { display:grid; grid-template-columns:max-content max-content; gap:8px 34px; margin-bottom:2px; }   /* icon + name in two tidy columns */
   #themes .grp-chips .tchip { justify-self:start; white-space:nowrap; text-transform:lowercase; }
   .tchip { font-size:12px; font-weight:600; padding:0; border:0; background:none; color:#6b665f; cursor:pointer; white-space:nowrap; transition:color .15s; }
   .tchip small { color:var(--muted); margin-left:4px; font-size:10px; }
-  .tchip .ti { width:16px; height:16px; vertical-align:-3px; margin-right:4px; fill:none; stroke:currentColor; stroke-width:1.35; stroke-linecap:round; stroke-linejoin:round; overflow:visible; }
+
   .tchip:hover { color:#000; }
   .tchip.on { color:#000; text-decoration:none; padding-bottom:4px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='6' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M1.5 3.6 C14 2.2 26 4.4 40 3.1 S68 2.4 82 3.7 94 2.6 98.5 3' fill='none' stroke='%23262626' stroke-width='1.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:left bottom; background-size:100% 6px; transition:background-size .42s cubic-bezier(.3,.6,.3,1), color .15s, opacity .15s; animation:ulDraw .42s cubic-bezier(.3,.6,.3,1); }   /* a hand-drawn underline */
   .tchip.on small { color:var(--muted); }
@@ -519,8 +494,7 @@
   @keyframes twinkle { 0%, 100% { transform:scale(.8) rotate(0deg); } 50% { transform:scale(1.1) rotate(45deg); } }
   .tap-hint circle { transform-box:fill-box; transform-origin:center; }
   .tap-hint .dot { animation:tapPress 2.6s infinite; }
-  .tap-hint .rip { animation:tapRip 2.6s infinite; opacity:0; }
-  .tap-hint .rip.r2 { animation-delay:.18s; }
+
   @keyframes tapPress { 0%, 30% { transform:scale(1); } 38% { transform:scale(.7); } 48%, 100% { transform:scale(1); } }
   @keyframes tapRip { 0%, 36% { transform:scale(1); opacity:0; } 40% { opacity:.75; } 85%, 100% { transform:scale(3.6); opacity:0; } }
   .pal-under #cravepick { width:24px; height:24px; box-sizing:border-box; flex:none; aspect-ratio:1; padding:0; border:1px solid #c9c3b8; border-radius:50%; overflow:hidden; cursor:pointer; background:none; }
@@ -560,24 +534,13 @@
   button.ghost { border-color:transparent; background:none; color:var(--muted); }
   button:focus:not(:focus-visible), input:focus:not(:focus-visible) { outline:none; }
   button.ghost:hover { color:var(--ink); background:#efece5; }
-  .pp-foot { display:flex; justify-content:space-between; align-items:center; margin-top:6px; color:var(--muted); }
-  .pp-foot label { display:inline-flex; gap:5px; align-items:center; cursor:pointer; }
-  .pp-foot .more { border:0; color:var(--ink); padding:0; text-decoration:none; padding-bottom:3px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='6' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M1.5 3.6 C14 2.2 26 4.4 40 3.1 S68 2.4 82 3.7 94 2.6 98.5 3' fill='none' stroke='%23262626' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") left bottom / 100% 5px no-repeat; }
-  #palpop .pp-list { max-height:260px; overflow-y:auto; }
+
   #palette { flex:none; position:relative; box-sizing:border-box; height:100vh; min-height:560px; padding:66px 18px 66px; display:flex; flex-direction:column; justify-content:center; gap:12px; background:#faf9f6; }
-  .pal-head { display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:8px; }
-  .pal-head b { font-size:15px; font-weight:600; }
-  .pal-head .hint { color:var(--muted); font-size:12px; margin-right:auto; }
-  .pal-body { display:flex; gap:20px; align-items:flex-start; }
-  .pal-left { flex:none; width:440px; }
+
   #palmap { position:relative; flex:1 1 auto; align-self:stretch; min-width:0; min-height:0; touch-action:none; user-select:none; }
   #palmap canvas { position:absolute; border-radius:4px; }
   #palmap svg { position:absolute; left:0; top:0; cursor:default; overflow:visible; }   /* inside the wheel the pointer is hidden: the hand-drawn ring is the pointer */
-  .pal-filters { display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-top:12px; }
-  .hist-lab { font-size:12px; display:flex; justify-content:space-between; }
-  .hist-lab span { color:var(--muted); font-variant-numeric:tabular-nums; }
-  .pal-filters svg { display:block; }
-  .pal-filters .selection { fill:#262626; fill-opacity:.1; stroke:#262626; }
+
   .pal-ctl { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); }
   .pal-ctl input[type=range] { width:150px; accent-color:#555; }
   /* lightness: one long bar split into levels; each part shows its colors, the chosen one is bigger */
@@ -587,9 +550,7 @@
   #pal-lv button:hover { background-image:var(--lv-h) !important; }
   #pal-lv button.on { flex-grow:1.8; background-image:var(--lv-on) !important; position:relative; z-index:1; }
   #pal-lv button:focus, #pal-lv button:focus-visible { outline:none; }
-  #pal-L { -webkit-appearance:none; appearance:none; height:10px; border-radius:5px; background:linear-gradient(to right,#111,#fff); border:1px solid #c9c3b8; }
-  #pal-L::-webkit-slider-thumb { -webkit-appearance:none; width:16px; height:16px; border-radius:50%; background:#fff; border:2px solid #262626; }
-  #pal-L::-moz-range-thumb { width:13px; height:13px; border-radius:50%; background:#fff; border:2px solid #262626; }
+
   #palpop { position:relative; box-sizing:border-box; width:100%; background:none; padding:6px 0 10px; display:none; font-size:12px; margin:2px 0 4px; }
   #palpop.show { display:block; animation:popIn .3s cubic-bezier(.3,.7,.2,1); transform-origin:50% 0; }
   #palpop.hide { display:none; }
@@ -605,9 +566,7 @@
   /* "When?": a plain text link, darker on hover */
   button.go.when { flex:none; margin-right:5px; border:0; background:none; padding:0; border-radius:0; font:inherit; font-size:10.5px; font-weight:600; color:#9a948b; cursor:pointer; transition:color .15s; }
   button.go.when:hover { color:#262626; background:none; }
-  .pp-verdict { margin:10px 0 6px; display:flex; align-items:center; gap:8px; }
-  .pp-verdict .badge { border-radius:10px; padding:1px 9px; font-size:11px; color:#fff; }
-  .pp-more { color:var(--muted); margin:8px 0 2px; font-size:11px; letter-spacing:.04em; text-transform:uppercase; }
+
   .pp-prods { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; }
   .pp-prod { display:block; color:var(--ink); text-decoration:none; font-size:11px; line-height:1.25; }
   .pp-prod img { width:100%; aspect-ratio:5/6; object-fit:cover; border-radius:7px; background:#f2efe9; display:block; margin-bottom:4px; transition:transform .15s; }
@@ -621,13 +580,9 @@
   .pp-tag { margin-top:10px; font-size:11px; color:var(--muted); }
   .pp-tag + .pp-prods { margin-top:6px; }
   .pp-price { display:block; color:var(--muted); font-size:11px; margin-top:1px; }
-  .pp-noprod { color:var(--muted); font-size:11px; margin-top:8px; }
-  .pp-credit { color:var(--muted); font-size:10px; margin-top:4px; text-align:right; }
-  .pp-credit a { color:inherit; }
+
   #palpop .nr.sel { background:#efece5; font-weight:600; }
-  .pp-actions { display:flex; gap:6px; margin-top:10px; }
-  .pp-actions .go, .cmp-actions .go { background:#ece8e1; color:#262626; border:0; border-radius:12px; padding:4px 11px; font-size:11.5px; cursor:pointer; transition:background .15s; }
-  .pp-actions .go:hover, .cmp-actions .go:hover { background:#e0dad0; }
+
   /* pin: a round icon on the matched color's swatch */
   .pp-pin, .cmp-pin { position:absolute; top:6px; right:6px; width:26px; height:26px; padding:0; display:grid; place-items:center; border:0; border-radius:50%;
     background:none; color:#262626; cursor:pointer; transition:transform .15s; }
@@ -642,11 +597,10 @@
   #picked .big.empty { background:repeating-linear-gradient(45deg,#eee 0 6px,#f8f8f8 6px 12px); }
   #picked b { font-size:14px; font-weight:600; display:block; }
   #picked .sub2 { color:var(--muted); font-size:12px; line-height:1.35; }
-  #tip .pair { display:flex; gap:6px; align-items:center; margin-top:4px; }
-  #tip .pair i { width:22px; height:22px; border-radius:4px; border:1px solid #fff6; display:inline-block; }
+
   #crave { flex:1; min-width:260px; display:flex; flex-direction:column; gap:8px; font-size:12px; }
   #crave > b { font-size:13px; font-weight:600; }
-  .crave-row { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+
   #cravepick { width:36px; height:26px; padding:1px; border:1px solid #c9c3b8; border-radius:4px; background:#fff; cursor:pointer; }
   #cravehex { width:80px; font:inherit; padding:3px 6px; border:1px solid #c9c3b8; border-radius:4px; }
   #crave select { font:inherit; }
@@ -667,8 +621,8 @@
   .when-none { font-size:11.5px; color:#b3ada3; white-space:nowrap; cursor:default; }
   /* hand-drawn underlines: drawn in left-to-right when picked, erased back when unpicked */
   .fchip { padding-bottom:3px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='6' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M1.5 3.6 C14 2.2 26 4.4 40 3.1 S68 2.4 82 3.7 94 2.6 98.5 3' fill='none' stroke='%23262626' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:left bottom; background-size:0% 5px; transition:background-size .34s cubic-bezier(.5,0,.7,.4), color .15s, opacity .15s; }
-  #swim .sw-sort button, #swim .sw-head > button { padding-bottom:3px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='6' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M1.5 3.6 C14 2.2 26 4.4 40 3.1 S68 2.4 82 3.7 94 2.6 98.5 3' fill='none' stroke='%23262626' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:left bottom; background-size:0% 5px; transition:background-size .34s cubic-bezier(.5,0,.7,.4), color .15s, opacity .15s; }
-  #themes .grp-btn, .tl-pop .pp-grps .grp-btn { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='6' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M3 3.6 C18 2.2 30 4.4 46 3.1 S74 2.4 97 3.4' fill='none' stroke='%23262626' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:center bottom; background-size:0% 5px; transition:background-size .34s cubic-bezier(.5,0,.7,.4), color .15s, opacity .15s; }
+   #swim .sw-head > button { padding-bottom:3px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='6' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M1.5 3.6 C14 2.2 26 4.4 40 3.1 S68 2.4 82 3.7 94 2.6 98.5 3' fill='none' stroke='%23262626' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:left bottom; background-size:0% 5px; transition:background-size .34s cubic-bezier(.5,0,.7,.4), color .15s, opacity .15s; }
+  #themes .grp-btn{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='6' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M3 3.6 C18 2.2 30 4.4 46 3.1 S74 2.4 97 3.4' fill='none' stroke='%23262626' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:center bottom; background-size:0% 5px; transition:background-size .34s cubic-bezier(.5,0,.7,.4), color .15s, opacity .15s; }
   .tchip { padding-bottom:4px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='6' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M1.5 3.6 C14 2.2 26 4.4 40 3.1 S68 2.4 82 3.7 94 2.6 98.5 3' fill='none' stroke='%23262626' stroke-width='1.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:left bottom; background-size:0% 6px; transition:background-size .34s cubic-bezier(.5,0,.7,.4), color .15s, opacity .15s; }
   @keyframes ulDraw { from { background-size:0% 6px; } }
   /* Monthly Rings: handwritten years, hover/click to lift one year, a pop on the hovered month */
@@ -765,7 +719,7 @@
     .sh-head b { font-size:15px; }
     #sheet .sh-acts .sh-cmp, #sheet .sh-acts .sh-clear, #wsheet .ws-mode button { font-size:13px; padding:6px 4px; }
     .mi, .nr, .shi { min-height:40px; }
-    #palpop .pp-list { max-height:none; }
+
     #timeline { zoom:1; padding:24px 12px; min-height:100vh !important; }
     .rp-card { padding:48px 12px 12px; }
       .view-tg button { font-size:24px; }
@@ -800,7 +754,7 @@
     #swim .sw-head { gap:6px 0; margin-top:-6px; }
     #swim .sw-head b { flex-basis:100%; }   /* the count on its own line; sort, Comebacks Only and Year share the next */
     #swim .sw-head > button.sw-cyc { margin-left:0; }
-    #swim .sw-head > button.sw-year { margin-left:auto; }
+
     #swim .sw-head > button.sw-zoomout { display:none; }   /* the Year button shows the year instead; All years is in its pop-up */
     #swim #swscroll { touch-action:pan-y; }   /* sideways swipes slide the years */
     #swim.pan-l #swscroll, #swim.pan-r #swscroll { cursor:grab; } #swim.panning, #swim.panning * { cursor:grabbing !important; user-select:none; }
@@ -860,7 +814,52 @@
 <div id="ringpop"><div class="rp-card"><div class="rp-title" id="tl-title"></div><div id="ringtl"></div><div class="sw-note" id="tl-note"></div></div></div>
 
 <script>
-// ---------- data ----------
+// ====================================================================================================
+// Find Your Lululemon: page script (D3 v7)
+//
+// Two views share one page: the COLOR WHEEL (pick any color, see the closest lululemon colors) and the WORD RING
+// (every lululemon color name, with its words pulled toward its colors). Anything picked in either view fills the
+// TIMELINE below (monthly rings + comeback swimlane). Data globals come from the js/*.js files loaded above.
+//
+// Sections:
+//    1. DATA: colors, hue families, moods
+//    2. WORD ASSOCIATIONS (the lightbulb switch)
+//    3. APP STATE
+//    4. WINDOW-SIZE SCALING
+//    5. WORD RING: word placement
+//    6. WORD RING: drawing
+//    7. SELECTION, MATCHING AND THE 'BROWSE BY MOOD' PANEL
+//    8. MOOD CHIPS AND THEIR ICONS
+//    9. TIMELINE: shared helpers
+//   10. TIMELINE: header tools (color search, Year pop-up, Clear / Undo, easter eggs)
+//   11. TIMELINE: drawing the monthly rings and the comeback swimlane
+//   12. TIMELINE: lane animations
+//   13. COLOR WHEEL: color math
+//   14. PINS AND THE WHEEL PAGE'S STATE
+//   15. INPUT LOCK WHILE ANIMATING, KEYBOARD SHORTCUTS
+//   16. COLOR WHEEL: lightness levels and picking a color
+//   17. HAND-DRAWN INK HELPERS (wobbly lines, loops, doodled rim)
+//   18. COLOR WHEEL: drawing
+//   19. DETAIL CARD: your color next to the closest lululemon colors
+//   20. DRAG TO SELECT ALONG THE WORD RING
+//   21. COMPARE WINDOW: one column per pinned color
+//   22. SIDE LISTS ('Closest to Your Pick', pins) and which panel shows
+//   23. JUMP TO A COLOR'S LANE IN THE TIMELINE
+//   24. TOOLTIPS
+//   25. CONTROLS: event binding
+//   26. WHEEL <-> WORDS SWITCH ANIMATION
+//   27. WORD RING ENTRANCE PHYSICS
+//   28. SIDE PANEL SWAP, MONTHLY-RINGS POP-UP, ANY / ALL
+//   29. PHONE: bottom-sheet panels
+//   30. START-UP AND FIRST-VISIT INTRO ANIMATION
+// ====================================================================================================
+
+
+// ====================================================================================================
+// 1. DATA: colors, hue families, moods
+// COLORS / THEMES / MONTHLY come from js/*.js (built by build_data.py). Each color becomes a 'slice' with its Lab/HCL values,
+// its words, its hue family and its mood themes. Families: chromatic colors (HCL chroma >= 10) by hue, neutrals by lightness.
+// ====================================================================================================
 const STOP = new Set(['of','the','a','an','and','in','on']);
 const isPhone = () => matchMedia('(max-width:700px), (max-width:900px) and (min-height:500px), (max-aspect-ratio:6/5)').matches;
 // side of the square that holds the circle in the stacked layout (same formula as --c in the CSS)
@@ -927,7 +926,10 @@ function buildRing() {
   ringOrder.forEach(s => s.words.forEach(w => { if (!byWord.has(w)) byWord.set(w, []); byWord.get(w).push(s); }));
 }
 
-// ---------- word associations ----------
+// ====================================================================================================
+// 2. WORD ASSOCIATIONS (the lightbulb switch)
+// Extra words from js/associations.js tied to colors whose names contain a related phrase (e.g. a fruit, a feeling).
+// ====================================================================================================
 const hasPhrase = (name, p) => new RegExp('(^|[^a-z])' + p + '($|[^a-z])').test(name.toLowerCase());
 const ASSOC_WORDS = {...ASSOC.noun, ...ASSOC.feel};   // nouns and sensations behave the same: each is a word on the ring
 slices.forEach(s => {   // the words this color is associated with (not the ones already in its name)
@@ -940,12 +942,17 @@ const onlyLinked = s => [...state.selected].some(w => linked(s, w)) && ![...stat
   && ![...state.themes].some(n => inThemeS(themeByName.get(n), s))
   && !state.colors.has(s) && !state.fams.has(s.fam);
 
-// ---------- state ----------
+// ====================================================================================================
+// 3. APP STATE
+// ====================================================================================================
 const state = {pal: {box: null, L: null, C: null, crave: null, near: [], nearSet: new Set(), k: 12, radius: 8, shelfOnly: false, Lw: 88, dots: false, pins: [], sideHidden: true}, min: 5, pull: 1.1, showLines: true, lineMode: 'sel', mode: 'any', selected: new Set(), colors: new Set(), themes: new Set(), fams: new Set(), assoc: false, hoverWord: null, hoverSlice: null, hoverTheme: null, hoverFam: null,
                swMode: 'all', swSort: 'first', swMarked: new Set()};   // swMarked: lanes highlighted right across (double-click a name)
 let nodes = [], links = [], geo = {};
 
-// ---------- window-size scaling ----------
+// ====================================================================================================
+// 4. WINDOW-SIZE SCALING
+
+// ====================================================================================================
 // the wheel (and the word ring) grows with the window: limited by the height, and by the width left once the side list (360px) and the gap are reserved.
 // --ui scales the side lists' type and width the same way, so a big screen doesn't look sparse
 const palCap = () => Math.max(330, Math.min(900, (innerWidth - 640) / 2));
@@ -953,7 +960,10 @@ const palCapW = () => isPhone() ? stackSide() / 2 - PAD() : palCap();
 const uiScale = Rh => Math.max(1, Math.min(1.8, Rh / 330));
 const ringZ = R => isPhone() ? Math.max(.72, Math.min(1, R / 340)) : 1;   // stacked layout: a small word ring gets smaller words and finer ink
 
-// ---------- layout ----------
+// ====================================================================================================
+// 5. WORD RING: word placement
+// Each word is pulled toward the mean angle of its colors; spread-out words drift to the center; pills never overlap.
+// ====================================================================================================
 const measureCtx = document.createElement('canvas').getContext('2d');
 function hash(str) { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; }
 
@@ -997,7 +1007,7 @@ function computeLayout(R, r0) {
     nodes.forEach(n => {   // keep the whole pill inside the ring
       if (n.fixed) return;
       const d = Math.hypot(Math.abs(n.x) + n.w / 2, Math.abs(n.y) + n.h / 2);
-      if (d > rMax) { const f = (rMax - Math.hypot(n.w / 2, n.h / 2) * 0.0) / d; n.x *= f; n.y *= f; }
+      if (d > rMax) { n.x *= rMax / d; n.y *= rMax / d; }
     });
   }
   // with the extra association words the ring is crowded: a last pass pushes apart whatever still overlaps (springs off)
@@ -1024,7 +1034,10 @@ function computeLayout(R, r0) {
   nodes.forEach(n => n.list.forEach(s => links.push({node: n, slice: s})));
 }
 
-// ---------- drawing ----------
+// ====================================================================================================
+// 6. WORD RING: drawing
+// Color strokes, hue-family band, in-store dots, words, word-to-color lines and the hover magnifier.
+// ====================================================================================================
 function lineD(l) {
   const [px, py] = innerPt(l.slice), n = l.node, x = n.x, y = n.y;
   // start on the word's own outline (where the straight path to the slice leaves it), so lines fan out
@@ -1227,7 +1240,10 @@ function render(keep) {
   styleAll();
 }
 
-// ---------- selection & styling ----------
+// ====================================================================================================
+// 7. SELECTION, MATCHING AND THE 'BROWSE BY MOOD' PANEL
+// How words, moods, single colors and hue families combine (any / all), and restyling after every change.
+// ====================================================================================================
 function activeWords() {   // every word that is selected directly or through a selected theme
   const set = new Set(state.selected);
   state.themes.forEach(n => themeByName.get(n).set.forEach(w => set.add(w)));
@@ -1324,50 +1340,11 @@ function toggleColor(s) {   // select just this one color (not the other colors 
   if (off && state.hoverSlice === s) { state.hoverSlice = null; styleAll.clicked = true; }
   styleAll(); updatePanel();
 }
-function toggleFam(i, fromTimeline) {
+function toggleFam(i) {
   const adding = !state.fams.has(i);
   adding ? state.fams.add(i) : state.fams.delete(i);
   if (!adding && state.hoverFam === i) { state.hoverFam = null; styleAll.clicked = true; }
   styleAll(); updatePanel();
-  if (adding) autoTrend(undefined, fromTimeline);
-}
-// the first range of colors picked in a visit (a hue family, or a drag along the ring) opens the monthly rings by itself
-let trendShown = false, trendThen = null, trendHintDue = false, trendFromTimeline = false;
-function bubblePath(w, h, side) {   // a rounded box traced by a slightly shaky hand, with a little tail (up near the right end, or out of the left side)
-  let sd = Math.round(w * 13 + h); const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, j = () => (rnd() - .5) * 1.3, r = Math.min(9, h / 2), pts = [];
-  const edge = (x0, y0, x1, y1, n) => { for (let k = 0; k < n; k++) { const t = k / n; pts.push([x0 + (x1 - x0) * t + j(), y0 + (y1 - y0) * t + j()]); } };
-  const arc = (cx, cy, a0) => { for (let k = 0; k < 3; k++) { const a = a0 + k / 3 * Math.PI / 2; pts.push([cx + Math.cos(a) * r + j(), cy + Math.sin(a) * r + j()]); } };
-  arc(r, r, Math.PI);
-  if (!side) { const tx = w - 22; edge(r, 0, tx - 7, 0, 5); pts.push([tx - 6, 0], [tx + 1, -10], [tx + 5, 0]); edge(tx + 6, 0, w - r, 0, 2); } else edge(r, 0, w - r, 0, 6);
-  arc(w - r, r, -Math.PI / 2); edge(w, r, w, h - r, 1); arc(w - r, h - r, 0); edge(w - r, h, r, h, 6); arc(r, h - r, Math.PI / 2);
-  if (side) { const ty = 15; edge(0, h - r, 0, ty + 6, 1); pts.push([0, ty + 5], [-10, ty - 1], [0, ty - 5]); edge(0, ty - 6, 0, r, 1); } else edge(0, h - r, 0, r, 1);
-  return d3.line().curve(d3.curveCatmullRomClosed.alpha(.5))(pts);
-}
-function showTrendHint(sel) {   // waits until that button is really in view and has stopped moving, then points at it
-  let last = null;
-  const wait = setInterval(() => {
-    const btn = document.querySelector(sel);   // looked up each time: the timeline header is rebuilt now and then
-    if (!btn || !btn.offsetParent || (sel.startsWith('.ws') && stageView !== 'words')) { last = null; return; }
-    const r = btn.getBoundingClientRect();
-    if (document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) !== btn || r.top !== last) { last = r.top; return; }
-    clearInterval(wait);
-    const tag = document.createElement('span'); tag.className = 'trend-hint'; tag.innerHTML = '<span>See the rings again here</span>';
-    btn.parentNode.appendChild(tag); btn.classList.add('hinted');
-    { const side = !!tag.closest('.tl-trend'), w = tag.offsetWidth, h = tag.offsetHeight, ns = 'http://www.w3.org/2000/svg';   // the bubble: a wobbly ink outline with its tail pointing at the button
-      const sv = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path'); p.setAttribute('d', bubblePath(w, h, side)); sv.appendChild(p); tag.insertBefore(sv, tag.firstChild);
-    }
-    let t = 0; const off = () => { clearTimeout(t); tag.remove(); btn.classList.remove('hinted'); removeEventListener('pointerdown', off, true); };
-    t = setTimeout(off, 7000); addEventListener('pointerdown', off, true);   // goes away on the next click, or by itself
-  }, 300);
-}
-function autoTrend(then, fromTimeline) {   // (the rings no longer pop up on their own: the "Monthly rings" buttons invite you instead)
-  return false;
-  if (trendShown) return false;
-  trendShown = true;
-  setTimeout(() => {   // a short beat first, so the selection is seen lighting up
-    if (!state.fams.size && !state.colors.size) { trendShown = false; return; }   // already unpicked: wait for the next one
-    trendThen = then; trendHintDue = true; trendFromTimeline = !!fromTimeline; openRingPop(); }, 700);
-  return true;
 }
 function inScope(m, s) {   // m already folds in words, themes, families, pins and picked colors
   return !m || m.has(s);
@@ -1500,10 +1477,15 @@ function updatePanel() {
   });
   const wp = document.getElementById('wpop'); if (wp) { const it = d3.selectAll('#matches .mi').filter(d => d === wpopFor).node(); if (it) { if (it.nextSibling !== wp) it.after(wp); } else { wp.remove(); if (state.hoverSlice === wpopFor) state.hoverSlice = null; wpopFor = null; } }
 }
+
+// ====================================================================================================
+// 8. MOOD CHIPS AND THEIR ICONS
+
+// ====================================================================================================
 // little hand-drawn pictures for the theme groups (ink, wobbly lines)
 const GX = {"Nature": ["M5.2 4 C6.8 4 7.8 5 7.8 6.5 C7.8 8 6.6 9 5.2 9 C3.8 9 2.8 8 2.8 6.5 C2.8 5 3.8 4 5.2 4Z", "M28.5 6.2 C29.6 5 30.8 5 31.6 6.4 C32.4 5 33.6 5 34.6 6.2", "M35.8 2.6 C36.5 1.8 37.3 1.8 37.8 2.7 C38.3 1.8 39.1 1.8 39.7 2.6", "M18.6 23.4 C21 22.9 23.6 23 26 23.4", "M6 30.2 L6.6 28.4 L7.2 30.1 M27 30 L27.6 28 L28.3 29.9 M39.4 30.3 L40 28.6 L40.6 30.2"], "Taste": ["M12.6 15.9 C12.6 14.6 14.4 14.6 14.4 15.9", "M29.4 15.9 C29.4 14.6 31.2 14.6 31.2 15.9", "M17.4 4.4 L18.6 5.6 M26.6 4.2 L25.4 5.4 M22 0.8 L22 2", "M12 27.4 L13.2 26.8 M17 28.2 L18 28.7 M26 27.4 L27.2 27 M31 28 L31.8 28.6", "M4.4 31.8 C16 32.8 28 32.8 39.6 31.6"], "Materials": ["M12.8 14.2 C13.6 15.8 14.6 17.2 15.6 18.6", "M4 19.6 L4 24 M1.8 21.8 L6.2 21.8", "M38.6 24.6 L38.6 28.6 M36.6 26.6 L40.6 26.6", "M33.4 1.6 L33.4 4 M32.2 2.8 L34.6 2.8", "M18.8 8.6 C19.6 8.2 20.4 8.1 21.2 8.2"], "Mood": ["M17 1.6 L17.6 2.8 M25.8 1.4 L25.2 2.7 M31.8 9.2 L30.6 9.5", "M33.4 9.6 C33.6 8 35.8 7.4 36.8 8.8 C38 8 39.8 8.8 39.6 10.2 C37.2 10.6 35.2 10.4 33.4 9.6Z", "M14 31 L13.3 33 M21.2 31.4 L20.5 33.4 M28.4 31.2 L27.7 33.2 M34.6 30.6 L34 32.4"], "Context": ["M14.2 9.2 L15.4 10.4 M30.6 9.2 L29.4 10.4 M14.2 25.6 L15.4 24.4 M30.6 25.6 L29.4 24.4", "M20.8 2.6 L20.8 -0.4 L24 2.6 L24 -0.4", "M39.6 4.4 C40.8 6.4 41.6 8.6 42 10.8", "M2.4 26.6 C3.2 28.4 4.4 30 5.8 31.2"]};   // extra hand-drawn details that draw themselves in while a group is open
 const GROUP_ICON = (() => { const S0 = b => `<svg class="grp-ic" viewBox="0 0 44 34" aria-hidden="true"><g fill="none" stroke="#262626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${b}</g></svg>`;
-  let gk = 0; const S = b => S0(b);   // (the extra layer is added below, per group name)
+  const S = S0;
   return {
     Nature: S(`<path d="M9 29 L9.3 25 M4.2 25.4 C6 21 7.6 17.6 9.4 13.2 C11 17.4 12.8 21.2 14.6 25.2 C11 25.9 7.6 25.8 4.2 25.4Z"/><path d="M5.6 21 C7.8 20.6 10.6 20.7 13 21.1"/>
       <path d="M22 30 L22.2 25.6 M15.2 26 C17.8 19.6 19.6 13.8 22.1 6.2 C24.6 13.6 26.6 19.8 29.2 25.8 C24.4 26.6 19.8 26.6 15.2 26Z"/><path d="M17.4 19.8 C20.4 19.2 23.8 19.4 27 20 M19.4 13.6 C21.4 13.2 23.2 13.3 25 13.8"/>
@@ -1517,7 +1499,6 @@ const GROUP_ICON = (() => { const S0 = b => `<svg class="grp-ic" viewBox="0 0 44
     Context: S(`<path d="M22.2 3.6 C30.2 3.4 36.6 9.6 36.6 17.4 C36.6 25 30.4 31 22.4 31 C14.6 31 8.2 25 8.2 17.2 C8.2 9.6 14.6 3.8 22.2 3.6Z"/><path d="M22.4 6.4 L22.4 8.2 M22.4 26.6 L22.4 28.4 M11.2 17.4 L13 17.4 M31.8 17.4 L33.6 17.4"/>
       <path d="M26.6 11.6 L23.6 18.8 L18.2 23.2 L21.2 16 Z"/><path d="M21.2 16 L23.6 18.8" stroke-width="1"/>`)
   }; })();
-const THEME_ICON = {"Ocean & water": "M2 8 C4 6 6 6 8 8 S12 10 14 8 S17 6 18 7.5 M2 13 C4 11 6 11 8 13 S12 15 14 13 S17 11 18 12.5", "Sky & weather": "M5 14 C2.5 14 2 10.6 4.6 10 C4.8 7 8.6 5.8 10.6 8 C12 6 16 6.6 16 9.8 C18.4 10 18.6 14 15.6 14 Z", "Night & cosmos": "M12.5 3.5 C8 4 5.8 8.6 7.6 12.4 C9.4 16 14 16.8 17 14.4 C13 14.6 10 11.6 10.4 7.6 C10.6 5.8 11.4 4.4 12.5 3.5Z M15.6 3.4 L16.2 5 L17.8 5.6 L16.2 6.2 L15.6 7.8 L15 6.2 L13.4 5.6 L15 5Z", "Sun & fire": "M10 17.5 C6.4 17.4 4.6 14.6 5.4 11.6 C6 9.4 8 8.4 8.2 5.6 C10.6 7 11 9.2 10.8 10.6 C11.8 10 12.4 8.8 12.4 7.6 C14.6 9.6 15.6 12.4 14.6 14.6 C13.8 16.4 12.2 17.4 10 17.5Z", "Winter & ice": "M10 2.5 V17.5 M3.6 6.2 L16.4 13.8 M3.6 13.8 L16.4 6.2 M8.2 3.8 L10 5.4 L11.8 3.8 M8.2 16.2 L10 14.6 L11.8 16.2", "Desert & earth": "M9 17.5 V5.6 C9 3.4 11.6 3.4 11.6 5.6 V17.5 M9 11 H6.8 C5.6 11 5.2 10 5.2 9 V7.6 M11.6 12.4 H13.6 C14.6 12.4 15 11.4 15 10.4 V9 M3 17.6 C8 17.2 13 17.3 17.6 17.6", "Forest & greenery": "M4 16 C4 9 8.4 4.4 16 4 C16 11.6 11.4 16 4 16Z M4 16 L11.4 8.6", "Flowers & garden": "M10 17.5 C10 14 10.2 12 10 10.2 M10 14.4 C8 13 6.4 13.4 5.8 14.6 C7.4 15.4 8.8 15.2 10 14.4 M10 9.6 C7.6 9.8 6.6 7.4 8 6 C6.8 4.2 8.6 2.4 10 3.6 C11.4 2.4 13.2 4.2 12 6 C13.4 7.4 12.4 9.8 10 9.6Z", "Tropical & beach": "M11 17.5 C11 13.6 10.4 10.4 9.4 8 M9.4 8 C7.6 5.6 4.8 5.4 3 6.6 M9.4 8 C9 5.2 10.8 3.2 13.4 3.4 M9.4 8 C12 6.6 15.4 7.4 16.6 9.4 M9.4 8 C7 8.4 5.6 10 5.4 12 M3.4 17.6 C8 16.8 13 16.8 17.2 17.6", "Animals & wildlife": "M10 16.6 C7.4 16.8 6 15.4 6.6 13.6 C7.2 11.8 8.6 11 10 11 C11.4 11 12.8 11.8 13.4 13.6 C14 15.4 12.6 16.8 10 16.6Z M4.4 9.4 a1.3 1.5 0 1 0 2.6 0 a1.3 1.5 0 1 0 -2.6 0 M7.2 6.4 a1.3 1.5 0 1 0 2.6 0 a1.3 1.5 0 1 0 -2.6 0 M10.4 6.4 a1.3 1.5 0 1 0 2.6 0 a1.3 1.5 0 1 0 -2.6 0 M13.2 9.4 a1.3 1.5 0 1 0 2.6 0 a1.3 1.5 0 1 0 -2.6 0", "Outdoors & adventure": "M2 16.6 L7.4 7.6 L10.6 12.6 L12.8 9.4 L18 16.6 Z M5.8 10.2 L7.4 11 L8.8 9.8", "Autumn & harvest": "M10 17.6 V12.6 M10 12.6 C6.2 13.2 3.6 10.6 4 7.4 C5.6 8.2 6.6 7.8 7 6.6 C8 6.8 8.8 5.2 10 3 C11.2 5.2 12 6.8 13 6.6 C13.4 7.8 14.4 8.2 16 7.4 C16.4 10.6 13.8 13.2 10 12.6Z", "Fruit & berries": "M4 13.6 C4 12 5 11 6.4 11 C7.8 11 8.8 12 8.8 13.6 C8.8 15.2 7.8 16.2 6.4 16.2 C5 16.2 4 15.2 4 13.6Z M11.4 14.4 C11.4 12.8 12.4 11.8 13.8 11.8 C15.2 11.8 16.2 12.8 16.2 14.4 C16.2 16 15.2 17 13.8 17 C12.4 17 11.4 16 11.4 14.4Z M6.6 11 C7.6 7.4 9.6 5 12.2 3.6 M13.8 11.8 C13.4 8.4 12.8 5.6 12.2 3.6 M12.2 3.6 C13.6 2.8 15.4 3.2 16 4.4 C14.6 5.2 13 4.8 12.2 3.6", "Sweets & dessert": "M6 9 L10 17.6 L14 9 M5.4 9 C4.6 5.6 7 3.4 10 3.4 C13 3.4 15.4 5.6 14.6 9 Z M7.6 9.2 L11.4 13.4 M10.6 9.2 L12.6 11.6", "Coffee, tea & spice": "M4.4 8.6 H14 C14 13 12.4 16 9.2 16 C6 16 4.4 13 4.4 8.6Z M14 10 C16.4 9.6 16.8 12.6 13.8 13 M7.2 6.4 C6.6 5.2 7.8 4.6 7.2 3.4 M10.2 6.4 C9.6 5.2 10.8 4.6 10.2 3.4 M3.4 17.4 H15.2", "Wine & drinks": "M6.4 3.4 H13.6 C14 7.4 12.6 10.2 10 10.4 C7.4 10.2 6 7.4 6.4 3.4Z M10 10.4 V16.4 M7 16.8 C8.8 16.4 11.2 16.4 13 16.8 M6.6 6.4 C8.8 6.8 11.2 6.2 13.4 6.6", "Gems & jewels": "M4 7.6 L6.8 4 H13.2 L16 7.6 L10 16.6 Z M4 7.6 H16 M8 7.6 L10 16.4 L12 7.6", "Metals": "M2.8 15 L5.4 9.4 H14.6 L17.2 15 Z M5.4 9.4 L7 6 H13 L14.6 9.4 M8.6 12.4 L11.4 12.4", "Stone & concrete": "M3.6 15.6 C2.8 12 4.6 8.2 8 7 C11 6 14.8 6.6 16.2 9.6 C17.4 12 16.8 15 14.4 15.8 C10.8 16.6 6.6 16.6 3.6 15.6Z M8 10 C9 10.8 9.4 12 10.8 12.4", "Soft & pastel": "M5 16 C5 10 9 4.6 15.6 3.6 C15.4 9.6 11 14.4 5 16Z M5 16 C7.6 12.4 10.6 9 14 5.4 M8.4 11.4 L6.4 10.8 M10.6 8.8 L9.2 7.8 M10 12.2 L12 12.6", "Muted & dusty": "M4.4 12 C3 12 2.6 10 4 9.6 C4.2 8 6.6 7.8 7 9.2 C8.4 9 8.8 11.2 7.4 12Z M11.6 15 C10.2 15 9.8 13 11.2 12.6 C11.4 11 13.8 10.8 14.2 12.2 C15.6 12 16 14.2 14.6 15Z M13.6 6 L13.7 6.1 M16.2 8.4 L16.3 8.5 M10 5.2 L10.1 5.3", "Bold & electric": "M11.6 2.6 L5.6 11 H9.8 L8 17.4 L14.6 8.6 H10.4 Z", "Dark & moody": "M5.4 11.4 C3 11.4 2.8 8 5.2 7.6 C5.6 4.6 9.6 4 11 6.4 C12.6 4.8 16 5.8 15.6 8.6 C17.8 8.8 17.6 11.4 15.4 11.4 Z M7 13.6 L6 16.4 M10.2 13.6 L9.2 16.4 M13.4 13.6 L12.4 16.4", "Calm & zen": "M5.2 16.6 C5 15 7 14 10 14 C13 14 15 15 14.8 16.6 C12 17.4 8 17.4 5.2 16.6Z M6.8 12.6 C6.8 11.2 8.2 10.4 10 10.4 C11.8 10.4 13.2 11.2 13.2 12.6 C11.4 13.4 8.6 13.4 6.8 12.6Z M8.4 8.8 C8.4 7.6 9.2 7 10 7 C10.8 7 11.6 7.6 11.6 8.8 C10.6 9.4 9.4 9.4 8.4 8.8Z", "Dreamy & magical": "M8 3 C8.6 6.6 9.4 7.4 13 8 C9.4 8.6 8.6 9.4 8 13 C7.4 9.4 6.6 8.6 3 8 C6.6 7.4 7.4 6.6 8 3Z M14.6 11.6 C14.9 13.2 15.3 13.6 16.8 13.9 C15.3 14.2 14.9 14.6 14.6 16.2 C14.3 14.6 13.9 14.2 12.4 13.9 C13.9 13.6 14.3 13.2 14.6 11.6Z", "Romantic & flirty": "M10 16.6 C5 13.4 2.8 10.4 3.6 7.4 C4.4 4.6 8 4 10 6.8 C12 4 15.6 4.6 16.4 7.4 C17.2 10.4 15 13.4 10 16.6Z", "Playful & festive": "M10 12.6 C6.8 12.4 5.4 9.6 5.8 7.2 C6.2 4.6 8 3.2 10 3.2 C12 3.2 13.8 4.6 14.2 7.2 C14.6 9.6 13.2 12.4 10 12.6Z M9.2 12.5 L10.8 12.5 L10 13.4Z M10 13.4 C9 14.8 11 15.6 10 17.6", "Retro & heritage": "M10 3 C14 3 17 6 17 10 C17 14 14 17 10 17 C6 17 3 14 3 10 C3 6 6 3 10 3Z M10 7.6 C11.4 7.6 12.4 8.6 12.4 10 C12.4 11.4 11.4 12.4 10 12.4 C8.6 12.4 7.6 11.4 7.6 10 C7.6 8.6 8.6 7.6 10 7.6Z M5.6 8 C6.2 6.6 7.4 5.6 8.8 5.2", "Futuristic & digital": "M6 6 H14 V14 H6 Z M8.4 8.4 H11.6 V11.6 H8.4Z M8 6 V3.6 M12 6 V3.6 M8 14 V16.4 M12 14 V16.4 M6 8 H3.6 M6 12 H3.6 M14 8 H16.4 M14 12 H16.4", "Luxe & regal": "M3.6 14.6 L3 6.4 L7 9.6 L10 4.4 L13 9.6 L17 6.4 L16.4 14.6 Z M3.8 16.8 C8 16.2 12 16.2 16.2 16.8", "Sport & active": "M2.8 14.6 C2.6 12.4 3.2 10.4 4 9 C5.6 9.6 7 9.4 8 8.2 C10 10.6 13.4 11.4 16.4 12 C17.4 12.4 17.6 14 17 14.6 Z M2.8 14.6 C7.6 15.4 12.4 15.4 17 14.6 M9 10 L10 9 M10.6 11 L11.6 10", "Places & travel": "M10 17.6 C7 13.6 4.8 10.6 4.8 7.8 C4.8 4.8 7.2 2.8 10 2.8 C12.8 2.8 15.2 4.8 15.2 7.8 C15.2 10.6 13 13.6 10 17.6Z M10 5.8 C11.2 5.8 12 6.6 12 7.8 C12 9 11.2 9.8 10 9.8 C8.8 9.8 8 9 8 7.8 C8 6.6 8.8 5.8 10 5.8Z", "Military & utility": "M10 3 L12 8 L17.2 8.2 L13 11.4 L14.6 16.6 L10 13.6 L5.4 16.6 L7 11.4 L2.8 8.2 L8 8 Z"};   // a tiny hand-drawn ink picture for every mood
 function jellyEl(el) { if (!el) return; el.style.transformOrigin = '50% 70%';
   el.animate([{transform: 'scale(1)'}, {transform: 'scale(1.18,.86) rotate(-4deg)', offset: .2}, {transform: 'scale(.92,1.12) rotate(3deg)', offset: .42}, {transform: 'scale(1.06,.96) rotate(-1deg)', offset: .66}, {transform: 'scale(1)'}], {duration: 620, easing: 'ease-in-out'}); }
 function renderThemes() {   // theme chips grouped by kind, with how many ring colors each theme reaches
@@ -1556,7 +1537,10 @@ function renderThemes() {   // theme chips grouped by kind, with how many ring c
   styleAll();
 }
 
-// ---------- ring timeline (monthly listings, one ring per year) + comeback swimlane ----------
+// ====================================================================================================
+// 9. TIMELINE: shared helpers
+// Month indexing, comeback runs (a gap of 12+ months, 2024 skipped), months missing from the data, ring-band drawing.
+// ====================================================================================================
 const tlEl = d3.select('#timeline');
 const fmtMonth = d3.utcFormat('%b %Y');
 const MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -1651,7 +1635,7 @@ function renderTimeline() {   // header (title + family chips) and the two panes
   head.append('div').attr('class', 'tl-legend').selectAll('span').data(FAMILIES.filter(f => f.n > 0)).join('span')
     .attr('class', 'fchip').attr('data-f', f => f.i).attr('aria-label', f => f.name).html(f => `<svg class="fdot" viewBox="-8 -8 16 16" width="13" height="13"><path d="${sketchLoop(5, f.i + 3, f.i, 0)}" fill="${f.color}"/><path class="fring" d="${sketchLoop(6.8, f.i + 9, f.i * .5, .45)}" fill="none" stroke="#262626" stroke-width="1.2" stroke-linecap="round"/></svg>${f.name}`)
     .attr('title', f => `${f.n} colors on the ring. Click to show this family's timeline.`)
-    .on('click', (e, f) => { if (e.detail < 2) toggleFam(f.i, true); })
+    .on('click', (e, f) => { if (e.detail < 2) toggleFam(f.i); })
     .on('mouseenter', (e, f) => { if (touchInput) return; state.hoverFam = f.i; styleAll(); })
     .on('mouseleave', () => { state.hoverFam = null; styleAll(); });
   renderTlTools(head); addPageLinks();
@@ -1659,6 +1643,11 @@ function renderTimeline() {   // header (title + family chips) and the two panes
   wrap.append('div').attr('id', 'swim');
   drawTimeline();
 }
+
+// ====================================================================================================
+// 10. TIMELINE: header tools (color search, Year pop-up, Clear / Undo, easter eggs)
+
+// ====================================================================================================
 // more ways to pick, at the right end of the family row: a name search, and "Year" opens a small pop-up
 function goToSection(el) {   // scroll just the page's own scroller to a section (scrollIntoView also nudged outer layers, and the page then jumped back on the next tap)
   const m = document.getElementById('main');
@@ -1689,7 +1678,7 @@ function renderTlTools(head) {
     pop.style('left', Math.max(24, Math.min(innerWidth - w - 32, r.right - w + 6)) + 'px').style('top', (r.bottom + 8) + 'px');   // never up against the window's edge
     pop.node().animate([{opacity: 0, transform: 'translateY(-6px) scale(.97)'}, {opacity: 1, transform: 'none'}], {duration: 200, easing: 'cubic-bezier(.2,.7,.3,1)'}); };
   if (!renderTlTools.wired) { renderTlTools.wired = true;   // a click outside (or Esc, or scrolling the page away) closes it
-    addEventListener('pointerdown', e => { if (!e.target.closest('.tl-pop, .tl-pops, .sw-year')) d3.select('.tl-pop').classed('show', false) && d3.selectAll('.tl-pops button').classed('open', false); }, true);
+    addEventListener('pointerdown', e => { if (!e.target.closest('.tl-pop, .tl-pops')) d3.select('.tl-pop').classed('show', false) && d3.selectAll('.tl-pops button').classed('open', false); }, true);
     addEventListener('keydown', e => { if (e.key === 'Escape') { d3.select('.tl-pop').classed('show', false); d3.selectAll('.tl-pops button').classed('open', false); } }); }
   const count = t => ringOrder.filter(s => inThemeS(t, s)).length;
   // find a color by name, right on the row; pick one and its lane comes up
@@ -1935,16 +1924,13 @@ function syncTlPops() {   // each Clear button shows only when it has something 
       const ar = this.querySelector('.ud-ar'), t = this.querySelector('.ud-t');   // the little arrow slides in from the right, then the word turns into Undo
       ar.animate([{transform: 'translateX(26px)', opacity: 0, marginRight: '-17px'}, {transform: 'none', opacity: 1, marginRight: '0px'}], {duration: 320, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'backwards'});
       t.animate([{opacity: 1}, {opacity: 0}], {duration: 120, delay: 260, fill: 'forwards'}).onfinish = () => { t.textContent = 'Undo'; t.getAnimations().forEach(a => a.cancel()); t.animate([{opacity: 0, transform: 'translateY(3px)'}, {opacity: 1, transform: 'none'}], {duration: 200, easing: 'ease-out'}); }; });
-  d3.selectAll('#swim .sw-year, .tl-pops .tl-yearb').classed('on', state.swYear != null).classed('has', state.swYear != null).html(`${state.swYear != null ? state.swYear : state.swZoom != null ? state.swZoom : 'Year'} <i>▾</i>`);
+  d3.selectAll('.tl-pops .tl-yearb').classed('on', state.swYear != null).classed('has', state.swYear != null).html(`${state.swYear != null ? state.swYear : state.swZoom != null ? state.swZoom : 'Year'} <i>▾</i>`);
   d3.select('#clear').classed('off', !(state.selected.size || state.themes.size || state.colors.size || state.fams.size));   // the Words panel's Clear: its own picks only
 }
-function miniHistory(s) {   // a tiny bar per year: how much it was listed (the preview of its lane)
-  const a = MONTHLY[s.i]; if (!a) return '<span class="dim">No listing history</span><br>';
-  const by = new Map(RT_YEARS.map(y => [y, 0])); for (let k = 0; k < a.length; k += 2) { const y = mYear(a[k]); if (by.has(y)) by.set(y, by.get(y) + a[k + 1]); }
-  const mx = Math.max(1, ...by.values()), W = 6, gap = 2, H = 22, n = RT_YEARS.length;
-  const bars = RT_YEARS.map((y, k) => { const h = by.get(y) ? Math.max(2, by.get(y) / mx * H) : 1; return `<rect x="${k * (W + gap)}" y="${H - h}" width="${W}" height="${h}" rx="1.5" fill="${by.get(y) ? s.hex : '#ddd8cf'}" stroke="${by.get(y) ? 'rgba(0,0,0,.25)' : 'none'}" stroke-width=".6"/>`; }).join('');
-  return `<svg width="${n * (W + gap)}" height="${H + 12}" style="display:block;margin:5px 0 3px;overflow:visible">${bars}<text x="0" y="${H + 10}" font-size="8" fill="currentColor" opacity=".6">${RT_YEARS[0]}</text><text x="${n * (W + gap) - 2}" y="${H + 10}" font-size="8" text-anchor="end" fill="currentColor" opacity=".6">${RT_YEARS.at(-1)}</text></svg>`;
-}
+
+// ====================================================================================================
+// 11. TIMELINE: drawing the monthly rings and the comeback swimlane
+// ====================================================================================================
 const listedIn = (s, y) => { const a = MONTHLY[s.i]; if (!a) return false; for (let k = 0; k < a.length; k += 2) if (mYear(a[k]) === y) return true; return false; };
 // the timeline is heavy: redraw it only when it is on (or near) the screen; otherwise mark it stale until you scroll to it
 let tlStale = false;
@@ -2007,8 +1993,7 @@ function drawTimeline() {
   RT_YEARS.forEach((y, yi) => {
     const b = base(yi), gp = GAPM[y], valid = gp.filter(x => !x).length, here = series.filter(sr => d3.sum(sr.C[y]) > 0); if (!here.length) return;
     const mx = d3.max(here, sr => d3.max(sr.C[y])) || 1;   // every ring has its own scale: its busiest month reaches the full bulge height
-    const gy = g.append('g').attr('class', 'rt-y').attr('data-y', y)   // one group per year: hover lifts it and fades the others; click keeps it lifted
-;
+    const gy = g.append('g').attr('class', 'rt-y').attr('data-y', y);   // one group per year: hover lifts it and fades the others; click keeps it lifted
     gy.node().animate([{opacity: 0, transform: 'scale(.86)'}, {opacity: 1, transform: 'none'}], {duration: 520, delay: 60 + yi * 55, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'backwards'});   // rings open out from the middle, year by year
     here.forEach(sr => { const v = sr.C[y], tot = d3.sum(v), raw = v.map(x => b + amp * x / mx), rad = m => raw[m];
       const fr = fillGaps(raw, gp) || raw, curve = cardClosed(fr, .5);
@@ -2073,7 +2058,6 @@ function drawTimeline() {
     .on('click', () => { drawTimeline.zoomFrom = d3.select('#swscroll svg').empty() ? null : drawTimeline.lastX; state.swZoom = null; state.swYear = null; drawTimeline(); syncTlPops(); });
   head.append('button').attr('class', state.swMode === 'back' ? 'on' : null).attr('title', 'Click to show only colors with a comeback; click again to show all')
     .text('Comebacks Only').on('click', () => { state.swMode = state.swMode === 'back' ? 'all' : 'back'; drawTimeline.anim = true; drawTimeline(); });
-  if (false) head.append('button').attr('type', 'button').attr('class', 'sw-year').attr('title', 'Zoom into one year').on('click', e => renderTlTools.openYear(e.currentTarget));   // (on a phone Year sits here; elsewhere it's in the tools row above)
   // the label column is as wide as the longest name needs (no more), and the time axis starts at the year of the earliest listing shown
   const W = Math.max(260, swEl.node().clientWidth - 6), FF = getComputedStyle(swEl.node()).fontFamily, measL = n => { measureCtx.font = `${isPhone() ? 11.5 : 13.5}px ${FF}`; return measureCtx.measureText(n).width; };   // measured in the font the names are drawn in
   const GUT = isPhone() ? 20 : 31;   // room kept at the left edge for the pushpin and the in-stores dot, so neither ever touches a name
@@ -2087,7 +2071,6 @@ function drawTimeline() {
   const panMax = fullW - PW; let P = 0;
   if (panOn) { const m = state.swPanM ?? tm1 - PAN_M; P = Math.max(0, Math.min(panMax, x(m) - lw)); }
   swEl.classed('zoomed', zY != null);
-  const x24a = Math.max(lw, x(d3.range(NMONTHS).find(i => mYear(i) === 2024))), x24b = Math.min(W - rw, x(d3.range(NMONTHS).filter(i => mYear(i) === 2024).at(-1) + 1));
   // full names: one line if it fits, otherwise two lines on a taller row (never truncated)
   const LFS = isPhone() ? 11.5 : 13.5, labW = lw - 11 - GUT, meas = (s, f) => { measureCtx.font = `${f}px ${FF}`; return measureCtx.measureText(s).width; };
   let yAcc = 0, pr = null;
@@ -2170,7 +2153,7 @@ function drawTimeline() {
       inner.append('path').attr('d', sketchLoop(r, sd, sd % 6, 0)).attr('fill', d.s.hex).attr('fill-opacity', .85);
       if (r > 2.6) inner.append('path').attr('d', sketchLoop(r * 1.02, sd + 3, sd % 5, .4)).attr('fill', 'none').attr('stroke', ink).attr('stroke-width', .7).attr('stroke-opacity', .8).attr('stroke-linecap', 'round'); }); });
   if (panOn) {   // phone: everything on the time axis goes into sliding groups, clipped to the plot; a sideways swipe moves them (no redraw)
-    const cpg = sv.append('clipPath').attr('id', 'swclipg').append('rect').attr('x', lw - 5).attr('y', 0).attr('width', PW + 19).attr('height', swH + 20);
+    sv.append('clipPath').attr('id', 'swclipg').append('rect').attr('x', lw - 5).attr('y', 0).attr('width', PW + 19).attr('height', swH + 20);
     ax.append('clipPath').attr('id', 'swclipa').append('rect').attr('x', lw - 18).attr('y', 0).attr('width', PW + 36).attr('height', 20);
     const wrap = (host, clip, nodes, cls) => { const g = host.insert('g', ':first-child').attr('clip-path', `url(#${clip})`).append('g').attr('class', 'swpan ' + cls); nodes.forEach(n => g.node().appendChild(n)); return g; };
     wrap(sv, 'swclipg', sv.selectAll(':scope > line').nodes().filter(n => !n.classList.contains('swpinsep')), 'swpan-grid');
@@ -2235,17 +2218,12 @@ function drawTimeline() {
   if (!rows.length) sc.append('div').attr('class', 'sw-note').style('padding', '8px').text('No colors with a comeback in this selection.');
   styleTimeline();
 }
+
+// ====================================================================================================
+// 12. TIMELINE: lane animations
+
+// ====================================================================================================
 // lanes going: each row that leaves (unpicked, or Clear) is copied where it was and rubbed out from the right, bottom rows first
-function laneStars(row, d0, D, n = 16) {   // small yellow stars pop up along a lane, left to right, and fade
-  const r = row.getBoundingClientRect(), ns = 'http://www.w3.org/2000/svg', sv = document.createElementNS(ns, 'svg');
-  sv.setAttribute('class', 'as-burst'); sv.style.cssText = `position:fixed;left:${r.left}px;top:${r.top - 10}px;width:${r.width}px;height:${r.height + 20}px;overflow:visible;pointer-events:none;z-index:9`;
-  document.body.appendChild(sv);
-  for (let k = 0; k < n; k++) { const x = 12 + (r.width - 24) * (k + Math.random() * .8) / n, y = 10 + r.height / 2 + (Math.random() - .5) * (r.height + 12), sz = 2.6 + Math.random() * 3;
-    const p = document.createElementNS(ns, 'path'); p.setAttribute('d', `M0,${-sz}Q0,0 ${sz},0Q0,0 0,${sz}Q0,0 ${-sz},0Q0,0 0,${-sz}Z`); sv.appendChild(p);
-    p.animate([{transform: `translate(${x}px,${y}px) scale(0) rotate(0deg)`, opacity: 0}, {transform: `translate(${x}px,${y - 4}px) scale(1.2) rotate(45deg)`, opacity: 1, offset: .4}, {transform: `translate(${x}px,${y - 8}px) scale(.2) rotate(90deg)`, opacity: 0}],
-      {duration: 700, delay: d0 + (k / n) * D * .9, easing: 'ease-out', fill: 'both', id: 'soft'}); }
-  setTimeout(() => sv.remove(), d0 + D + 900);
-}
 function lanesSnapshot() {
   const sv = document.querySelector('#swscroll svg'); if (!sv) return null;
   const cp = sv.querySelector('clipPath'); lanesSnapshot.clip = cp ? cp.cloneNode(true) : null;
@@ -2274,7 +2252,6 @@ function lanesIn(sv, had) {
   const host = document.getElementById('swscroll'); if (!host) return;
   const play = () => { lanesIn.pending = false; host.style.visibility = ''; const vt = -40, vb = innerHeight + 40; let k = 0;
     const fresh = had ? sv.selectAll('g.swrow').filter(d => !had.has(String(d.s.i))).size() : sv.selectAll('g.swrow').size();
-    const nStar = fresh <= 6 ? 16 : fresh <= 20 ? 8 : 5;   // every new lane gets its stars; with many lanes at once, fewer on each
     sv.selectAll('g.swrow').each(function (dd) { if (had && had.has(String(dd.s.i))) return; const r = this.getBoundingClientRect(); if (r.bottom < vt || r.top > vb) return;   // only new lanes you can see
       const d0 = Math.min(1100, k++ * 45), row = d3.select(this), ln = row.select('path.swlane').node(), dots = row.selectAll('g.swdot').nodes();
       row.selectAll('text').each(function () { this.animate([{opacity: 0, transform: 'translateX(-8px)'}, {opacity: 1, transform: 'none'}], {duration: 300, delay: d0, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'backwards', id: 'soft'}); });
@@ -2300,7 +2277,11 @@ function styleTimeline() {   // highlight the swimlane row of whichever ring sli
   }
 }
 
-// ---------- palette ----------
+// ====================================================================================================
+// 13. COLOR WHEEL: color math
+// Wheel geometry (hue = angle, saturation = radius, lightness = level) and CIEDE2000 closest-color matching.
+
+// ====================================================================================================
 // x: HCL hue in ring order (chromatic colors) then a neutrals column (spread cool -> warm by Lab b); y: lightness.
 // Positions are stored as data (s.pu in 0..1, L), so a dragged region survives resizes.
 const PAL_FC = .9, PAL_GAP = .015, PAL_NF = 1 - PAL_FC - PAL_GAP, PAL_BGC = 36;
@@ -2365,12 +2346,6 @@ function relSat(lab) {   // how saturated a color is, relative to the most satur
   const c = d3.hcl(lab), h = isNaN(c.h) ? 0 : c.h, cc = isNaN(c.c) ? 0 : c.c, mc = maxC(h, Math.max(1, Math.min(99, lab.l)));
   return mc > 0 ? Math.min(1, cc / mc) : 0;
 }
-function palColorAt(u, L) {   // (old rectangular palette; kept for reference)
-  if (u < PAL_FC) { const h = (u / PAL_FC * 360 + HUE0) % 360; return d3.lab(d3.hcl(h, maxC(h, L) * state.pal.sat, L)); }
-  if (u < PAL_FC + PAL_GAP) return null;
-  return d3.lab(L, 0, ((u - PAL_FC - PAL_GAP) / PAL_NF) * 20 - 10);
-}
-function nearestTo(lab, n) { return ringOrder.map(s => ({s, d: dE00(lab, s.lab)})).sort((a, b) => a.d - b.d).slice(0, n); }
 function famAtHue(h) { const f = FAMILIES.find(f => !f.neutral && (h - f.h0 + 360) % 360 < (f.h1 - f.h0 + 360) % 360); return f ? f.name : ''; }
 function boxLabel(b) {
   const parts = [], hu = u => (Math.min(u, PAL_FC - 1e-6) / PAL_FC * 360 + HUE0) % 360;
@@ -2417,14 +2392,16 @@ function palChips() {
   if (P.crave) out.push({kind: 'pcrave', label: `Colors similar to ${P.crave.formatHex()}`});
   return out;
 }
+
+// ====================================================================================================
+// 14. PINS AND THE WHEEL PAGE'S STATE
+// ====================================================================================================
 const PIN_ICON = '<svg viewBox="0 0 16 16" width="12" height="12"><path d="M5 1.5h6l-1 4 2.5 2.5v1.2H8.7V14L8 15l-.7-1V9.2H3.5V8L6 5.5z"/></svg>';
 const PIN_KEY = 'lulu-pins';
-function loadPins() { try { const names = JSON.parse(localStorage.getItem(PIN_KEY) || '[]'); return slices.filter(s => names.includes(s.name)); } catch (e) { return []; } }
-function savePins() {}   // pins are no longer remembered between visits
 const isPinned = s => state.pal.pins.includes(s);
 function togglePin(s) {
   state.pal.pins = isPinned(s) ? state.pal.pins.filter(x => x !== s) : state.pal.pins.concat([s]);
-  savePins(); state.pal.sideHidden = false; palChanged();
+  state.pal.sideHidden = false; palChanged();
 }
 let heavyT = 0;
 function palChanged() {
@@ -2443,7 +2420,7 @@ function clearPal(kind) {
   if (kind === 'pL' || kind === 'all') P.L = null;
   if (kind === 'pC' || kind === 'all') P.C = null;
   if (kind === 'pcrave' || kind === 'all') { P.crave = null; computeNear(); resetSearch(); }
-  if (kind === 'all' && P.pins.length) { P.pins = []; savePins(); }   // Clear also unpins
+  if (kind === 'all' && P.pins.length) { P.pins = []; }   // Clear also unpins
   palChanged();
 }
 // the page starts as just the wheel; it opens up after a pick (or with pins), and a double-click on empty space goes back
@@ -2457,7 +2434,10 @@ function goHomeAny() {
 }
 document.querySelector('.pal-title').addEventListener('click', () => goHomeAny());   // the title also takes you back to the bare wheel
 
-// ---------- no touching while things move ----------
+// ====================================================================================================
+// 15. INPUT LOCK WHILE ANIMATING, KEYBOARD SHORTCUTS
+
+// ====================================================================================================
 // after a click, key or slider change: while an animation it started is still running (the Wheel <-> Word switch, words reflowing,
 // Clear, lines drawing, the rings drawing ...), the page ignores clicks, drags, scrolling and keys, so nothing can be knocked out of place.
 // It lets go as soon as everything has been still for a moment (and never holds on longer than 6 s).
@@ -2505,16 +2485,12 @@ addEventListener('keydown', e => {
   items[j].dispatchEvent(new MouseEvent('click', {bubbles: true}));
   const d = d3.select(items[j]).datum(); if (d) showPreview(d);
 });
+
+// ====================================================================================================
+// 16. COLOR WHEEL: lightness levels and picking a color
+// ====================================================================================================
 const LEVELS = [{L: 28, n: 'Dark'}, {L: 44, n: 'Deep'}, {L: 60, n: 'Medium'}, {L: 75, n: 'Light'}, {L: 88, n: 'Pastel'}];
 const nearestLevel = l => LEVELS.reduce((b, v) => Math.abs(v.L - l) < Math.abs(b.L - l) ? v : b).L;   // every color belongs to exactly one level
-function fadeWheel(ms = 420) {   // cross-fade: a snapshot of the current wheel melts away over the new one
-  const map = document.getElementById('palmap'), cv = map.querySelector('canvas'); if (!cv || !cv.width) return;
-  map.querySelectorAll('canvas.ghost').forEach(n => n.remove());
-  const g = document.createElement('canvas'); g.className = 'ghost'; g.width = cv.width; g.height = cv.height;
-  g.getContext('2d').drawImage(cv, 0, 0); g.style.cssText = cv.style.cssText + ';pointer-events:none;z-index:0';
-  map.insertBefore(g, map.querySelector('svg'));
-  g.animate([{opacity: 1, transform: 'scale(1)'}, {opacity: 0, transform: 'scale(1.04)'}], {duration: ms, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards'}).finished.then(() => g.remove());
-}
 function showLevel(L) {   // the pick stays as it is; its matches are the closest colors on the level being viewed
   const P = state.pal; P.Lw = L;
   if (!P.crave) { renderPalette(); return; }
@@ -2538,6 +2514,11 @@ function setCrave(lab, u) {   // u: where it was clicked on the palette, so the 
   if (state.pal.crave.formatHex() !== searchHex) resetSearch();   // a pick made elsewhere: the search box goes back to empty
   palChanged();
 }
+
+// ====================================================================================================
+// 17. HAND-DRAWN INK HELPERS (wobbly lines, loops, doodled rim)
+
+// ====================================================================================================
 // a hand-drawn rim: a couple of wobbly, slightly overshooting ink lines plus little doodles (stars, hearts, dots, squiggles).
 // Everything comes from a fixed seed, so it looks the same on every redraw.
 function wobbleLine(x1, y1, x2, y2, seed = 1, amp = 1.6, t1 = 0, t2 = 0) {   // a hand-drawn straight-ish line; t1/t2 trim it back from each end (start at a circle's edge, not its center)
@@ -2581,20 +2562,14 @@ function doodleRim(svg, cx, cy, R, opt = {}) {
   if (opt.doodles === false) return;
   const star = (x, y, k, rot) => g.append('path').attr('transform', `translate(${x},${y}) rotate(${rot}) scale(${k})`)
     .attr('d', 'M0,-10 C1.2,-2.4 2.4,-1.2 10,0 C2.4,1.2 1.2,2.4 0,10 C-1.2,2.4 -2.4,1.2 -10,0 C-2.4,-1.2 -1.2,-2.4 0,-10Z').attr('fill', 'none').attr('stroke-width', 1.6 / k);
-  const heart = (x, y, k, rot) => g.append('path').attr('transform', `translate(${x},${y}) rotate(${rot}) scale(${k})`)
-    .attr('d', 'M0,4 C-6,-1 -7,-6 -3.5,-7.5 C-1.6,-8.2 -.3,-6.8 0,-5.6 C.3,-6.8 1.6,-8.2 3.5,-7.5 C7,-6 6,-1 0,4Z').attr('fill', '#262626').attr('stroke-width', 1 / k);
   const dots = (x, y, rot) => { const gg = g.append('g').attr('transform', `translate(${x},${y}) rotate(${rot})`).attr('fill', '#262626').attr('stroke', 'none');
     [[0, 0, 2.2], [7, -3, 1.4], [5, 5, 1.1]].forEach(([a, b, r]) => gg.append('circle').attr('cx', a).attr('cy', b).attr('r', r)); };
-  const squig = (x, y, rot) => g.append('path').attr('transform', `translate(${x},${y}) rotate(${rot})`).attr('d', 'M-12,0 q3,-6 6,0 t6,0 t6,0 t6,0').attr('stroke-width', 1.8);
   const spiral = (x, y, rot) => g.append('path').attr('transform', `translate(${x},${y}) rotate(${rot})`).attr('d', 'M0,0 c2,-2 5,0 4,3 c-1,4 -7,4 -8,-1 c-1,-6 7,-9 11,-4').attr('stroke-width', 1.6);
   const plus = (x, y, rot) => g.append('path').attr('transform', `translate(${x},${y}) rotate(${rot})`).attr('d', 'M-4,0 H4 M0,-4 V4').attr('stroke-width', 1.6);
   const ring = (x, y) => g.append('circle').attr('cx', x).attr('cy', y).attr('r', 3.2).attr('stroke-width', 1.4);
-  const flower = (x, y, rot) => { const gg = g.append('g').attr('transform', `translate(${x},${y}) rotate(${rot})`).attr('stroke-width', 1.3);
-    d3.range(5).forEach(k => { const t = k / 5 * 2 * Math.PI; gg.append('circle').attr('cx', Math.sin(t) * 4.2).attr('cy', -Math.cos(t) * 4.2).attr('r', 2.6).attr('fill', '#fff'); });
-    gg.append('circle').attr('r', 1.8).attr('fill', '#262626').attr('stroke', 'none'); };
   const kinds = [star, dots, plus, ring, star, spiral, plus, dots, star, ring, dots, star, plus, spiral, ring, dots];   // no hearts or flowers
   kinds.forEach((f, i) => { const before = g.node().childElementCount, a = (i + .3 + rnd() * .5) / kinds.length * 2 * Math.PI, r = R + (20 + rnd() * 16) * (.4 + .6 * z), [x, y] = P(a, r), rot = rnd() * 60 - 30;
-    if (f === star) f(x, y, .7 + rnd() * .6, rot); else if (f === heart) f(x, y, .9 + rnd() * .4, rot); else f(x, y, a * 180 / Math.PI + rot);
+    if (f === star) f(x, y, .7 + rnd() * .6, rot); else f(x, y, a * 180 / Math.PI + rot);
     const el = g.node().children[before];
     if (z < 1 && el) { if (el.tagName === 'circle') el.setAttribute('r', 3.2 * z); else el.setAttribute('transform', el.getAttribute('transform') + ` scale(${z})`);
       if (el.hasAttribute('stroke-width')) el.setAttribute('stroke-width', el.getAttribute('stroke-width') * (el.tagName === 'circle' ? z : 1)); } });
@@ -2603,6 +2578,10 @@ function doodleRim(svg, cx, cy, R, opt = {}) {
   const dg = g.append('g').attr('fill', '#262626').attr('stroke', 'none');
   d3.range(70).forEach(() => { const a = rnd() * 2 * Math.PI, r = R + 12 * (.4 + .6 * z) + Math.pow(rnd(), 1.4) * 40 * z, [x, y] = P(a, r); dg.append('circle').attr('cx', x).attr('cy', y).attr('r', (.8 + rnd() * 1.5) * z).attr('opacity', .55 + rnd() * .45); });
 }
+
+// ====================================================================================================
+// 18. COLOR WHEEL: drawing
+// ====================================================================================================
 let palGeo = null, palBgKey = '', palDrag = null;
 function renderPalette() {
   const el = d3.select('#palmap'); if (el.empty() || !ringOrder.length) return;
@@ -2750,7 +2729,6 @@ function renderPalette() {
     .on('pointerleave', leave);
   renderCrave();
 }
-function pinTarget() { const P = state.pal; return P.crave ? (P.near.find(d => d.s === popPick) || P.near[0] || {}).s : null; }
 function renderPinBtn() {   // the button next to Clear opens the compare window for the pinned colors
   const n = state.pal.pins.length;
   d3.select('#pal-pin').property('disabled', !n).classed('on', false)
@@ -2778,7 +2756,10 @@ function renderCrave() {
     .on('mouseleave', () => { state.hoverSlice = null; styleAll(); })
     .on('click', (e, d) => jumpToLane(d.s));
 }
-// ---- pop-up result window: your color next to the closest lululemon color, then the runners-up
+
+// ====================================================================================================
+// 19. DETAIL CARD: your color next to the closest lululemon colors
+// ====================================================================================================
 let popOpen = false, popMore = false, popPick = null;
 const verdict = d => d < 2 ? ['Nearly Identical', '#2f8f5b'] : d < 5 ? ['Very Close', '#4a9e6b'] : d < 10 ? ['Similar', '#b48a2c'] : ['Only Loosely Similar', '#a3685c'];
 function renderPop() {
@@ -2915,9 +2896,14 @@ function closePop() {
   if (popPick && state.hoverSlice === popPick) { state.hoverSlice = null; styleAll(); }
   const el = document.getElementById('palpop'); el.classList.remove('show'); el.classList.add('hide');
 }
-addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('ringpop').classList.contains('show')) { closeRingPop(); return; } if (e.key === 'Escape') { if (popOpen) closePop(); else if (document.getElementById('cmp').classList.contains('show')) closeCompare(); else closeSheet(); } });
+addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('ringpop').classList.contains('show')) { closeRingPop(); return; } if (e.key === 'Escape') { if (popOpen) closePop(); else if (document.getElementById('cmp').classList.contains('show')) closeCompare(); } });
 document.getElementById('cmp').addEventListener('click', e => { if (!e.target.closest('.cmp-col')) closeCompare(); });   // a click on empty space goes back to the wheel
-function hidePalSide() { closePop(); closeSheet(); }
+function hidePalSide() { closePop(); }
+
+// ====================================================================================================
+// 20. DRAG TO SELECT ALONG THE WORD RING
+
+// ====================================================================================================
 // press on a color of the word ring (or on an empty spot along its edge) and sweep along the ring: every color passed over is picked (never unpicked by a drag).
 // A small chip then appears beside the end of the drag to unpick all the colors that drag added in one go.
 let sweep = null, sweepRaf = 0, sweepNoClick = false, sweepChip = null;
@@ -2965,7 +2951,9 @@ addEventListener('pointerdown', e => { if (popOpen && !e.target.closest('#palpop
 let quietScroll = 0;   // re-layout can nudge the scroll position: don't treat that as the user scrolling away
 // the detail card sits inside the list now, so scrolling never closes it
 
-// ---- compare window: one column per pinned color
+// ====================================================================================================
+// 21. COMPARE WINDOW: one column per pinned color
+// ====================================================================================================
 function listingProfile(s) {   // from the monthly listings: first/last seen, runs (comebacks), season, gaps
   const a = MONTHLY[s.i]; if (!a || !a.length) return null;
   const ms = [], cnt = new Map(); for (let k = 0; k < a.length; k += 2) { ms.push(a[k]); cnt.set(a[k], a[k + 1]); }
@@ -2976,15 +2964,6 @@ function listingProfile(s) {   // from the monthly listings: first/last seen, ru
   const season = Array(12).fill(0); ms.forEach(m => season[mMon(m)] += cnt.get(m));
   const gaps = runs.slice(1).map((r, k) => aIdx(r[0]) - aIdx(runs[k].at(-1)));
   return {ms, cnt, runs, season, gaps, total: d3.sum([...cnt.values()]), first: ms[0], last: ms.at(-1)};
-}
-function outlook(s, p, onShelf) {   // a plain-language, pattern-based guess (not a forecast)
-  if (onShelf) return 'On lululemon.com now — no need to wait.';
-  if (!p) return 'No listing history recorded for this color.';
-  const sinceLast = (NMONTHS - 1) - p.last, peak = p.season.indexOf(d3.max(p.season));
-  if (p.runs.length === 1) return `Listed in one stretch (${fmtMonth(MONTH_DATES[p.first])}–${fmtMonth(MONTH_DATES[p.last])}) and never came back${sinceLast > 18 ? ' — a comeback looks unlikely' : ''}.`;
-  const avg = Math.round(d3.mean(p.gaps));
-  return `Came back ${p.runs.length - 1} time${p.runs.length > 2 ? 's' : ''}, after about ${avg} months away on average. Last seen ${fmtMonth(MONTH_DATES[p.last])}; it usually shows up around ${MN[peak]}.` +
-    (sinceLast >= avg ? ' It has been away longer than usual.' : '');
 }
 function cmpColumn(s, W = 260) {
   const now = (typeof SHOP !== 'undefined' && SHOP[s.name]) || [], past = (s.code && typeof PRODUCTS !== 'undefined' && PRODUCTS[s.code]) || [];
@@ -3041,13 +3020,17 @@ function renderPins() {
   box.html(`<div class="sp-sec"><span>Pinned · ${pins.length}</span><span><button class="cmpbtn" title="Compare the pinned colors side by side">Compare</button> <button class="ghost sp-unpin">Unpin All</button></span></div><div class="sp-pinlist"></div>`);
   box.select('.cmpbtn').on('click', openCompare);
   box.select('.sp-sec > span:first-child').style('cursor', 'pointer').attr('title', 'Compare the pinned colors').on('click', openCompare);
-  box.select('.sp-unpin').on('click', () => { state.pal.pins = []; savePins(); palChanged(); });
+  box.select('.sp-unpin').on('click', () => { state.pal.pins = []; palChanged(); });
   box.select('.sp-pinlist').selectAll('.pinchip').data(pins).join('div').attr('class', 'pinchip').attr('title', d => d.name + ' · Click to Compare')
     .html(d => `<i style="background:${d.hex}"></i><span>${d.name}</span>${d.shelf ? '<b class="shelfmark"></b>' : ''}<button class="x" title="Unpin">×</button>`)
     .on('mouseenter', (e, d) => { state.hoverSlice = d; showPreview(d); styleAll(); }).on('mouseleave', () => { state.hoverSlice = null; hidePreview(); styleAll(); })
     .each(function (d) { d3.select(this).select('.x').on('click', e => { e.stopPropagation(); togglePin(d); }); })
     .on('click', (e, d) => openCompare(d));
 }
+
+// ====================================================================================================
+// 22. SIDE LISTS ('Closest to Your Pick', pins) and which panel shows
+// ====================================================================================================
 function renderSidePal() {
   const P = state.pal;
   renderPins();
@@ -3122,7 +3105,7 @@ function renderSheet() {
   sec.select('.sh-sec').text(d => d.t);
   sec.filter(d => d.k === 'pins').select('.sh-sec').classed('has-act', true)   // "Unpin All" sits on the right of the Pinned heading
     .append('button').attr('type', 'button').attr('class', 'sh-unpin').text('Unpin All')
-    .on('click', () => { state.pal.pins = []; savePins(); palChanged(); });
+    .on('click', () => { state.pal.pins = []; palChanged(); });
   d3.select('#sheet .sh-cmp').style('display', P.pins.length ? null : 'none').text('Compare Pinned');
   sec.each(function (d) { sheetItem(d3.select(this).select('.sh-grid'), d.list); });
   sec.filter('.new').each(function () { this.classList.remove('new'); if (body.selectAll('.sh-s').size() > 1) growIn(this); });   // a new section (first pin) opens up and pushes the list down
@@ -3147,8 +3130,6 @@ function sheetToggle(open) { if (isPhone()) { const p = document.getElementById(
     splitAnimUntil = Date.now() + 460;
   }
 }
-function openSheet() { sheetToggle(true); }
-function closeSheet() {}   // the list stays put once shown (only Clear puts the wheel back in the middle)
 function stylePalette(on, hs) {
   if (!palGeo) return;
   const dots = d3.select('#palmap').selectAll('circle.pdot');
@@ -3218,6 +3199,11 @@ function bindPalette() {
     else pdotsSpread([...sv().querySelectorAll('.pdot')], false, 0).then(() => { state.pal.dots = false; renderPalette(); styleAll(); }); });
 }
 
+
+// ====================================================================================================
+// 23. JUMP TO A COLOR'S LANE IN THE TIMELINE
+
+// ====================================================================================================
 // clicking a matched color: scroll the page so its listing lane sits mid-window, then flash the lane once the scroll settles
 // "When?" only where there is a listing history to show; a color with none (often a brand-new one) says so instead of a dead button
 function whenBtn(s) { return MONTHLY[s.i] ? '<button class="go when" title="When was it listed?">When?</button>' : '<span class="when-none" title="No monthly listing history in our data for this color yet">No listing history</span>'; }
@@ -3268,7 +3254,9 @@ function jumpToLane(s, more = []) {   // scroll to s's lane and mark it (and the
   setTimeout(flash, 550);   // fallback where scrollend is missing, or when nothing needed to scroll
 }
 
-// ---------- tooltips ----------
+// ====================================================================================================
+// 24. TOOLTIPS
+// ====================================================================================================
 function moveTip(e) {
   const t = tip.node(), pad = 14;
   let x = e.clientX + pad, y = e.clientY + pad;
@@ -3299,7 +3287,9 @@ function showWordTip(e, n) {
   moveTip(e);
 }
 
-// ---------- controls ----------
+// ====================================================================================================
+// 25. CONTROLS: event binding
+// ====================================================================================================
 function bind() {
   const minEl = d3.select('#min');
   const sync = () => { d3.select('#o-min').text(state.min + ' Names'); };
@@ -3313,7 +3303,7 @@ function bind() {
   d3.select('#lines-btn').on('click', () => { state.lineMode = {all: 'sel', sel: 'off', off: 'all'}[state.lineMode];
     const was = state.showLines; state.showLines = state.lineMode !== 'off'; paintLinesBtn(); if (was !== state.showLines) render(); else styleAll(); });
   d3.select('#ws-cmp').on('click', () => openCompare());
-  d3.select('#ws-unpin').on('click', () => { state.pal.pins = []; savePins(); state.hoverSlice = wpopFor || null; palChanged(); });
+  d3.select('#ws-unpin').on('click', () => { state.pal.pins = []; state.hoverSlice = wpopFor || null; palChanged(); });
   d3.select('.ws-count .rp-open').on('click', openRingPop);
   d3.select('#undrag').on('click', () => { hideSweepChip(); dragged.forEach(c => state.colors.delete(c)); styleAll(); updatePanel(); });
   d3.select('#m-any').on('click', () => setMode('any'));
@@ -3367,8 +3357,12 @@ function placeUnder() { if (isPhone()) { const q = document.querySelector('#pale
   const box = pal.classList.contains('words') ? document.getElementById('chart') : pal.classList.contains('split') ? document.getElementById('palmap') : null;
   if (box && box.offsetWidth) { u.style.left = box.offsetLeft + 'px'; u.style.right = 'auto'; u.style.width = box.offsetWidth + 'px'; } else { u.style.left = u.style.right = u.style.width = ''; }
 }
-let viewBusy = false;
-// ---------- Wheel <-> Words switch ----------
+let viewBusy = false;   // true while the Wheel <-> Words switch is animating
+
+// ====================================================================================================
+// 26. WHEEL <-> WORDS SWITCH ANIMATION
+
+// ====================================================================================================
 // the wheel's black ink rim turns and fades while the word ring's colored band turns in, so the black line seems to become color;
 // the little doodles stay put and twinkle away (or twinkle in); the color strokes grow out from the inside; the words bloom from the center
 const WDOODLE = '#b5dcc1';
@@ -3468,6 +3462,11 @@ function penMk(g, on, delay, sp = 1) {
   if (blob) an.push(blob.animate(on ? [{opacity: 0}, {opacity: 1}] : [{opacity: 1}, {opacity: 0}], {duration: 300 * sp, delay: delay + (on ? 260 : 0) * sp, easing: 'ease-out', fill: on ? 'backwards' : 'forwards'}));
   return Promise.all(an.map(a => a.finished)).catch(() => {});
 }
+
+// ====================================================================================================
+// 27. WORD RING ENTRANCE PHYSICS
+
+// ====================================================================================================
 // Word ring entrance (trial): a small 2D physics run, computed up front and then played back as keyframes.
 // Every word is a disc (about its pill size) starting at the center. They all launch at once, collide elastically with each other
 // and bounce off the ring's inner wall (losing a little energy each time); after the first second a spring gently pulls each one
@@ -3527,38 +3526,6 @@ function pdotsSpread(els, on, wait) {
     p.animate(on ? [{strokeDashoffset: len}, {strokeDashoffset: 0}] : [{strokeDashoffset: 0}, {strokeDashoffset: len}], {duration: DUR, delay: wait, easing: E, fill: on ? 'backwards' : 'forwards'}); });
   return Promise.all(an.map(x => x.finished)).catch(() => {});
 }
-function pdotsHop(els, on, wait) {
-  if (!els.length) return Promise.resolve();
-  const an = els.map((el, i) => { const m = /translate\(([-\d.e]+),([-\d.e]+)\)/.exec(el.getAttribute('transform') || ''); if (!m) return null;
-    const x = +m[1], y = +m[2], ph = ((i * 7919) % 101) / 101, T = (dx, dy, sx, sy) => ({transform: `translate(${x + dx}px,${y + dy}px) scale(${sx},${sy})`});
-    el.style.transformBox = 'view-box'; el.style.transformOrigin = '0px 0px';
-    const k = [{...T(0, -16, 0, 0), opacity: 0}, {...T(0, -14, .6, .6), opacity: 1, offset: .25}, {...T(0, 0, 1.25, .72), offset: .55}, {...T(0, -4, .9, 1.12), offset: .72}, {...T(0, 0, 1.06, .94), offset: .87}, T(0, 0, 1, 1)];
-    return el.animate(on ? k : k.slice().reverse().map(f => ({...f, offset: f.offset === undefined ? undefined : 1 - f.offset})).map((f, j, a) => j === 0 ? {...f, offset: 0} : j === a.length - 1 ? {...f, offset: 1} : f),
-      {duration: on ? 700 : 420, delay: wait + ph * (on ? 650 : 250), easing: 'ease-out', fill: on ? 'backwards' : 'forwards'}); }).filter(Boolean);
-  const pl = document.querySelector('#palmap .pick-lines'); if (pl) penLines([...pl.querySelectorAll('path')], on, on ? wait + 600 : 0);
-  return Promise.all(an.map(a => a.finished)).catch(() => {});
-}
-// going to Word: the dots keep spreading outward past the wheel's rim (where they're clipped away)
-function pdotsOut(els) {
-  if (!palGeo) return Promise.resolve(); const {cx, cy, R} = palGeo;
-  const an = els.map(el => { const m = /translate\(([-\d.e]+),([-\d.e]+)\)/.exec(el.getAttribute('transform') || ''); if (!m) return null;
-    const x = +m[1], y = +m[2], dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy) || 1, f = (R + 18) / d;
-    el.style.transformBox = 'view-box'; el.style.transformOrigin = '0px 0px';
-    return el.animate([{transform: `translate(${x}px,${y}px)`}, {transform: `translate(${cx + dx * f}px,${cy + dy * f}px)`}], {duration: 520 + (1 - d / R) * 160, easing: 'cubic-bezier(.5,0,.75,.3)', fill: 'forwards'}); }).filter(Boolean);
-  return Promise.all(an.map(a => a.finished)).catch(() => {});
-}
-function pdotsFly(on) {
-  const sv = document.querySelector('#palmap svg'), els = sv ? [...sv.querySelectorAll('.pdot')] : []; if (!els.length || !palGeo) return Promise.resolve();
-  const {cx, cy, R} = palGeo, nodes = els.map(el => { const m = /translate\(([-\d.e]+),([-\d.e]+)\)/.exec(el.getAttribute('transform')); return {el, x: +m[1] - cx, y: +m[2] - cy, w: 9, h: 9}; });
-  const sim = wordPhysics(nodes, {T: 1400, Rout: R + 14, wall: R - 7, r: 5, speed: 1.3, wob: 2.5}); let end = 0;
-  const kfs = nodes.map(n => { const tr = sim.get(n); end = Math.max(end, tr.dur); return [n, tr]; });
-  const lines = sv.querySelector('g:not(.doodle) > path[stroke-opacity]');
-  const an = kfs.map(([n, tr]) => { n.el.style.transformBox = 'view-box'; n.el.style.transformOrigin = '0px 0px';
-    const k = tr.map(q => ({transform: `translate(${(cx + q[0]).toFixed(1)}px,${(cy + q[1]).toFixed(1)}px) scale(${q[2].toFixed(3)})`, offset: q[3]}));
-    return n.el.animate(on ? k : k.slice().reverse().map(f => ({...f, offset: 1 - f.offset})), {duration: tr.dur, easing: 'linear', fill: on ? 'backwards' : 'forwards'}); });
-  const gl = lines && lines.parentNode; if (gl) gl.animate(on ? [{opacity: 0}, {opacity: 0, offset: .8}, {opacity: 1}] : [{opacity: 1}, {opacity: 0}], {duration: on ? end : 250, fill: 'forwards'});
-  return Promise.all(an.map(a => a.finished)).catch(() => {});
-}
 function wordPhysics(nodes, opt = {}) {
   const TP = opt.T || 2900, T = 2900, dt = 1 / 120, steps = Math.round(T / 1000 / dt), every = 4, N = nodes.length;
   let sd = 12345; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
@@ -3601,16 +3568,6 @@ function wordPhysics(nodes, opt = {}) {
     kf[kf.length - 1] = [b.n.x, b.n.y, 1, 1];
     kf.dur = TP * (.82 + rnd() * .36);   // everyone finishes at a slightly different moment
     m.set(b.n, kf); }); m.T = TP * 1.18; return m;
-}
-function sinkDots(els, cx, cy, R, out, wait = 0) {   // the wheel's lululemon-color dots sink into the center (or grow back out of it)
-  els.forEach(el => { const m = /translate\(([-\d.e]+),([-\d.e]+)\)/.exec(el.getAttribute('transform') || ''); if (!m) return;
-    const x = +m[1], y = +m[2], d = Math.min(1, Math.hypot(x - cx, y - cy) / R);
-    el.style.transformBox = 'view-box'; el.style.transformOrigin = '0px 0px';
-    const at = {transform: `translate(${x}px,${y}px) scale(1)`, opacity: 1}, mid = {transform: `translate(${cx}px,${cy}px) scale(0)`, opacity: 0};
-    el.animate(out ? [at, mid] : [mid, at], {duration: 560, delay: out ? (1 - d) * 200 : wait + d * 260, easing: out ? 'cubic-bezier(.5,0,.75,0)' : 'cubic-bezier(.3,.7,.2,1)', fill: out ? 'forwards' : 'backwards'}); });
-}
-function growInk(circle, r0, r1, delay) {   // the clip circle behind the color strokes: they grow from their inner ends outward (or shrink back)
-  d3.select(circle).interrupt().attr('r', r0).transition().delay(delay).duration(800).ease(d3.easeCubicInOut).attr('r', r1);
 }
 function setView(v) {
   if (v === 'tl') { document.getElementById('timeline').scrollIntoView({behavior: 'smooth', block: 'start'}); if (tlStale) { tlStale = false; drawTimeline(); } return; }
@@ -3758,7 +3715,11 @@ function setView(v) {
     setTimeout(() => { viewBusy = false; if (toWords && svg) svg.select('.bandink').node() && svg.select('.bandink').node().getAnimations().forEach(a => a.cancel()); }, (WORD_BOUNCE && toWords ? 3000 : Math.max(VDUR + 200, 2200)) + homeWait);   // back to the wheel is quicker
   });
 }
-// ---------- the side panel changing over (Wheel <-> Word): out to the right, in from the right ----------
+
+// ====================================================================================================
+// 28. SIDE PANEL SWAP, MONTHLY-RINGS POP-UP, ANY / ALL
+// The side panel changing over (Wheel <-> Word): out to the right, in from the right.
+// ====================================================================================================
 function pinPanel(p, rect) {   // keep the leaving panel where it was while it animates out (the page has already switched under it)
   const z = parseFloat(getComputedStyle(p).zoom) || 1, st = p.style;
   st.setProperty('display', 'flex', 'important'); st.position = 'fixed'; st.left = rect.left / z + 'px'; st.top = rect.top / z + 'px'; st.width = rect.width / z + 'px'; st.height = rect.height / z + 'px';
@@ -3781,11 +3742,6 @@ function closeRingPop() {
   const el = document.getElementById('ringpop'); if (!el.classList.contains('show')) return;
   el.classList.remove('show'); el.classList.add('hide'); setTimeout(() => el.classList.remove('hide'), 290);
   if (swimDue) { swimDue = false; setTimeout(drawTimelineLazy, 320); }
-  if (trendThen) { const f = trendThen; trendThen = null; f(); }
-  if (trendHintDue && false) { trendHintDue = false;
-    // picked from the timeline: stay there. Picked on the ring: back up to the words (page and side panel)
-    if (!trendFromTimeline) [document.getElementById('main'), document.scrollingElement, document.getElementById('ws-body')].forEach(el => el && el.scrollTo({top: 0, behavior: 'smooth'}));
-    setTimeout(() => { showTrendHint('.ws-count .rp-open'); showTrendHint('.tl-trend .rp-open'); }, 320); }
 }
 function setMode(m) {
   state.mode = m;
@@ -3794,6 +3750,11 @@ function setMode(m) {
 }
 state.pal.pins = []; try { localStorage.removeItem(PIN_KEY); } catch (e) {}   // pins last for this visit only: a reload starts unpinned
 if (document.fonts) document.fonts.load('50px PrettyInside').then(f => { if (f.length) { document.querySelector('.pal-title').classList.add('script'); if (typeof renderPalette === 'function') renderPalette(); } }).catch(() => {});
+
+// ====================================================================================================
+// 29. PHONE: bottom-sheet panels
+
+// ====================================================================================================
 // (phones start at 5 names too, like everywhere else)
 document.querySelectorAll('#sheet, #wsheet').forEach(el => { const b = document.createElement('button'); b.type = 'button'; b.className = 'grab'; b.setAttribute('aria-label', 'Expand or shrink the list');
   el.prepend(b);
@@ -3833,6 +3794,11 @@ document.querySelectorAll('#sheet, #wsheet').forEach(el => el.addEventListener('
   e.preventDefault();
   el.querySelector('#ws-body, #sh-body').scrollTop += e.deltaY * (e.deltaMode === 1 ? 16 : 1);
 }, {passive: false}));
+
+// ====================================================================================================
+// 30. START-UP AND FIRST-VISIT INTRO ANIMATION
+// The wheel's colors arrive with ?intro=fade (default), blocks, water or hatch.
+// ====================================================================================================
 bind(); render();
 // first visit: the page draws itself like someone sketching it: the ink rim is traced, the colors bloom inside it,
 // the little doodles are drawn as the pen passes them, ink dots are dabbed on, then the title and controls are written in
