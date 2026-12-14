@@ -7,8 +7,10 @@ rows = list(csv.DictReader(open(SRC, encoding='utf-8-sig')))
 def _onshelf(x): return x.get('on_shelf', '') == 'current'
 slices, seen = [], {}
 def key(n): return re.sub(r'\s+', ' ', n.strip().lower())
+REMOVED = {'singapore', 'primal clash black', 'cinder grain smoked spruce', 'meadow haze'}   # florax, Dec 14 2026: left off the site
 def add(name, hexv, code, status, n_combo=0):
     k = key(name)
+    if k in REMOVED: return
     if k in seen:
         seen[k]['combos'] += n_combo
         if code: seen[k]['codes'].append(code)   # same name under two codes: pool their listings
