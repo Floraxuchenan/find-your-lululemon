@@ -130,7 +130,15 @@
   .srch-whisper { position:absolute; right:2px; top:calc(100% - 1px); font-size:7.5px; font-weight:600; letter-spacing:.02em; color:#8f897f; opacity:0; pointer-events:none; white-space:nowrap; }
   .tl-search .tl-sugg { position:absolute; top:calc(100% + 8px); left:0; z-index:60; min-width:250px; max-height:320px; overflow-y:auto; background:#faf9f6; border:1.4px solid #3a3a3a; border-radius:14px 11px 15px 12px / 12px 15px 11px 14px; padding:6px; display:none; box-shadow:none; font-size:11.5px; font-weight:600; }
   .tl-search .tl-sugg.show { display:block; }
-  .tl-search .tl-sugg .none { white-space:nowrap; }   /* the message stays on one line */
+  .tl-search .tl-sugg .none { white-space:nowrap; }
+  .tl-sugg .sc-det { overflow:hidden; height:0; white-space:normal; cursor:default; }   /* a hovered result opens its details right under it */
+  .tl-sugg .sc-in { margin:2px 4px 6px 27px; padding:7px 9px 8px; border-radius:9px; background:#f1ede6; font-size:11.5px; color:#262626; }
+  .tl-sugg .sc-row { display:flex; justify-content:space-between; gap:14px; padding:1.5px 0; } .tl-sugg .sc-row span:first-child { color:#9a948b; }
+  .tl-sugg .sc-foot { display:flex; align-items:center; justify-content:space-between; margin-top:5px; padding-top:5px; border-top:1px dashed #d8d1c4; }
+  .tl-sugg .sc-hx { font-size:10.5px; color:#9a948b; letter-spacing:.02em; }
+  .tl-sugg .sc-when { border:0; background:#262626; color:#faf9f6; font:inherit; font-size:11px; font-weight:600; padding:3px 11px; border-radius:11px; cursor:pointer; transition:background .15s; }
+  .tl-sugg .sc-when:hover { background:#000; }
+  @media (hover:none) { .tl-sugg .sc-det { display:none; } }   /* no hover on touch screens */   /* the message stays on one line */
   .tl-search .tl-sugg .it { display:flex; align-items:center; gap:8px; padding:5px 7px; border-radius:7px; cursor:pointer; white-space:nowrap; color:#5f5a54; }
   .tl-search .tl-sugg .it:hover, .tl-search .tl-sugg .it.act { background:#efebe4; color:#262626; }
   .tl-search .tl-sugg .sw { width:12px; height:12px; border-radius:50%; flex:none; box-shadow:inset 0 0 0 1px rgba(0,0,0,.12); }
@@ -507,6 +515,7 @@
   .tap-hint { pointer-events:none; transition:transform .8s cubic-bezier(.45,0,.2,1), opacity .25s; }
   #palmap:hover .tap-hint { opacity:0; }
   .star-hint .tw { transform-box:fill-box; transform-origin:center; animation:twinkle 1.8s ease-in-out infinite; filter:drop-shadow(0 0 4px rgba(255,255,255,.9)); }
+  html.safari .star-hint .tw { filter:none; }   /* Safari repaints a moving drop-shadow every frame: skip the glow there */
   @keyframes twinkle { 0%, 100% { transform:scale(.8) rotate(0deg); } 50% { transform:scale(1.1) rotate(45deg); } }
   .tap-hint circle { transform-box:fill-box; transform-origin:center; }
   .tap-hint .dot { animation:tapPress 2.6s infinite; }
@@ -1710,6 +1719,15 @@ function renderTlTools(head) {
   syncTlPops();
 }
 // a "Find a color…" box: suggestions drop down as you type (name, or a hex like #d98684); ↑/↓ + Enter work too
+function srchDetail(s) {   // a search result's details: first/last listed, comebacks, listings, usual month, and a When? button
+  const p = listingProfile(s), MN3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const peak = p ? p.season.indexOf(d3.max(p.season)) : -1;
+  return `<div class="sc-in">${p ? `<div class="sc-row"><span>Listed</span><span>${fmtMonth(MONTH_DATES[p.first])} – ${fmtMonth(MONTH_DATES[p.last])}</span></div>
+    <div class="sc-row"><span>Comebacks</span><span>${p.runs.length - 1}</span></div>
+    <div class="sc-row"><span>Listings</span><span>${p.total}</span></div>
+    <div class="sc-row"><span>Usually in</span><span>${MN3[peak]}</span></div>` : '<div class="sc-row"><span>No listing history yet</span><span></span></div>'}
+    <div class="sc-foot"><span class="sc-hx">${s.hex}</span>${p ? '<button class="sc-when" type="button" title="See its lane on the timeline">When?</button>' : ''}</div></div>`;
+}
 function colorSearch(parent, {onPick, onAll, onHex, cls = '', keepOpen = () => true, pool = () => ringOrder, findOnly = () => false}) {
   const sw = parent.append('div').attr('class', 'tl-search ' + cls);
   const inp = sw.append('input').attr('type', 'search').attr('placeholder', 'Search a color…').attr('aria-label', 'Find a color by name').attr('autocomplete', 'off').attr('spellcheck', 'false');
@@ -1718,8 +1736,27 @@ function colorSearch(parent, {onPick, onAll, onHex, cls = '', keepOpen = () => t
   const wink = () => { if (inp.property('value')) return; const n = whisper.node(); n.getAnimations().forEach(a => a.cancel());
     n.animate([{opacity: 0, transform: 'translateY(-2px)'}, {opacity: .75, transform: 'none', offset: .2}, {opacity: .75, offset: .7}, {opacity: 0}], {duration: 1700, easing: 'ease-out'}); };
   let hits = [], act = 0;
-  const hide = () => dd.classed('show', false);
-  const show = () => { const raw = inp.property('value').trim(), q = raw.toLowerCase(); dd.selectAll('*').remove(); act = 0;
+  const det = {row: null, el: null, t: 0};   // the one open details panel
+  const animH = (el, from, to, comp) => { const t0 = performance.now(), ddn = dd.node(), st0 = ddn.scrollTop; el._k = (el._k || 0) + 1; const k0 = el._k;
+    const step = now => { if (el._k !== k0) return; const k = Math.min(1, (now - t0) / 200), e = 1 - Math.pow(1 - k, 3), h = from + (to - from) * e;
+      el.style.height = h + 'px'; if (comp) ddn.scrollTop = st0 - (from - h);   // a panel closing above: keep the row under the pointer still
+      if (k < 1) requestAnimationFrame(step); else if (!to) el.remove(); };
+    requestAnimationFrame(step); };
+  const closeDet = (comp = false) => { const el = det.el; if (!el) return; det.el = det.row = null; d3.select(el).style('pointer-events', 'none'); animH(el, el.offsetHeight, 0, comp); };
+  const openDet = (node, s) => { if (det.row === node || !node.isConnected) return;
+    const old = det.el, above = old && !!(old.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING); closeDet(above);
+    const el = document.createElement('div'); el.className = 'sc-det'; el.innerHTML = srchDetail(s); node.after(el); det.row = node; det.el = el;
+    el.addEventListener('mousedown', e => e.preventDefault());   // clicks inside keep the box focused
+    el.addEventListener('mouseenter', () => clearTimeout(det.t));
+    const b = el.querySelector('.sc-when'); if (b) b.addEventListener('click', e => { e.stopPropagation(); goWhen(s); });
+    animH(el, 0, el.scrollHeight, false);
+    setTimeout(() => { if (det.el !== el) return; const ddn = dd.node(), lb = ddn.getBoundingClientRect().bottom, eb = el.getBoundingClientRect().bottom; if (eb > lb - 6) ddn.scrollBy({top: eb - lb + 6, behavior: 'smooth'}); }, 210); };   // scrolled into view if it opened past the bottom
+  const goWhen = s => { hide(); inp.property('value', ''); inp.node().blur();
+    if (findOnly()) { jumpToLane(s); return; }
+    if (!state.colors.has(s)) toggleColor(s);   // not picked yet: add it, so it has a lane
+    setTimeout(() => jumpToLane(s), 300); };
+  const hide = () => { dd.classed('show', false); clearTimeout(det.t); det.el = det.row = null; };
+  const show = () => { const raw = inp.property('value').trim(), q = raw.toLowerCase(); dd.selectAll('*').remove(); act = 0; clearTimeout(det.t); det.el = det.row = null;
     const pop = () => { if (!dd.classed('show')) dd.node().animate([{opacity: 0, transform: 'translateY(-5px)'}, {opacity: 1, transform: 'none'}], {duration: 200, easing: 'cubic-bezier(.2,.7,.3,1)'}); dd.classed('show', true); };   // drops in gently
     if (!q) { hits = [];
       if (findOnly() && d3.select('#swim .swrow').empty()) { dd.append('div').attr('class', 'none').text('Pick colors on the Wheel or Word page first'); pop(); return; }   // an empty timeline: say so on click
@@ -1734,7 +1771,9 @@ function colorSearch(parent, {onPick, onAll, onHex, cls = '', keepOpen = () => t
       .classed('on', s => state.colors.has(s))
       .html(s => `<span class="sw" style="background:${s.hex}"></span><span>${s.name}</span>${s.shelf ? '<span class="shelfmark"></span>' : ''}${findOnly() ? '' : state.colors.has(s) ? '<span class="sel">✓</span>' : '<span class="add">+</span>'}`)
       .on('mousedown', (e, s) => { e.preventDefault(); const k = act; onPick(s);
-        if (keepOpen()) { show(); act = k; dd.selectAll('div.it').classed('act', (d, j) => j === act); } else { hide(); inp.property('value', ''); inp.node().blur(); } });   // stays open: pick another to add it too
+        if (keepOpen()) { show(); act = k; dd.selectAll('div.it').classed('act', (d, j) => j === act); } else { hide(); inp.property('value', ''); inp.node().blur(); } })   // stays open: pick another to add it too
+      .on('mouseenter', (e, s) => { const n = e.currentTarget; clearTimeout(det.t); det.t = setTimeout(() => openDet(n, s), det.el ? 180 : 280); })   // rest on a result: its details open under it
+      .on('mouseleave', () => clearTimeout(det.t));
     if (hits.length > 1 && onAll && !findOnly()) dd.append('div').attr('class', 'it all last').text(`Select all ${hits.length}`).on('mousedown', e => { e.preventDefault(); onAll(hits); hide(); });   // last, so Enter takes the best match
     dd.selectAll('div.it').classed('act', (d, k) => k === act); pop(); };
   inp.on('input', () => { whisper.node().getAnimations().forEach(a => a.cancel()); show(); }).on('focus', () => { wink(); show(); }).on('blur', () => setTimeout(hide, 120))
@@ -1743,7 +1782,8 @@ function colorSearch(parent, {onPick, onAll, onHex, cls = '', keepOpen = () => t
       else if (e.key === 'ArrowUp') { act = Math.max(0, act - 1); e.preventDefault(); }
       else if (e.key === 'Enter' && items[act]) { items[act].dispatchEvent(new MouseEvent('mousedown')); return; }
       else if (e.key === 'Escape') { inp.property('value', ''); hide(); inp.node().blur(); return; }
-      dd.selectAll('div.it').classed('act', (d, k) => k === act); });
+      dd.selectAll('div.it').classed('act', (d, k) => k === act);
+      const n = items[act]; clearTimeout(det.t); if (n && n.classList.contains('one') && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) det.t = setTimeout(() => openDet(n, d3.select(n).datum()), 350); });   // arrow keys open it too
   return inp;
 }
 const EGGS = {
@@ -2670,10 +2710,10 @@ function renderPalette() {
     const st = window.starS;
     {   // the star sits on its color when that color is on this level; on other levels it only appears as the pointer
       const at = st && nearestLevel(st.lab.l) === L, [sa, sr] = at ? wheelPos(st.lab) : [0, 0], [sx, sy] = at ? pos(sa, Math.min(sr, .97)) : [cx, cy];
-      const sg = svg.append('g').attr('class', 'star-hint').style('pointer-events', 'none').style('transform', `translate(${sx}px, ${sy}px)`).style('opacity', at ? null : 0);
+      const sg = svg.append('g').attr('class', 'star-hint').style('pointer-events', 'none').attr('transform', `translate(${sx},${sy})`).style('opacity', at ? null : 0);   // (moved by its transform attribute, eased by script: Safari stutters on CSS transitions of SVG transforms)
       sg.append('path').attr('class', 'tw').attr('d', 'M0,-15 C1.60,-3.00 3.00,-1.60 15,0 C3.00,1.60 1.60,3.00 0,15 C-1.60,3.00 -3.00,1.60 -15,0 C-3.00,-1.60 -1.60,-3.00 0,-15Z')
         .attr('fill', '#fff').attr('stroke', '#262626').attr('stroke-width', 1.1);
-      palGeo.star = {g: sg, home: at ? [sx, sy] : null, on: false, t: 0};
+      palGeo.star = {g: sg, home: at ? [sx, sy] : null, on: false, t: 0, x: sx, y: sy, tx: sx, ty: sy, k: .45, raf: 0};
     }
   }
   palGeo.preview = svg.append('g').attr('class', 'preview').style('pointer-events', 'none');
@@ -2681,11 +2721,15 @@ function renderPalette() {
   // before the first pick the twinkling star flies over and becomes the pointer; after that the pointer is a small ring
   const cursor = svg.append('path').attr('fill', 'none').attr('stroke-linecap', 'round').attr('data-old', 'M0,-10 C1.07,-2.00 2.00,-1.07 10,0 C2.00,1.07 1.07,2.00 0,10 C-1.07,2.00 -2.00,1.07 -10,0 C-2.00,-1.07 -1.07,-2.00 0,-10Z').attr('stroke-width', 1.3).style('display', 'none').style('pointer-events', 'none');
   const SG = palGeo.star;
+  const starLoop = () => { SG.x += (SG.tx - SG.x) * SG.k; SG.y += (SG.ty - SG.y) * SG.k;   // the star eases toward its target every frame
+    if (Math.hypot(SG.tx - SG.x, SG.ty - SG.y) < .3) { SG.x = SG.tx; SG.y = SG.ty; SG.raf = 0; } else SG.raf = requestAnimationFrame(starLoop);
+    SG.g.attr('transform', `translate(${SG.x},${SG.y})`); };
+  const starGo = (x, y, k) => { SG.tx = x; SG.ty = y; SG.k = k; if (!SG.raf) SG.raf = requestAnimationFrame(starLoop); };
   const starTo = (x, y) => { if (!SG) return false;
-    if (!SG.on && !SG.home) { SG.g.style('transition', 'none').style('transform', `translate(${x}px, ${y}px)`).style('opacity', null); SG.g.node().getBoundingClientRect(); }
-    if (!SG.on) { SG.on = true; SG.g.style('transition', 'transform .4s cubic-bezier(.3,.7,.2,1)'); clearTimeout(SG.t); SG.t = setTimeout(() => { if (SG.on) SG.g.style('transition', 'transform .07s linear'); }, 400); }
-    SG.g.style('transform', `translate(${x}px, ${y}px)`); return true; };
-  const starHome = () => { if (!SG || !SG.on) return; SG.on = false; clearTimeout(SG.t); if (!SG.home) { SG.g.style('opacity', 0); return; } SG.g.style('transition', 'transform .6s cubic-bezier(.3,.7,.2,1)').style('transform', `translate(${SG.home[0]}px, ${SG.home[1]}px)`); };
+    if (!SG.on && !SG.home) { SG.x = SG.tx = x; SG.y = SG.ty = y; SG.g.attr('transform', `translate(${x},${y})`).style('opacity', null); }
+    if (!SG.on) { SG.on = true; SG.t0 = performance.now(); }
+    starGo(x, y, performance.now() - SG.t0 < 380 ? .16 : .5); return true; };   // a soft flight over first, then it sticks close to the pointer
+  const starHome = () => { if (!SG || !SG.on) return; SG.on = false; if (!SG.home) { SG.g.style('opacity', 0); return; } starGo(SG.home[0], SG.home[1], .09); };
   const leave = () => { starHome(); svg.style('cursor', null); cursor.style('display', 'none'); tip.style('display', 'none'); if (state.hoverFromPal) { state.hoverSlice = null; state.hoverFromPal = false; styleAll(); } };
   svg.on('pointermove', e => { if (performance.now() < (introDraw.until || 0)) { tip.style('display', 'none'); cursor.style('display', 'none'); svg.style('cursor', null); return; }   // the wheel is still drawing itself in: no hover yet
     const [px, py] = d3.pointer(e);
@@ -3921,6 +3965,7 @@ function introDraw() {
 { const pal = document.getElementById('palette'); pal.style.visibility = 'hidden';   // wait for the title font (it re-renders the wheel), then draw everything in
   let done = false; const go = () => { if (done) return; done = true; renderPalette(); pal.style.visibility = ''; introDraw(); };
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(go, 30)); setTimeout(go, 900); }
+if (/^((?!chrome|chromium|android|crios|fxios).)*safari/i.test(navigator.userAgent)) document.documentElement.classList.add('safari');
 ['sh-body', 'ws-body'].forEach(id => wholeRows(document.getElementById(id)));   // side lists never show a half-cut row
 </script>
 </body>
