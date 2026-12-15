@@ -1458,7 +1458,7 @@ function updatePanel() {
   d3.select('.ws-sel').classed('empty', !m && !state.fams.size && !np);
   d3.select('#ws-pinn').style('display', m || state.fams.size ? null : 'none');   // with only pins, the heading moves up beside "See the trend"
   d3.select('.ws-count').style('display', m || state.fams.size || np ? null : 'none');   // "See the trend" stays while anything is selected or pinned
-  if (!m && !state.fams.size) { d3.select('#count').text(np ? `Pinned · ${np}` : ''); d3.select('#matches').selectAll('.mi').remove(); d3.select('#wpop').remove(); wpopFor = null; return; }
+  if (!m && !state.fams.size) { d3.select('#count').text(np ? `Pinned · ${np}` : ''); d3.select('#matches').selectAll('.mi').remove(); dropWordPop(); return; }
   const list = ringOrder.filter(s => inScope(m, s));
   d3.select('#count').text(`${list.length} color${list.length === 1 ? '' : 's'} match`);
   d3.select('#matches').selectAll('.mi').data(list.slice(0, 600), s => s.i).join(enter => enter.append('div').attr('class', 'mi')
@@ -2780,6 +2780,11 @@ function renderPop() {
 }
 // Word view: clicking a matched color opens the same detail card as on the wheel, right under it (one at a time)
 let wpopFor = null;
+function dropWordPop(fade = false) {   // close the Word view's color card and let go of the color it was holding lit
+  const el = document.getElementById('wpop'), was = wpopFor; wpopFor = null; d3.selectAll('#matches .mi').classed('sel', false);
+  if (el) { if (fade) { el.removeAttribute('id'); el.style.pointerEvents = 'none'; el.animate([{opacity: 1}, {opacity: 0}], {duration: 260, easing: 'ease-out', fill: 'forwards'}).onfinish = () => el.remove(); } else el.remove(); }
+  if (was && state.hoverSlice === was) { state.hoverSlice = null; state.hoverFromMatch = false; }
+}
 function toggleWordPop(item, s) {
   let el = document.getElementById('wpop');
   if (el && wpopFor === s) { el.remove(); wpopFor = null; d3.selectAll('#matches .mi').classed('sel', false); state.hoverSlice = null; styleAll(); return; }
@@ -3309,6 +3314,7 @@ function bind() {
   d3.select('#m-any').on('click', () => setMode('any'));
   d3.select('#m-all').on('click', () => setMode('all'));
   d3.select('#clear').on('click', () => {
+    dropWordPop(true);   // an open color card (and the color it keeps lit) goes with everything else
     const reset = () => { state.selected.clear(); state.colors.clear(); state.themes.clear(); state.fams.clear(); Object.assign(state.pal, {box: null, L: null, C: null}); };   // pins (and the wheel's pick) stay
     if (stageView !== 'words' || !gLines) { reset(); render(true); updatePanel(); updateSide(); return; }
     // Word view: 1) the lit lines rub back along their strokes into their words, with everything else held still
